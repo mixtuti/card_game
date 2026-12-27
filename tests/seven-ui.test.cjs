@@ -24,5 +24,14 @@ console.log(vm.runInContext(`(()=>{
   ok(n++<2400,"human UI termination");if(sCutActive||sg.turn!==0){runTimer();continue}
   const c=sg.chooseMove();if(c){sSelected=c.id;sRender();$7("s7Play").onclick()}else $7("s7Pass").onclick()
  }
+ // 代用中のジョーカーが絵柄を持ち、実物置換後は通常の札に戻る。
+ sClose();sg=new SevenGame(["天禄","壮壮","核桃","福仔","美美"],{joker:true,rounds:1});
+ const jokerOwner=sg.players.find(p=>p.hand.some(c=>c.joker));sg.turn=jokerOwner.i;
+ const joker=jokerOwner.hand.find(c=>c.joker),slot=sg.jokerTargets().find(c=>!jokerOwner.hand.some(x=>x.id===c.id))||sg.jokerTargets()[0];
+ ok(sCard(joker).includes("assets/cards/joker.webp"),"joker hand art");
+ ok(sg.play(joker,false,slot.id),"place joker");let board=sBoard();
+ ok(board.includes("joker-slot last")&&board.includes("assets/cards/joker.webp")&&board.includes("s7-joker-label"),"joker board image and represented slot");
+ const realOwner=sg.players.find(p=>p.hand.some(c=>c.id===slot.id));sg.turn=realOwner.i;
+ ok(sg.play(realOwner.hand.find(c=>c.id===slot.id)),"replace joker");ok(!sBoard().includes("joker-slot")&&sg.jokerSpent.some(c=>c.joker),"joker replacement removes art");
  sClose();return "7並べ：5人観戦・盤面・一時停止・スキル演出・手札操作・結果・退出 OK"
 })()`,ctx));

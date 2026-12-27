@@ -1,13 +1,13 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
-const elements={},buttons=["all","poker","df","seven"].map(game=>({dataset:{game},setAttribute(){}}));
+const elements={},buttons=["all","poker","df","seven","bridge","snack"].map(game=>({dataset:{game},setAttribute(){}}));
 const document={getElementById(id){return elements[id]??=( {value:id==="catalogSearch"?"":"all",innerHTML:"",textContent:"",classList:{toggle(){}}})},querySelectorAll(){return buttons}};
 const ctx=vm.createContext({document,console});
-for(const f of ["config.js","daifugo/skills.js","seven/skills.js","catalog.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",f),"utf8"),ctx,{filename:f});
-assert.match(elements.catalogCount.textContent,/32 \/ 32組 · 96件/);
+for(const f of ["config.js","daifugo/skills.js","seven/skills.js","bridge/skills.js","snack/skills.js","catalog.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",f),"utf8"),ctx,{filename:f});
+assert.match(elements.catalogCount.textContent,/32 \/ 32組 · 160件/);
 assert.equal((elements.catalogList.innerHTML.match(/catalog-card/g)||[]).length,32);
-elements.catalogSearch.value="核桃";elements.catalogSearch.oninput();assert.match(elements.catalogCount.textContent,/1 \/ 32組 · 3件/);
+elements.catalogSearch.value="核桃";elements.catalogSearch.oninput();assert.match(elements.catalogCount.textContent,/1 \/ 32組 · 5件/);
 elements.catalogSearch.value="";buttons[2].onclick();assert.match(elements.catalogCount.textContent,/32 \/ 32組 · 32件/);
 elements.catalogKind.value="革命・反転";elements.catalogKind.onchange();assert.match(elements.catalogList.innerHTML,/巴赫/);assert.doesNotMatch(elements.catalogList.innerHTML,/骷髅猫/);
 buttons[3].onclick();elements.catalogKind.value="すべて";elements.catalogKind.value="all";elements.catalogTiming.value="active";elements.catalogTiming.onchange();assert.match(elements.catalogList.innerHTML,/任意発動/);assert.doesNotMatch(elements.catalogList.innerHTML,/七十七/);
 elements.catalogTiming.value="all";elements.catalogScope.value="match";elements.catalogScope.onchange();assert.match(elements.catalogList.innerHTML,/猫猫泪/);assert.doesNotMatch(elements.catalogList.innerHTML,/吐宝鼠/);
-console.log("スキル図鑑：96件・キャラ検索・ゲーム切替・能力の種類・任意発動フィルタ OK");
+console.log("スキル図鑑：160件・キャラ検索・ゲーム切替・能力の種類・任意発動フィルタ OK");

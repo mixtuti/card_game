@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,".."),nodes=new Map();
 const timers=new Map();let timerId=0;
 function node(){return {value:"",checked:false,open:false,className:"",classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},querySelectorAll(){return []},querySelector(){return null},showModal(){this.open=true},close(){this.open=false},addEventListener(){},focus(){}}}
 const document={getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)}};
-const context=vm.createContext({console,document,runTimer(id){const fn=timers.get(id);if(!fn)throw Error("missing timer "+id);timers.delete(id);fn()},setTimeout(fn){const id=++timerId;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)}});
+const context=vm.createContext({console,document,runTimer(id){if(typeof id==="object")id=id.id;const fn=timers.get(id);if(!fn)throw Error("missing timer "+id);timers.delete(id);fn()},setTimeout(fn){const id=++timerId;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)}});
 for(const js of ["config.js","poker.js","game.js"])vm.runInContext(fs.readFileSync(path.join(root,"js",js),"utf8"),context,{filename:js});
 const result=vm.runInContext(`(()=>{
  const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -200,11 +200,11 @@ const result=vm.runInContext(`(()=>{
  p.wasBehind=false;SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===24,"Xiezhi no catch-up");
  selectedCharacter="盘湖";newGame();p=state.players[0];p.hand=hand([14,9,8,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===22&&p.uses===2,"Panhu four suits");for(let i=0;i<3;i++)SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===26&&p.uses===0,"Panhu bonus cap");
  selectedCharacter="巴赫";newGame();p=state.players[0];p.hand=hand([7,7,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===24&&p.uses===1,"Bahe strong hand");
- selectedCharacter="狻猊";newGame();p=state.players[0];SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===22&&p.uses===2,"Suanni no exchange");p.drawCount=1;SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===22,"Suanni draw no bonus");
+ selectedCharacter="狻猊";newGame();p=state.players[0];SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===21&&drawLimitFor(p)===1,"Suanni no exchange and limited draw");p.drawCount=1;SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===27,"Suanni victory bonus");
  // v0.8追加5体の能力。
  $("skillMode").value="on";
  selectedCharacter="花椒";newGame();p=state.players[0];p.hand=hand([14,9,7,4,2],mix);for(let n=0;n<4;n++)SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===26&&p.uses===0,"Huajiao different ranks cap");
- selectedCharacter="谛听";newGame();p=state.players[0];state.players.slice(1).forEach(q=>q.hand=hand([14,9,7,4,2],mix));SKILLS[p.name].onSettlement(skillContext(p,{won:false,active:state.players}));assert(p.points===23,"Diting high cards");
+ selectedCharacter="谛听";newGame();p=state.players[0];state.phase="bet";const readTarget=state.players[1];assert(readHand(p,readTarget)&&p.uses===1&&state.readIntel.name===readTarget.name,"Diting reads before bet");assert(!readHand(p,readTarget),"Diting same round denied");state.readIntel=null;assert(!readTargets(p).includes(readTarget),"Diting repeated target denied");
  selectedCharacter="七十七";newGame();p=state.players[0];p.hand=hand([14,9,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===21&&!sevenDiscard(p.hand).includes(2),"Qishiqi one seven");
  p.hand=hand([14,7,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===25,"Qishiqi pair sevens");
  selectedCharacter="令狐紫";newGame();p=state.players[0];p.initialRole=0;p.drawCount=1;p.hand=hand([14,7,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===22&&p.uses===2,"Linghuzi changed role");
@@ -287,6 +287,17 @@ const result=vm.runInContext(`(()=>{
  }
  // CPU席0が脱落しても他の3人が続けられる。
  $("skillMode").value="off";newGame(["天禄","福仔","七十七","狻猊"]);state.players[0].points=0;state.phase="result";clearPhaseTimer();assert(!shouldFinish(),"spectator continues after seat zero eliminated");nextRound();assert(state.phase==="bet"&&!state.players[0].active&&state.bettor!==0,"spectator next active dealer");goHome();
+
+ // 総合優勝と最終局の勝者が異なる場合を再現（演出の表示値を直接確認）。
+ $("skillMode").value="on";$("pokerBonds").checked=true;newGame(["福仔","翔太","核桃","美美"]);
+ assert(Object.keys(state.players[0].bonds).length===2,"multiple poker bonds");
+ state.players.forEach(q=>q.hand=hand([2,2,7,8,9],["♥","♦","♠","♣","♥"]));state.players[0].points=36;state.players[1].points=26;state.players[2].points=24;state.players[3].points=4;state.winners=[1];state.lastPot=8;state.phase="finish";
+ globalThis.compactRoundRanking=()=>"";globalThis.victoryPortraits=(names,label)=>names.join("・")+" "+label;
+ render();assert($("pokerVictory").innerHTML==="福仔 総合優勝！","overall champion portrait");assert($("potLabel").textContent==="36点"&&$("potCaption").textContent==="総合優勝者のおやつ","overall score");assert($("showdownPanel").innerHTML.includes("最終局の手札・勝者：翔太（分配 8点）"),"last round label");
+ // 両連携が成立し、別々に残回数が減る。
+ state.phase="award";state.winningCategory=1;state.round=1;settleRound();
+ assert(state.skillEvents.some(e=>e.title==="福を呼ぶ便り")&&state.skillEvents.some(e=>e.title==="小さな友の絆"),"two overlapping poker bond awards");
+ assert(state.players[0].bonds.harvest.shared===0&&state.players[0].bonds.family.shared===0,"independent poker charges");goHome();
  return {spectatorClassic:specCounts.off,spectatorSkills:specCounts.on,roleTests:cases.length,wildRoleTests:wildCases.length,classicGames:counts.off,skillGames:counts.on,secondExchanges:extraCount,peekActivations:peekCount,heTaoBlockedHands:blockedCount,heTaoEligibilityTests:heCases.length,individualSkills:NAMES.length,showdownFlow:"passed",cutinQueue:"passed"}
 })()`,context);
 for(const file of ["j","q","k","back","joker"])if(!fs.existsSync(path.join(root,"assets/cards",file+".webp")))throw Error("missing card "+file);

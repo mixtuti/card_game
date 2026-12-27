@@ -1,0 +1,13 @@
+const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),assert=require("node:assert/strict"),ctx=vm.createContext({assert});
+for(const f of ["config.js","seven/skills.js","seven/engine.js","daifugo/skills.js","daifugo/engine.js","bridge/skills.js","bridge/engine.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",f),"utf8"),ctx,{filename:f});
+const s=fs.readFileSync(path.join(__dirname,"../js/lan.js"),"utf8");vm.runInContext(s.slice(0,s.indexOf("let peer=")),ctx);
+console.log(vm.runInContext(`(()=>{
+ const ps=["福仔","翔太","核桃","美美"].map(name=>({name,uses:2}));setupBonds(ps,true,"seven");assert.equal(Object.keys(ps[0].bonds).length,2);assert.equal(Object.keys(ps[2].bonds).length,2);assert(bondSpend(ps[0],"harvest"));assert.equal(bondLeft(ps[0],"family"),1);let award=0;bondSharedPairs(ps,()=>1,()=>award++);assert.equal(award,3);bondSharedPairs(ps,()=>1,()=>award++);assert.equal(award,3);
+ let g=new SevenGame(["谛听","骷髅猫","刍狗","福仔","核桃"],{rounds:1,skills:true,joker:true,bonds:true});g.turn=0;g.player.activeUsed=false;g.player.uses=2;const target=1,seq=15,card=g.players[target].hand[0];assert(lanApply(g,0,{type:"action",seq,action:"skill",target},seq));assert(lanSnapshot(g,0,seq).intel.cards.includes(s7Label(card)));assert.equal(lanSnapshot(g,1,seq).intel,null);assert(!lanApply(g,0,{type:"action",seq,action:"skill",target},seq));
+ let games=0,actions=0,sk=0,jokers=0,rng=()=>Math.random();for(let i=0;i<90;i++){const ns=i%2?["福仔","翔太","核桃","美美","谛听"]:["獬豸","穷奇","四不像","兔爷","谛听"];g=new SevenGame(ns,{rounds:3,joker:true,skills:true,bonds:true},rng);let seq=0,count=0;
+ while(!g.finished){assert(++count<1500);if(g.phase==="result"){assert(g.nextRound());continue}const seat=g.turn,v=lanSnapshot(g,seat,seq),guest=lanSnapshot(g,(seat+1)%5,seq);assert(v.players.every(p=>!("hand" in p)&&!("intel" in p)));assert(!guest.legal.length);let m={type:"action",seq,action:"pass"};if(v.skill.targets.length)m={...m,action:"skill",target:v.skill.targets[0].i};else if(v.skill.cards.length)m={...m,action:"skill",id:v.skill.cards[0]};else if(v.skill.withoutCard)m={...m,action:"skill"};else if(v.legal.length){const c=g.chooseMove();m={...m,action:"play",id:c.id};if(c.joker){assert(!lanApply(g,seat,m,seq));m.target=v.jokerTargets[0].id;jokers++}}
+ assert(!lanApply(g,(seat+1)%5,m,seq));assert(!lanApply(g,seat,{...m,seq:seq-1},seq));assert(lanApply(g,seat,m,seq));if(m.action==="skill")sk++;actions++;seq++;
+ const cards=[...g.board.values(),...g.jokerSpent,...g.players.flatMap(p=>p.hand)];assert.equal(cards.length,53);assert.equal(new Set(cards.map(c=>c.id)).size,53);
+ }games++}
+ assert(sk>0&&jokers>0);return {matches:games,actions,activeSkills:sk,jokerPlays:jokers,bondPairs:BOND_PAIRS.length}
+})()`,ctx));
