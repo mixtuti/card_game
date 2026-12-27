@@ -194,27 +194,39 @@ function bondSharedPairs(players,check,award){for(const pair of BOND_PAIRS){cons
 function bondBoost(p,game,round=1){if(round!==1||!Number.isFinite(p.uses))return false;const id=hasBond(p,"knight")&&p.name==="壮壮"?"knight":game==="df"&&hasBond(p,"friends")?"friends":game==="bridge"&&hasBond(p,"judge")?"judge":null;if(!id||!bondSpend(p,id))return false;p.uses++;return id}
 function bondInfos(name,game){return BOND_PAIRS.filter(b=>b.names.includes(name)).map(pair=>({pair,desc:BOND_RULES[game]?.[pair.id]}))}
 function bondInfo(name,game){return bondInfos(name,game)[0]||null}
-function completeSelectedBonds(names,capacity){
- // 最初に手動選択された神獣の相手を優先。追加した神獣の相手も空席があれば候補にする。
- for(let i=0;i<names.length&&names.length<capacity;i++)for(const b of BOND_PAIRS.filter(p=>p.names.includes(names[i]))){
-  const partner=b.names.find(n=>n!==names[i]);if(!names.includes(partner)&&names.length<capacity)names.push(partner)
- }
- return names
+// 抽選重み：直接の連携相手だけを優遇する。8倍は各抽選での重みで、参加確定や参加率8倍という意味ではない。
+const BOND_PARTNER_WEIGHT=8;
+function bondPriorityCandidates(selected){
+ const anchors=new Set(selected);
+ return new Set(BOND_PAIRS.filter(b=>b.names.some(n=>anchors.has(n))).flatMap(b=>b.names).filter(n=>!anchors.has(n)))
 }
+// 手動指定は固定し、空席を重み付き・重複なしのランダム抽選で埋める。
+// 未指定の観戦では最初の1名を通常抽選し、その神獣だけを優遇の基準とする。
 function includeBondPartner(names,capacity,rng=Math.random){
- completeSelectedBonds(names,capacity);
- while(names.length+2<=capacity){
-  const pairs=BOND_PAIRS.filter(b=>b.names.every(n=>!names.includes(n)));if(!pairs.length)break;
-  names.push(...pairs[Math.floor(rng()*pairs.length)].names);completeSelectedBonds(names,capacity)
+ if(names.length===0&&capacity>0)names.push(NAMES[Math.floor(rng()*NAMES.length)]);
+ const preferred=bondPriorityCandidates(names); // 自動抽選後は更新しない（連鎖的な優遇を防ぐ）。
+ const pool=NAMES.filter(n=>!names.includes(n));
+ while(names.length<capacity&&pool.length){
+  const weights=pool.map(n=>preferred.has(n)?BOND_PARTNER_WEIGHT:1);
+  let ticket=rng()*weights.reduce((a,b)=>a+b,0),index=0;
+  for(;index<pool.length-1;index++){if(ticket<weights[index])break;ticket-=weights[index]}
+  names.push(pool.splice(index,1)[0])
  }
  return names
 }
 function bondSetupText(names,capacity,enabled,priority){
  if(!enabled)return "連携：無効（神獣バトルと連携スキルを両方ONにしてください）";
- const selected=BOND_PAIRS.filter(b=>b.names.every(n=>names.includes(n))),planned=priority?completeSelectedBonds(names.slice(),capacity):names.slice(),added=planned.filter(n=>!names.includes(n));
+ const selected=BOND_PAIRS.filter(b=>b.names.every(n=>names.includes(n)));
  const parts=[selected.length?"同卓確定："+selected.map(b=>b.names.join(" × ")).join(" ／ "):"指定済みの連携：なし"];
- if(priority){const unrelated=names.filter(n=>!BOND_PAIRS.some(b=>b.names.includes(n)));if(unrelated.length)parts.push("連携相手未登録："+unrelated.join("・"));if(added.length)parts.push("優先追加："+added.join("・"));if(planned.length+2<=capacity)parts.push("残り空席には別の連携ペアを優先");else if(!added.length&&planned.length===capacity)parts.push("空席なし（指定メンバーを維持）");else if(!added.length&&!selected.length)parts.push("指定メンバーに追加可能な連携相手なし")}
- else if(names.length<capacity)parts.push("空席は通常のランダム抽選");
+ if(names.length>=capacity)parts.push("空席なし（指定メンバーを維持）");
+ else if(!priority)parts.push("空席は通常のランダム抽選");
+ else if(!names.length)parts.push("全員ランダム（最初の1名の連携相手を抽選で優遇）");
+ else{
+  const preferred=[...bondPriorityCandidates(names)];
+  if(preferred.length)parts.push("抽選優遇："+preferred.join("・")+"（参加確定ではありません）");
+  else parts.push("追加の連携相手なし");
+  parts.push("空席はランダム・他の神獣も参加可能")
+ }
  return parts.join("　｜　")
 }
 function renderBondSetup(el,names,capacity,enabled,priority){if(el)el.textContent=bondSetupText(names,capacity,enabled,priority)}
