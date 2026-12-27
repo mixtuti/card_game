@@ -10,23 +10,36 @@ function harness(files){
 harness(["common-ui.js"])(`(()=>{
  for(const n of NAMES)for(const cap of [2,3,4,5])for(let seed=0;seed<20;seed++){
   const arr=[n];includeBondPartner(arr,cap,()=>seed/20);
-  assert(arr.length<=cap&&arr[0]===n&&new Set(arr).size===arr.length);
-  if(BOND_PAIRS.some(b=>b.names.includes(n)))assert(BOND_PAIRS.some(b=>b.names.includes(n)&&b.names.every(x=>arr.includes(x))));
+  assert(arr.length===cap&&arr[0]===n&&new Set(arr).size===arr.length);
  }
- for(let i=0;i<20;i++){const a=[];includeBondPartner(a,5,()=>i/20);assert(BOND_PAIRS.some(b=>b.names.every(x=>a.includes(x))))}
+ for(let i=0;i<20;i++){const a=[];includeBondPartner(a,5,()=>i/20);assert(a.length===5&&new Set(a).size===5)}
  const full=NAMES.slice(0,4),copy=full.slice();includeBondPartner(copy,4);assert(JSON.stringify(copy)===JSON.stringify(full));
  const p=["福仔","核桃","翔太","美美"].map(name=>({name}));setupBonds(p,true,"poker");
  assert(gameBondRows(p,"poker").length===3);bondSharedPairs(p,id=>id==="family"?1:0,()=>{});
  assert(gameBondRows(p,"poker").find(r=>r.pair.id==="family").status==="発動済・使用済");
  assert(bondSetupText(["福仔"],5,true,true).includes("核桃"));
 })()`);
-for(const [game,files,code] of [
- ["poker",["poker.js","common-ui.js","game.js"],`$("playMode").value="spectate";$("skillMode").value="on";$("pokerBonds").checked=$("pokerPartner").checked=true;spectatorSeats=["福仔"];newGame();assert(state.players[0].name==="福仔"&&state.players.some(p=>p.name==="翔太")&&state.players.some(p=>p.name==="核桃"));assert($("pokerBondStatus").innerHTML.includes("福を呼ぶ便り"))`],
- ["df",["daifugo/skills.js","daifugo/engine.js","common-ui.js","daifugo/ui.js"],`$df("playerCount").value="5";$df("roundCount").value="3";$df("optSkills").checked=$df("optBonds").checked=$df("dfPartner").checked=true;watch=true;watchSeats=["福仔"];startDF();assert(dfGame.players[0].name==="福仔"&&dfGame.players.some(p=>p.name==="翔太")&&dfGame.players.some(p=>p.name==="核桃"));assert($df("dfBondStatus").innerHTML.includes("福を呼ぶ便り"))`],
- ["seven",["seven/skills.js","seven/engine.js","common-ui.js","seven/ui.js"],`$7("s7Size").value="5";$7("s7Rounds").value="3";$7("s7Passes").value="3";$7("s7Skills").checked=$7("s7Bonds").checked=$7("s7Partner").checked=true;sWatch=true;sSeats=["福仔"];sStart();assert(sg.players[0].name==="福仔"&&sg.players.some(p=>p.name==="翔太")&&sg.players.some(p=>p.name==="核桃"));assert($7("s7BondStatus").innerHTML.includes("福を呼ぶ便り"))`],
- ["bridge",["bridge/skills.js","bridge/engine.js","common-ui.js","bridge/ui.js"],`br$("brSize").value="5";br$("brMode").value="watch";br$("brSkills").checked=br$("brBonds").checked=br$("brPartner").checked=true;brSeatsChosen=["福仔"];brStart();assert(brGame.players[0].name==="福仔"&&brGame.players.some(p=>p.name==="翔太")&&brGame.players.some(p=>p.name==="核桃"));assert(br$("brBondStatus").innerHTML.includes("福を呼ぶ便り"))`],
- ["snack",["snack/skills.js","snack/engine.js","common-ui.js","snack/ui.js"],`sn$("snSize").value="5";sn$("snMode").value="watch";sn$("snSkills").checked=sn$("snBonds").checked=sn$("snPartner").checked=true;snSeatsChosen=["福仔"];snStart();assert(snGame.players[0].name==="福仔"&&snGame.players.some(p=>p.name==="翔太")&&snGame.players.some(p=>p.name==="核桃"));assert(sn$("snBondStatus").innerHTML.includes("福を呼ぶ便り"))`]
-]){harness(files)(code);console.log(game+" 観戦の連携優先配置と成立表示 OK")}
+// 優先は呼び出されるが、連携相手が必ず参加するわけではない。
+// 各UIで乱数を固定した48試合を開始し、連携あり・なしの両方と実際の成立表示を確認。
+for(const [game,files,setup,start,players,status] of [
+ ["poker",["poker.js","common-ui.js","game.js"],`$("playMode").value="spectate";$("skillMode").value="on";$("pokerBonds").checked=$("pokerPartner").checked=true;spectatorSeats=["美美"];`,"newGame()","state.players",'$("pokerBondStatus")'],
+ ["df",["daifugo/skills.js","daifugo/engine.js","common-ui.js","daifugo/ui.js"],`$df("playerCount").value="5";$df("roundCount").value="3";$df("optSkills").checked=$df("optBonds").checked=$df("dfPartner").checked=true;watch=true;watchSeats=["美美"];`,"startDF()","dfGame.players",'$df("dfBondStatus")'],
+ ["seven",["seven/skills.js","seven/engine.js","common-ui.js","seven/ui.js"],`$7("s7Size").value="5";$7("s7Rounds").value="3";$7("s7Passes").value="3";$7("s7Skills").checked=$7("s7Bonds").checked=$7("s7Partner").checked=true;sWatch=true;sSeats=["美美"];`,"sStart()","sg.players",'$7("s7BondStatus")'],
+ ["bridge",["bridge/skills.js","bridge/engine.js","common-ui.js","bridge/ui.js"],`br$("brSize").value="5";br$("brMode").value="watch";br$("brSkills").checked=br$("brBonds").checked=br$("brPartner").checked=true;brSeatsChosen=["美美"];`,"brStart()","brGame.players",'br$("brBondStatus")'],
+ ["snack",["snack/skills.js","snack/engine.js","common-ui.js","snack/ui.js"],`sn$("snSize").value="5";sn$("snMode").value="watch";sn$("snSkills").checked=sn$("snBonds").checked=sn$("snPartner").checked=true;snSeatsChosen=["美美"];`,"snStart()","snGame.players",'sn$("snBondStatus")']
+]){harness(files)(`(()=>{
+ let seed=1337;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ ${setup}
+ let yes=0,calls=0;const original=includeBondPartner;
+ includeBondPartner=(names,cap,rng)=>{calls++;return original(names,cap,rng)};
+ for(let i=0;i<48;i++){
+  ${start};const ps=${players},has=ps.some(p=>p.name==="核桃");
+  assert(ps[0].name==="美美"&&new Set(ps.map(p=>p.name)).size===ps.length);
+  assert(${status}.innerHTML.includes("双尾と幻狐")===has);
+  if(has)yes++;
+ }
+ assert(calls===48&&yes>0&&yes<48);
+})()`);console.log(game+" 観戦：重み付き抽選、同卓の有無と成立表示 OK")}
 harness(["bridge/skills.js","bridge/engine.js"])(`(()=>{
  const c=(n,s)=>({n,s,id:s+n});
  const g=new BridgeGame(["二两","八斤","福仔","核桃"],Math.random,{skills:true,bonds:true});g.phase="play";g.player.melds=[brMeld([c(3,"♦"),c(4,"♦"),c(5,"♦")])];g.player.hand=[c(6,"♦"),c(9,"♠"),c(13,"♥")];

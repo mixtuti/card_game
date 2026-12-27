@@ -18,5 +18,12 @@ vm.runInContext(`(()=>{
  stateView=lanSnapshot(game,0,6);renderGame();assert(!lan$("lanBoard").innerHTML.includes("joker-slot"));
  // 終局の合計点優勝者と局1位を分離。
  game.phase="result";game.round=3;game.finish=[1,0,2,3,4];game.players[0].points=15;game.players[1].points=9;stateView=lanSnapshot(game,0,4);renderGame();assert(lan$("lanResult").innerHTML.includes("総合優勝！")&&lan$("lanResult").innerHTML.includes("最終局1位：翔太"));
+ // ホストの開始操作でも、2人の指定を維持して重み付きでCPU3名を抽選する。
+ ownName="美美";remoteName="天禄";lan$("lanRounds").value="3";lan$("lanSkills").checked=lan$("lanBonds").checked=lan$("lanPartner").checked=true;
+ let seed=183,yes=0;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(let i=0;i<48;i++){lan$("lanStart").onclick();const ps=game.players;
+  assert(ps[0].name==="美美"&&ps[1].name==="天禄"&&new Set(ps.map(p=>p.name)).size===5);
+  const has=ps.some(p=>p.name==="核桃");assert(lan$("lanBondStatus").innerHTML.includes("双尾と幻狐")===has);if(has)yes++;
+ }assert(yes>0&&yes<48);
 })()`,ctx);
 console.log("通信UI：公開盤面・複数連携・ランキング・看破対象選択・手番制御・総合優勝表示 OK");
