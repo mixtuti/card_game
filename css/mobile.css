@@ -1,0 +1,20 @@
+/* Shared touch layout; desktop styles remain unchanged. */
+#s7PeekTargets{display:grid;gap:8px;margin:12px 0}.peek-target{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px}.peek-target img{width:40px;height:40px;border-radius:50%;object-fit:cover}#s7PeekCancel{width:100%;min-height:44px}
+@media(max-width:870px){
+ .main,.gamegrid,.df-gamegrid,.table,.df-table,.side,.panel,.player-zone,.df-hand,.s7-board-scroll{min-width:0;max-width:100%}
+ .gamegrid,.df-gamegrid,.df-setup-grid{grid-template-columns:minmax(0,1fr)}
+ .gamehead,.df-game-tools,.player-info{flex-wrap:wrap}
+ dialog{max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+ button,select,input{touch-action:manipulation} .play-controls button,.df-controls button,.df-game-tools button,.ghost,.primary,.secondary{min-height:44px}
+ input,select{font-size:16px} .df-hand .df-card{flex-shrink:0}
+ .s7-board-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+}
+@media(max-width:540px){
+ .main{padding-left:8px;padding-right:8px;padding-bottom:max(16px,env(safe-area-inset-bottom))}.topbar{gap:8px;padding:10px 8px}.brand{letter-spacing:0;min-width:0}.gamehead{gap:8px;margin-bottom:10px}.gamehead h1{font-size:20px}
+ .table,.df-table{padding:8px;border-width:4px;min-height:0;gap:9px}.side,.df-gamegrid .side{display:grid;grid-template-columns:minmax(0,1fr)}.panel{padding:12px}
+ .df-hand{flex-wrap:wrap;gap:5px;padding:12px 0 5px}.df-hand .df-card{width:44px;height:64px}.watch-mode .df-watch-hand .df-card{width:27px;height:39px}
+ .df-field{min-height:135px}.df-field-cards{flex-wrap:wrap}.df-seat{padding:5px 2px}.df-seat .personrow{overflow-wrap:anywhere}.df-seat-count{font-size:16px}.s7-status{font-size:10px;overflow-wrap:anywhere}
+ .s7-board{min-width:0;grid-template-columns:14px repeat(13,minmax(0,1fr));gap:2px}.s7-board-scroll{padding:4px}.s7-slot{min-height:24px;border-radius:3px}.s7-slot .s7-num,.s7-slot .s7-mark{font-size:10px}.s7-slot.face .s7-num,.s7-slot.face .s7-mark{font-size:8px;left:auto;right:auto}.s7-slot.face .s7-num{left:1px}.s7-slot.face .s7-mark{right:1px}.s7-axis{font-size:9px}.s7-suit{font-size:12px}
+ .play-controls,.df-controls{gap:6px;flex-wrap:wrap}.play-controls button,.df-controls button{padding:8px 10px}.hand{gap:4px;min-height:0}.playing{min-width:0}.playing .corner{left:3px;top:3px}.mini-hand{gap:1px}.mini-card{min-width:0;flex-shrink:1}.pot{min-height:80px}
+ .catalog-filter-row{grid-template-columns:minmax(0,1fr)}.catalog-tabs{flex-wrap:wrap}.catalog-card{padding:10px}.hub-catalog{flex-wrap:wrap}
+}

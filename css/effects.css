@@ -1,0 +1,42 @@
+/* ルール状態は常時表示、短い効果演出は卓上だけに限定。観戦の手札レイアウトを維持。 */
+.effect-anchor{position:relative;isolation:isolate;min-width:0}
+.rule-state{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border:1px solid #bed6b450;border-radius:9px;color:#e9ecd2;background:#2447389c;font-size:11px;line-height:1.3;min-height:28px}
+.rule-state strong{font-size:15px;letter-spacing:.06em;color:#ffe7aa}.rule-state span{font-weight:600;font-size:11px}
+.state-revolution{background:#842d39;border-color:#f7b66d;color:#ffefd5;box-shadow:0 0 14px #ef91665c}.state-revolution strong{font-size:17px;color:#ffe5ae}
+.state-back{background:#244464;border-color:#96bddd;color:#e7f4ff}.state-back strong{color:#d5edff}
+.rule-lock-pill{background:#67547c;color:#f3dfff;padding:3px 6px;border-radius:5px;white-space:nowrap}
+.df-table.revolution-mode{background:radial-gradient(ellipse at center,#765b47,#50303c);border-color:#b57c54;box-shadow:0 7px 0 #744e3d,0 0 18px #a5493f44}
+.df-table.back-mode:not(.revolution-mode),.s7-table.reverse-mode{background:radial-gradient(ellipse at center,#4d6b76,#304c62);border-color:#9296a6}
+.revolution-mode #revBadge{background:#d9a268;color:#512b26;border-color:#ffd4a2;font-weight:800}
+.back-mode #backBadge{background:#aac7e4;color:#1c3755;border-color:#e0edff;font-weight:800}
+.reversed-mode #orderBadge{background:#f2d491;color:#603b26;font-weight:800;border-color:#f8e4ad}
+.df-state{margin-top:6px}
+.rule-flash{position:absolute;inset:2px;z-index:7;display:grid;place-items:center;text-align:center;border:2px solid var(--fx,#f0cf8b);border-radius:15px;overflow:hidden;min-height:100px;background:linear-gradient(115deg,var(--fx-bg,#315342),#192c30ee);box-shadow:0 10px 26px #15251a60;pointer-events:auto;color:#fff5dc}
+.rule-flash.hidden{display:none!important}
+.rule-flash::before,.rule-flash::after{content:"";position:absolute;pointer-events:none}
+.rule-flash::before{inset:-80%;background:repeating-conic-gradient(from 8deg at center,transparent 0 12deg,#fff2bd18 12deg 17deg);animation:rule-rays 2s ease-out both}
+.rule-flash::after{inset:0;border-top:1px solid #fff4ce88;border-bottom:1px solid #fff4ce77;background:linear-gradient(110deg,transparent 25%,#fff4d82b 45%,transparent 65%);transform:translateX(-100%);animation:rule-sweep .7s ease-out both}
+.rule-flash-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 34px}
+.rule-flash-actor{font-size:12px;font-weight:bold;color:var(--fx,#ffdb91)}
+.rule-flash strong{font-family:"Yu Mincho",YuMincho,serif;font-size:clamp(25px,4vw,48px);font-weight:900;line-height:1.12;letter-spacing:.05em;color:var(--fx,#ffdb91);text-shadow:0 2px 0 #161d2480,0 0 20px #ffe9b230}
+.rule-flash-detail{font-size:clamp(10px,1.3vw,14px);font-weight:bold;color:#fff7e5;text-wrap:balance}
+.rule-flash-skip{position:absolute;z-index:2;top:7px;right:7px;background:#17272382;color:#fff4e0;border:1px solid #fff7e14a;font-size:10px;padding:4px 8px;border-radius:6px}
+.theme-revolution{--fx:#ffc092;--fx-bg:#932f39}.theme-back{--fx:#c5e5ff;--fx-bg:#284c83}.theme-green{--fx:#c6edd2;--fx-bg:#3c7560}.theme-violet{--fx:#edd1ff;--fx-bg:#644382}.theme-gold{--fx:#ffe5a5;--fx-bg:#8e6639}
+.flash-play{animation:rule-in .28s cubic-bezier(.16,1,.3,1) both}
+.flash-play .rule-flash-content{animation:rule-title .38s cubic-bezier(.16,1,.3,1) both}
+.cards-just-played .df-card{animation:card-arrive .22s ease-out both}
+.board-just-placed .s7-slot.last{animation:slot-light .55s ease-out both}.s7-slot.last{box-shadow:0 0 0 2px #ffda82,0 0 16px #ffda8288}
+.s7-suit.locked{box-shadow:inset 0 0 0 1px #d8b8fd;background:#654878;color:#fff1ff}
+.award-celebration .seat-winner{animation:winner-shine .85s ease-out both}
+.award-celebration #potLabel{animation:winner-pop .6s cubic-bezier(.16,1,.3,1) both;text-shadow:0 0 15px #ffe4a177}
+.progress-count{background:#e8ddf5!important;color:#675183!important}
+@keyframes rule-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes rule-rays{from{transform:rotate(-10deg) scale(.75);opacity:.8}to{transform:rotate(12deg) scale(1.15);opacity:.3}}
+@keyframes rule-sweep{to{transform:translateX(100%)}}
+@keyframes rule-title{from{opacity:0;transform:translateY(8px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes card-arrive{from{opacity:.45;transform:translateY(-12px) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes slot-light{0%{filter:brightness(1.5);transform:scale(.85)}60%{filter:brightness(1.15);transform:scale(1.04)}100%{filter:none;transform:none}}
+@keyframes winner-shine{0%{box-shadow:0 0 0 1px #ffda91;transform:scale(.99)}40%{box-shadow:0 0 26px #ffda9185;transform:scale(1.025)}100%{box-shadow:inset 0 0 0 1px #a98e56;transform:none}}
+@keyframes winner-pop{0%{transform:scale(.82)}50%{transform:scale(1.16)}100%{transform:none}}
+@media(max-width:540px){.rule-state{gap:4px;padding:4px 6px}.rule-state strong{font-size:13px}.state-revolution strong{font-size:14px}.rule-state span{font-size:10px}.rule-flash-content{padding:4px 24px}.rule-flash strong{font-size:25px}.rule-flash-skip{top:3px;right:3px;padding:3px 5px}.rule-flash-actor{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.rule-flash,.rule-flash *,.rule-flash::before,.rule-flash::after,.cards-just-played .df-card,.s7-slot.last,.award-celebration .seat-winner,.award-celebration #potLabel{animation:none!important}}

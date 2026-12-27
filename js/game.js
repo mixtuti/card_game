@@ -1,0 +1,331 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const PAW='<span class="paw" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>';
+const FACE={11:"j",12:"q",13:"k",15:"joker"};
+let selectedCharacter=NAMES[0],spectatorSeats=[],spectatorPreview=NAMES[0];
+let state=null;
+// 画面演出用のキューは対戦データから独立して持つ。
+let cutinQueue=[],cutinTimer=null,cutinTotal=0,cutinIndex=0,phaseTimer=null;
+// 自動進行は現在の対戦とフェーズに紐付け、タイトル復帰・再戦時に無効化。
+function clearPhaseTimer(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null}}
+function schedulePhase(expected,delay,next){
+ clearPhaseTimer();const match=state;
+ function run(){phaseTimer=null;if(state!==match||state.phase!==expected)return;
+  if((state.spectator&&state.paused)||$("cutinDialog").open||$("confirmExit").open||$("rules").open){phaseTimer=setTimeout(run,200);return}
+  next()
+ }
+ phaseTimer=setTimeout(run,Math.max(100,delay/(state.spectator?state.speed:1)))
+}
+
+// 荔枝の状態に応じて通常・黒化アイコンを切り替える。
+function isBlackened(p){return !!(state?.skillsEnabled&&p?.name==="荔枝"&&state.round<p.readyRound)}
+function iconPath(name){const p=state?.players.find(q=>q.name===name);return "assets/icons/"+CHARACTERS[name].icon+(isBlackened(p)?"-dark":"")+".webp"}
+function blackStatus(p){if(!isBlackened(p))return "";return "黒化中 · 第"+p.readyRound+"局に回復"}
+function avatar(name,extra=""){return '<span class="avatar portrait-avatar '+extra+'" style="--accent:'+CHARACTERS[name].color+'"><img src="'+iconPath(name)+'" alt="" draggable="false"></span>'}
+// 観戦では最大4枠を選択し、空席は重複なしでランダム補充する。
+function isSpectatorSetup(){return $("playMode").value==="spectate"}
+function toggleSpectatorSeat(name){
+ spectatorPreview=name;const i=spectatorSeats.indexOf(name);
+ if(i>=0)spectatorSeats.splice(i,1);else if(spectatorSeats.length<4)spectatorSeats.push(name)
+}
+function updateSelection(){
+ const mode=$("skillMode").value==="on",spectator=isSpectatorSetup();
+ $("selectionLabel").textContent=spectator?"観戦する神獣（0〜4組）":"使用する神獣（CPUは他の神獣からランダム選出）";
+ $("spectatorSetup").classList.toggle("hidden",!spectator);
+ $("spectatorCount").textContent=spectatorSeats.length+" / 4組 指定（空席はランダム）";
+ $("spectatorChosen").textContent=spectatorSeats.length?spectatorSeats.join(" ／ "):"全員ランダム";
+ $("startBtn").innerHTML=spectator?"CPU対戦を観戦する <span>♠</span>":"ポーカーで遊ぶ <span>♠</span>";
+ $("characterGrid").innerHTML=CHARACTER_CONFIG.map(c=>{
+  const seat=spectatorSeats.indexOf(c.name),selected=spectator?seat>=0:c.name===selectedCharacter,disabled=spectator&&seat<0&&spectatorSeats.length>=4;
+  return '<button type="button" class="character-option'+(selected?' selected':'')+'" data-character="'+c.name+'" aria-pressed="'+selected+'" '+(disabled?'disabled':'')+' style="--accent:'+c.color+'">'+(spectator&&selected?'<span class="seat-number">'+(seat+1)+'</span>':'')+'<img src="'+iconPath(c.name)+'" alt=""><span>'+c.name+'</span></button>'
+ }).join("");
+ $("characterGrid").querySelectorAll("[data-character]").forEach(b=>b.onclick=()=>{if(spectator)toggleSpectatorSeat(b.dataset.character);else selectedCharacter=b.dataset.character;updateSelection();$("characterGrid").querySelector('[data-character="'+b.dataset.character+'"]')?.focus()});
+ const preview=spectator?spectatorPreview:selectedCharacter,skill=SKILLS[preview];
+ $("selectionSkill").className="selection-skill"+(mode?"":" off");
+ $("selectionSkill").innerHTML='<div><strong>'+preview+' · '+skill.name+(mode?"":"（無効）")+'</strong><small>'+skill.desc+'</small></div>';
+}
+// 試合開始時に初期スコア、スキル残り回数、対戦相手を決定する。
+function newGame(fixedNames=null){
+ clearPhaseTimer();clearCutins();
+ const spectator=isSpectatorSetup(),chosen=selectedCharacter,skillsEnabled=$("skillMode").value==="on",cutinEnabled=$("cutinEnabled").checked!==false,jokerEnabled=$("jokerEnabled").checked!==false,sortMode=$("sortMode").value||"rank";
+ const assigned=spectator?(Array.isArray(fixedNames)?fixedNames.slice(0,4):spectatorSeats.slice()):[chosen];
+ const rest=NAMES.filter(n=>!assigned.includes(n));
+ for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+ const names=[...assigned,...rest.slice(0,4-assigned.length)];
+ state={spectator,paused:false,speed:1,skillsEnabled,cutinEnabled,jokerEnabled,sortMode,players:names.map((name,i)=>({name,i,points:GAME_CONFIG.initialPoints,hand:[],active:true,uses:SKILLS[name].charges||0,drawCount:0,didExtra:false,didPeek:false,readyRound:1,initialRole:0,stars:0,lossStreak:0,winStreak:0,wasBehind:false,wasLast:false})),round:1,phase:"bet",stake:1,bettor:null,pot:0,lastPot:0,selected:new Set(),pile:[],peekCards:[],history:[],winners:[],winningRole:null,winningCategory:null,disqualified:[],skillEvents:[],shownSkillEvents:0,skillDelta:0,message:"今回のおやつの参加料を選ぼう。"};
+ $("spectatorSpeed").value="1";$("titleScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");dealRound()
+}
+function activePlayers(){return state.players.filter(p=>p.points>0)}
+function maxStake(){return Math.min(GAME_CONFIG.maxStake,...activePlayers().map(p=>p.points))}
+function canExtra(p){return state.skillsEnabled&&!!SKILLS[p.name].canExtraDraw?.(p)}
+function canPeek(p){return state.skillsEnabled&&!!SKILLS[p.name].canPeek?.(p)}
+function handEvaluation(p){return state.skillsEnabled&&SKILLS[p.name].evaluateHand?SKILLS[p.name].evaluateHand(p):evaluate(p.hand)}
+function canWin(p){return !!handEvaluation(p)}
+// 役カテゴリは常に通常ルールの強さ順。同じ役の中だけ核桃の優先補正を先に比較。
+// ロイヤルは普通のストレートフラッシュより上位のまま。
+function competitionScore(p,e){
+ const [category,...ranks]=e.score;
+ return [category===8&&ranks[0]===14?8.5:category,state.skillsEnabled?(SKILLS[p.name].sameRolePriority||0):0,...ranks]
+}
+function ranking(players){
+ const ordered=[...players].sort((a,b)=>b.points-a.points||a.i-b.i);
+ return ordered.map((p,i)=>({p,rank:i>0&&ordered[i-1].points===p.points?ordered.findIndex(q=>q.points===p.points)+1:i+1}))
+}
+function handLabel(p){
+ if(!p.hand.length)return "";
+ const qualified=handEvaluation(p),e=qualified||evaluate(p.hand);
+ const wild=e.wild?" · JOKER→"+(RANKS[e.wild.r]||e.wild.r)+(e.score[0]===9?"":e.wild.s):"";
+ const restriction=state.skillsEnabled&&SKILLS[p.name].evaluateHand?(qualified?" · 上がり可能・同役優先":" · 上がり条件未達"):"";
+ return e.name+wild+restriction
+}
+// 山札の先頭3枚は配らずに確認するだけ。順番を変更せず、使用回数を即座に消費。
+function peekUpcoming(p){if(!canPeek(p))return [];p.didPeek=true;const upcoming=state.pile.slice(-3).reverse();SKILLS[p.name].onPeek?.(skillContext(p));return upcoming}
+function usePeek(){if(state.phase!=="draw"||!canPeek(state.players[0]))return;state.peekCards=peekUpcoming(state.players[0]);render();playPendingCutins()}
+function canAttract(p){return state.skillsEnabled&&state.jokerEnabled&&!!SKILLS[p.name].canAttract?.(p,state.pile)}
+function cpuDrawIndices(p){const skill=SKILLS[p.name];if(canPeek(p)&&skill.shouldCpuPeek?.(p))return bestKnownDiscard(p.hand,peekUpcoming(p),GAME_CONFIG.drawLimit);if(state.skillsEnabled&&skill.cpuDiscard)return skill.cpuDiscard(p);return cpuDiscard(p.hand,GAME_CONFIG.drawLimit)}
+function recordSkill(actor,title,message,delta=0){state.skillEvents.push({actor:actor.name,title,message,delta})}
+// 点数変更は必ずここを通す。減点は所持点を下限0に丸め、効果は発動者に紐付ける。
+function skillContext(p,extra={}){
+ const changeFor=(target,delta,title)=>{const actual=Math.max(0,target.points+delta)-target.points;if(!actual)return;target.points+=actual;state.skillDelta+=actual;recordSkill(p,title,(target===p?"おやつ":target.name+"のおやつ")+" "+(actual>0?"+":"")+actual+"点",actual)};
+ return {p,jokerEnabled:state.jokerEnabled,...extra,use(){p.uses=Math.max(0,p.uses-1)},event(title,msg){recordSkill(p,title,msg)},change(delta,title){changeFor(p,delta,title)},changeFor}
+}
+function resetRoundEvents(){state.skillEvents=[];state.shownSkillEvents=0}
+// 先に配牌し、点数を動かさずに手札を表示する。賭け点の確定時だけ徴収。
+function dealRound(){
+ state.stake=1;state.pile=deck(state.jokerEnabled);state.selected.clear();state.pot=0;state.lastPot=0;state.winners=[];state.winningRole=null;state.winningCategory=null;state.disqualified=[];state.peekCards=[];resetRoundEvents();
+ // 配牌時の順位を記録し、ラウンド中の得点変化に惑わされないようにする。
+ const balances=state.players.filter(p=>p.points>0).map(p=>p.points);
+ const top=Math.max(...balances),bottom=Math.min(...balances);
+ state.players.forEach(p=>{
+  p.active=p.points>0;p.hand=[];p.drawCount=0;p.didExtra=false;p.didPeek=false;p.wasBehind=p.points<top;p.wasLast=p.active&&p.points===bottom&&p.points<top;
+  if(p.active){p.hand=Array.from({length:5},()=>state.pile.pop());sortHand(p.hand,state.sortMode);p.initialRole=evaluate(p.hand).score[0]}
+ });
+ state.phase="bet";
+ if(state.spectator){
+  const active=state.players.filter(p=>p.active);
+  // 席順に賭け役を交代。自身の配牌だけで賭け点を選ぶ。他者の手札は参照しない。
+  const start=(state.round-1)%4;
+  const bettor=active.slice().sort((a,b)=>((a.i-start+4)%4)-((b.i-start+4)%4))[0];
+  state.bettor=bettor.i;const ev=handEvaluation(bettor);
+  state.stake=Math.min(maxStake(),ev?ev.score[0]>=2?3:ev.score[0]===1?2:1:1);
+  state.message=bettor.name+" が今回の参加料を決めます。";
+  render();schedulePhase("bet",GAME_CONFIG.spectatorBetMs,startRound)
+ }else{state.message="手札を見て、今回のおやつの参加料を決めよう。";render()}
+}
+function startRound(){
+ if(state.phase!=="bet")return;
+ state.stake=Math.max(1,Math.min(state.stake,maxStake()));
+ for(const p of state.players.filter(p=>p.active)){p.points-=state.stake;state.pot+=state.stake}
+ state.phase="draw";
+ state.message=state.spectator?state.players[state.bettor].name+" が "+state.stake+"点を選択。みんなで交換します。":"交換するカードを選んでね。";
+ render();if(state.spectator)schedulePhase("draw",GAME_CONFIG.spectatorDrawMs,spectatorDraw)
+
+}
+// 交換処理: 初回も再交換も上限3枚。二重実行や不正な添字は除外する。
+function applyDraw(p,indices,extra=false,attract=false){
+ const valid=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).slice(0,GAME_CONFIG.drawLimit);
+ if(extra&&(!canExtra(p)||valid.length===0))return false;
+ // 穷奇の能力は未配布のジョーカーだけを引き寄せる。他者の手札には触れない。
+ if(valid.length&&attract&&canAttract(p)){
+  const index=state.pile.findIndex(isJoker);
+  p.hand[valid.shift()]=state.pile.splice(index,1)[0];
+  p.drawCount++;SKILLS[p.name].onAttract(skillContext(p))
+ }
+ for(const i of valid)p.hand[i]=state.pile.pop();
+ p.drawCount+=valid.length;
+ sortHand(p.hand,state.sortMode);
+ if(extra){p.didExtra=true;SKILLS[p.name].onExtraDraw?.(skillContext(p,{count:valid.length}))}
+ return true
+}
+// 初回の交換後は、壮壮だけ手札を確認するための選択フェーズに遷移できる。
+// 役の公開は全員が交換を終えた後に行う。
+function drawAndReveal(attract=false){
+ if(state.phase!=="draw")return;
+ const p=state.players[0];applyDraw(p,state.selected,false,attract);state.selected.clear();state.peekCards=[];
+ for(const cpu of state.players.slice(1).filter(p=>p.active))performCpuDraw(cpu);
+ if(canExtra(p)){state.phase="extraOffer";state.message="騎士の一手を使って、もう一度交換する？";render();playPendingCutins()}
+ else prepareShowdown()
+}
+// 人間対戦と観戦で同じCPU交換処理を共有。追加交換・先読み・ジョーカーも共通。
+function performCpuDraw(cpu){
+ const indices=cpuDrawIndices(cpu),attract=canAttract(cpu)&&evaluate(cpu.hand).score[0]<=2&&indices.length>0;
+ applyDraw(cpu,indices,false,attract);
+ if(canExtra(cpu)&&SKILLS[cpu.name].shouldCpuExtraDraw?.(cpu)){
+  const second=cpuDiscard(cpu.hand,GAME_CONFIG.drawLimit);if(second.length)applyDraw(cpu,second,true)
+ }
+}
+function spectatorDraw(){
+ if(!state.spectator||state.phase!=="draw")return;
+ // 賭け役から順に交換。人間席0は存在しない。
+ const order=state.players.filter(p=>p.active).sort((a,b)=>((a.i-state.bettor+4)%4)-((b.i-state.bettor+4)%4));
+ for(const p of order)performCpuDraw(p);
+ prepareShowdown()
+}
+function beginExtra(){if(state.phase!=="extraOffer"||!canExtra(state.players[0]))return;state.selected.clear();state.phase="extraDraw";state.message="もう一度、交換するカードを選んでね。";render()}
+function cancelExtra(){if(state.phase!=="extraDraw")return;state.selected.clear();state.phase="extraOffer";state.message="騎士の一手を使って、もう一度交換する？";render()}
+function finishExtra(){if(state.phase!=="extraDraw"||!state.selected.size)return;if(applyDraw(state.players[0],state.selected,true)){state.selected.clear();prepareShowdown()}}
+function declineExtra(){if(state.phase==="extraOffer")prepareShowdown()}
+// 交換後は「全員準備 → カード公開 → 勝者・分配 → スキル精算」の順に進める。
+// 公開・勝者発表までに、勝利に依存するスキルや点数増減は絶対に処理しない。
+function prepareShowdown(){
+ if(!["draw","extraOffer","extraDraw"].includes(state.phase))return;
+ state.phase="showdown";state.message="みんなの交換が終わりました。いっせーの！";
+ render();playPendingCutins();schedulePhase("showdown",GAME_CONFIG.prepareMs,revealShowdown)
+}
+function revealShowdown(){
+ if(state.phase!=="showdown")return;
+ state.phase="revealed";state.message="全員のカードが出そろいました。";
+ render();schedulePhase("revealed",GAME_CONFIG.revealMs,awardRound)
+}
+function awardRound(){
+ if(state.phase!=="revealed")return;
+ const active=state.players.filter(p=>p.active),eligible=active.filter(canWin);
+ state.disqualified=active.filter(p=>!canWin(p)).map(p=>p.i);
+ const evaluations=eligible.map(p=>{const e=handEvaluation(p);return {p,e,score:competitionScore(p,e)}});
+ let top=null;for(const row of evaluations)if(!top||compare(row.score,top.score)>0)top=row;
+ const best=top?.e||null,wins=top?evaluations.filter(row=>compare(row.score,top.score)===0).map(row=>row.p):[];
+
+ const prize=state.pot;
+ // この段階は通常の勝負結果と分配だけ。能力は次の段階で確定。
+ if(wins.length){const share=Math.floor(prize/wins.length),extra=prize%wins.length;wins.forEach((p,i)=>p.points+=share+(i<extra?1:0))}
+ else for(const p of active)p.points+=state.stake;
+ state.winners=wins.map(p=>p.i);state.winningRole=best?.name||null;state.winningCategory=best?.score[0]??null;state.pot=0;state.lastPot=prize;
+ const priorityDecided=top&&top.score[1]>0&&evaluations.some(row=>row.score[0]===top.score[0]&&row.score[1]<top.score[1]&&compare(row.e.score,best.score)>=0);
+ state.phase="award";state.message=best?wins.map(p=>p.name).join("・")+" の勝ち（"+best.name+"）！"+(priorityDecided?" 核桃の同役優先！":""):"上がれる神獣がいないため、おやつを返却しました。";
+ render();if(state.skillsEnabled)schedulePhase("award",GAME_CONFIG.awardMs,settleRound);else settleRound()
+}
+function settleRound(){
+ if(state.phase!=="award")return;
+ clearPhaseTimer();
+ const active=state.players.filter(p=>p.active),wins=active.filter(p=>state.winners.includes(p.i));
+ // 勝者が見える状態になってから、決定済みの勝敗に対して能力を処理。
+ if(state.skillsEnabled){
+  for(const p of active)SKILLS[p.name].onSettlement?.(skillContext(p,{won:wins.includes(p),round:state.round,active,stake:state.stake,winners:wins,winningCategory:state.winningCategory}));
+  const endOrder=[...active].sort((a,b)=>(SKILLS[a.name].endPriority||0)-(SKILLS[b.name].endPriority||0)||a.i-b.i);
+  for(const p of endOrder)SKILLS[p.name].onRoundEnd?.(skillContext(p,{won:wins.includes(p),round:state.round,active,stake:state.stake,winners:wins,winningCategory:state.winningCategory}))
+ }
+ state.phase="result";
+ for(const e of [...state.skillEvents].reverse())state.history.unshift("第"+state.round+"局："+e.actor+" · "+e.title+"："+e.message);
+ for(const p of active.filter(p=>state.disqualified.includes(p.i)))state.history.unshift("第"+state.round+"局："+p.name+" · 上がり条件未達（"+evaluate(p.hand).name+"）");
+ state.history.unshift("第"+state.round+"局： "+(state.winningRole?wins.map(p=>p.name).join("・")+" / "+state.winningRole+" / "+state.lastPot+"点":"上がりなし / おやつ返却"));
+ render();playPendingCutins();if(state.spectator)schedulePhase("result",GAME_CONFIG.spectatorResultMs,nextRound)
+}
+function shouldFinish(){return state.round>=GAME_CONFIG.rounds||(!state.spectator&&state.players[0].points===0)||activePlayers().length<=1}
+function nextRound(){
+ if(state.phase!=="result")return;clearPhaseTimer();clearCutins();
+ if(shouldFinish()){state.phase="finish";state.paused=false;const top=Math.max(...state.players.map(p=>p.points));state.message="おつかれさま！ "+state.players.filter(p=>p.points===top).map(p=>p.name).join("・")+" が一番おやつを集めました。";render();return}
+ state.round++;dealRound()
+}
+function red(c){return c.s==="♥"||c.s==="♦"?"red":""}
+function facePicture(c){return '<span class="king-art face-portrait face-'+c.r+'" aria-hidden="true"></span>'}
+function cardMini(c,show){if(show&&isJoker(c))return '<div class="mini-card joker-mini" aria-label="ジョーカー・穷奇"><span class="joker-top">★</span>'+facePicture(c)+'<span class="joker-bottom">JOKER</span></div>';return show?'<div class="mini-card '+red(c)+(FACE[c.r]?' king-mini':'')+'" aria-label="'+(RANKS[c.r]||c.r)+c.s+'"><span class="mini-rank">'+(RANKS[c.r]||c.r)+'</span>'+(FACE[c.r]?facePicture(c):'')+'<span class="mini-suit">'+c.s+'</span></div>':'<div class="mini-card back" aria-label="伏せたカード">'+PAW+'</div>'}
+function isSelecting(){return !state.spectator&&["draw","extraDraw"].includes(state.phase)}
+function cardLarge(c,i){
+ const select=isSelecting(),active=state.selected.has(i);
+ if(isJoker(c))return '<button class="playing joker-card'+(active?" selected":"")+(select?"":" static")+'" '+(select?'data-card="'+i+'" aria-pressed="'+active+'"':'disabled')+' aria-label="ジョーカー・穷奇"><span class="joker-top">★ JOKER</span>'+facePicture(c)+'<span class="joker-bottom">穷奇</span></button>';
+ return '<button class="playing '+red(c)+(FACE[c.r]?' king-card':'')+(active?" selected":"")+(select?"":" static")+'" '+(select?'data-card="'+i+'" aria-pressed="'+active+'"':'disabled')+' aria-label="'+(RANKS[c.r]||c.r)+c.s+'"><span class="corner">'+(RANKS[c.r]||c.r)+'<br>'+c.s+'</span>'+(FACE[c.r]?facePicture(c):'<span class="rank">'+(RANKS[c.r]||c.r)+'</span><span class="suit">'+c.s+'</span>')+'<span class="corner bottom-corner">'+(RANKS[c.r]||c.r)+'<br>'+c.s+'</span></button>'
+}
+// スキルの発動をまとめて表示。四不像のおすそ分け等、同じ発動者・スキルは1枚に集約。
+function groupCutins(events){
+ const result=[];
+ for(const e of events){let g=result.find(x=>x.actor===e.actor&&x.title===e.title);if(!g){g={actor:e.actor,title:e.title,messages:[]};result.push(g)}g.messages.push(e.message)}
+ return result
+}
+function playPendingCutins(){
+ const events=state.skillEvents.slice(state.shownSkillEvents);state.shownSkillEvents=state.skillEvents.length;
+ if(!state.cutinEnabled||!events.length)return;
+ const groups=groupCutins(events);cutinQueue.push(...groups);cutinTotal=groups.length;cutinIndex=0;advanceCutin()
+}
+function clearCutins(){if(cutinTimer!==null){clearTimeout(cutinTimer);cutinTimer=null}cutinQueue=[];cutinTotal=0;cutinIndex=0;if($("cutinDialog").open)$("cutinDialog").close()}
+function advanceCutin(){
+ if(cutinTimer!==null){clearTimeout(cutinTimer);cutinTimer=null}
+ const g=cutinQueue.shift();if(!g){clearCutins();return}
+ cutinIndex++;
+ const dialog=$("cutinDialog");dialog.style.setProperty("--accent",CHARACTERS[g.actor].color);
+ $("cutinPortrait").innerHTML='<img src="'+iconPath(g.actor)+'" alt="'+g.actor+'">';
+ $("cutinCharacter").textContent=g.actor;$("cutinSkill").textContent=g.title;
+ $("cutinMessages").innerHTML=g.messages.map(msg=>'<div>'+msg+'</div>').join("");
+ $("cutinCount").textContent=cutinIndex+" / "+cutinTotal;
+ $("cutinNext").textContent=cutinQueue.length?"次へ":"閉じる";
+ if(!dialog.open)dialog.showModal();
+ // 演出を更新する度にアニメーションをリスタートする。
+ const content=dialog.querySelector(".cutin-content");if(content){content.classList.remove("cutin-play");void content.offsetWidth;content.classList.add("cutin-play")}
+ cutinTimer=setTimeout(advanceCutin,Math.max(300,GAME_CONFIG.cutinMs/(state.spectator?state.speed:1)))
+}
+function isShowdown(){return ["showdown","revealed","award","result","finish"].includes(state.phase)}
+function isPublic(){return ["revealed","award","result","finish"].includes(state.phase)}
+function hasAward(){return ["award","result","finish"].includes(state.phase)}
+// 中央の4人分の手札。カード公開前は役・勝者とも表示しない。
+function renderShowdown(){
+ const panel=$("showdownPanel"),stage=isShowdown()||state.spectator;
+ panel.classList.toggle("hidden",!stage);
+ if(!stage){panel.innerHTML="";return}
+ const spectator=state.spectator,initial=spectator&&["bet","draw"].includes(state.phase),revealed=isPublic()||initial,awarded=hasAward();
+ const normalSteps=state.skillsEnabled?["交換完了","カード公開","勝者発表","能力発動"]:["交換完了","カード公開","勝者発表"];
+ const steps=spectator?["配牌","賭け・交換",...normalSteps]:normalSteps;
+ const base=state.phase==="showdown"?0:state.phase==="revealed"?1:state.phase==="award"?2:normalSteps.length-1;
+ const current=state.phase==="bet"?0:state.phase==="draw"?1:base+(spectator?2:0);
+ const status=state.phase==="bet"?"配牌された手札":state.phase==="draw"?"賭け点 "+state.stake+"点 · 交換前の手札":state.phase==="showdown"?"全員の手札を卓へ":state.phase==="revealed"?"カードを公開しました":state.phase==="award"?"勝者が決まりました":state.phase==="finish"?"最終ラウンドの手札":"ラウンド終了";
+
+ panel.className="showdown-panel phase-"+state.phase+(spectator?" spectator-board":"");
+ panel.innerHTML='<div class="showdown-steps">'+steps.map((v,i)=>'<span class="'+(i===current?'step-current':i<current?'step-done':'')+'">'+v+'</span>').join("")+'</div><div class="showdown-heading">'+status+'</div><div class="showdown-grid">'+state.players.map(p=>{
+  const winner=awarded&&state.winners.includes(p.i);
+  const label=!p.active?"参加なし":revealed?handLabel(p):"公開待ち";
+  return '<div class="showdown-seat '+(winner?'seat-winner':'')+(!p.active?' seat-out':'')+'"><div class="seat-head">'+avatar(p.name)+"<strong>"+p.name+'</strong>'+(winner?'<span class="seat-badge">勝利</span>':spectator&&p.i===state.bettor&&initial?'<span class="seat-badge bettor-badge">賭け役</span>':"")+'</div><div class="seat-cards">'+p.hand.map(c=>cardMini(c,revealed)).join("")+'</div><div class="seat-role'+(revealed&&p.active&&!canWin(p)?' role-restricted':'')+'">'+label+'</div>'+(spectator&&!initial&&p.active?'<div class="seat-draw-count">交換 '+p.drawCount+'枚</div>':'')+'</div>'
+ }).join("")+'</div>'
+}
+function render(){
+ const p=state.players[0],stage=isShowdown()||state.spectator,awarded=hasAward();
+ $("playerName").textContent=p.name;$("playerAvatar").className="avatar portrait-avatar";$("playerAvatar").innerHTML='<img src="'+iconPath(p.name)+'" alt="" draggable="false">';
+ $("roundLabel").textContent="第 "+state.round+" / "+GAME_CONFIG.rounds+" ラウンド";$("modeLabel").textContent=(state.spectator?"CPU観戦 · ":"")+(state.skillsEnabled?"神獣バトル":"クラシック")+(state.jokerEnabled?" · ジョーカーあり":" · 52枚");
+ $("spectatorControls").classList.toggle("hidden",!state.spectator||state.phase==="finish");$("pauseBtn").textContent=state.paused?"再開":"一時停止";$("pauseBtn").setAttribute?.("aria-pressed",String(state.paused));$("playerInfo").classList.toggle("hidden",state.spectator);
+ $("fiveKindRank").classList.toggle("hidden",!state.jokerEnabled);
+ $("roundProgress").style.width=(state.round/GAME_CONFIG.rounds*100)+"%";
+ $("potLabel").textContent=(awarded?state.lastPot:state.phase==="bet"?state.stake*state.players.filter(p=>p.active).length:state.pot)+"点";$("potCaption").textContent=awarded?"分配されたおやつ":state.phase==="bet"?"予定の場のおやつ":"場のおやつ";
+ $("statusText").textContent=state.message;$("statusText").classList.toggle("winner-status",awarded);$("gameTable").classList.toggle("is-showdown",stage);$("gameTable").classList.toggle("award-celebration",state.phase==="award"&&state.winners.length>0);$("playerBalance").textContent="おやつ "+p.points+"点";
+ $("opponents").innerHTML=state.players.slice(1).map(q=>'<div class="opponent '+(!q.active?"out":"")+'"><div class="personrow">'+avatar(q.name,"c"+q.i)+'<span>'+q.name+'</span></div><div class="balance">'+q.points+'点</div><div class="mini-hand'+(stage?' hidden':'')+'">'+q.hand.map(c=>cardMini(c,false)).join("")+'</div><div class="cpu-role">'+(!q.active?"おやつなし":stage?"":"")+'</div></div>').join("");
+ $("hand").innerHTML=stage?"":p.hand.map(cardLarge).join("");$("hand").classList.toggle("hidden",stage);$("helper").classList.toggle("hidden",stage);renderShowdown();
+ $("helper").textContent=isSelecting()?handLabel(p)+" · "+(state.phase==="extraDraw"?"再交換 ":"交換 ")+state.selected.size+"/"+GAME_CONFIG.drawLimit+"枚":handLabel(p);
+ $("helper").className="helper"+(stage?" hidden":"")+(p.hand.length&&!canWin(p)?" restricted-hand":"");
+ $("peekPanel").classList.toggle("hidden",!(state.phase==="draw"&&state.peekCards.length));
+ $("peekPanel").innerHTML=state.peekCards.length?'<div><b>幻術で見通した山札</b><small>1 → 3 の順に交換札として配られる</small></div><div class="peek-cards">'+state.peekCards.map((c,i)=>'<div><span>'+(i+1)+'</span>'+cardMini(c,true)+'</div>').join("")+'</div>':"";
+ $("skillList").innerHTML=state.skillsEnabled?state.players.map(q=>'<div class="skill-row">'+avatar(q.name)+'<div><b>'+q.name+' · '+SKILLS[q.name].name+(SKILLS[q.name].charges?'<span class="skill-count">残り'+q.uses+'回</span>':'')+(q.name==='兔爷'&&q.uses?'<span class="skill-count">連敗 '+q.lossStreak+'/2</span>':'')+(q.name==='梼杌'?'<span class="skill-count">連勝 '+q.winStreak+' · 次勝利 +'+(q.winStreak*2)+'点</span>':'')+(q.name==='骷髅猫'&&q.uses&&q.wasLast?'<span class="skill-count">おまもり対象</span>':'')+(q.name==='流星'?'<span class="skill-count star-counter">星 '+q.stars+'/3</span>':'')+(q.name==='金角 & 银角'?'<span class="skill-count">'+(state.round%2?'金角':'银角')+'の番</span>':'')+'</b><span class="skill-desc">'+SKILLS[q.name].desc+(isBlackened(q)?'<span class="black-status">'+blackStatus(q)+'</span>':"")+'</span></div></div>').join(""):'<div class="skill-off">クラシック：全員の固有スキルは無効です。</div>';
+ $("skillEvents").innerHTML=state.skillEvents.map(e=>'<div class="skill-event">'+e.actor+' · '+e.title+'：'+e.message+'</div>').join("");
+ $("scores").innerHTML=ranking(state.players).map(({p:q,rank})=>'<div class="score-row"><span class="rank-badge rank-'+rank+'">'+rank+'位</span><span class="score-person">'+avatar(q.name)+q.name+(q.points===0?"（おやつなし）":"")+(isBlackened(q)?'<span class="black-mark" title="'+blackStatus(q)+'">黒化</span>':"")+'</span><b>'+q.points+'点</b></div>').join("");
+ $("log").innerHTML=state.history.length?state.history.map(s=>'<li>'+s+'</li>').join(""):"<li>まだ勝負していません。</li>";
+ const controls=$("controls");
+ if(state.spectator&&state.phase!=="finish"){
+  controls.innerHTML='<div class="auto-progress" role="status">'+(state.paused?"":"<i></i>")+(state.paused?"観戦一時停止中":state.phase==="result"?"次のラウンドへ…":"CPU対戦を自動進行中…")+'</div>'
+ }else if(state.phase==="bet"){
+  controls.innerHTML='<div class="stake" aria-label="参加料">'+[1,2,3].map(n=>'<button data-stake="'+n+'" class="'+(n===state.stake?"active":"")+'" '+(n>maxStake()?"disabled":"")+'>'+n+'点</button>').join("")+'</div><button class="primary" id="dealBtn">おやつを賭ける</button>';
+  controls.querySelectorAll("[data-stake]").forEach(b=>b.onclick=()=>{state.stake=+b.dataset.stake;render()});$("dealBtn").onclick=startRound
+ }else if(state.phase==="draw"){
+  controls.innerHTML='<button class="primary" id="revealBtn">'+(state.selected.size?(state.skillsEnabled&&SKILLS[p.name].canExtraDraw&&p.uses>0?"交換する":"交換して公開準備"):"交換せず公開準備")+'</button><button class="ghost" id="resetSelect">選択解除</button>'+(canPeek(p)?'<button class="ghost ability-button" id="peekBtn">幻術で山札を見る（残り'+p.uses+'回）</button>':"");
+  if(canAttract(p))controls.innerHTML+='<button class="ghost ability-button" id="attractBtn" '+(!state.selected.size?"disabled":"")+'>混沌の切り札で交換（残り'+p.uses+'回）</button>';
+  $("revealBtn").onclick=()=>drawAndReveal(false);if(canAttract(p))$("attractBtn").onclick=()=>drawAndReveal(true);$("resetSelect").onclick=()=>{state.selected.clear();render()};if(canPeek(p))$("peekBtn").onclick=usePeek
+ }else if(state.phase==="extraOffer"){
+  controls.innerHTML='<button class="primary" id="extraBtn">もう一度交換（残り'+p.uses+'回）</button><button class="ghost" id="declineBtn">この手札で公開準備</button>';
+  $("extraBtn").onclick=beginExtra;$("declineBtn").onclick=declineExtra
+ }else if(state.phase==="extraDraw"){
+  controls.innerHTML='<button class="primary" id="extraConfirm" '+(!state.selected.size?"disabled":"")+'>再交換して公開準備</button><button class="ghost" id="extraCancel">戻る</button>';
+  $("extraConfirm").onclick=finishExtra;$("extraCancel").onclick=cancelExtra
+ }else if(["showdown","revealed","award"].includes(state.phase)){
+  const label=state.phase==="showdown"?"カードを出しています…":state.phase==="revealed"?"勝者を判定しています…":"固有スキルの処理を準備しています…";
+  controls.innerHTML='<div class="auto-progress" role="status"><i></i>'+label+'</div>'
+ }else if(state.phase==="result"){
+  controls.innerHTML='<button class="primary" id="nextBtn">'+(shouldFinish()?"最終結果を見る":"次のラウンドへ")+'</button>';$("nextBtn").onclick=nextRound
+ }else{
+  controls.innerHTML='<button class="primary" id="againBtn">もう一度遊ぶ</button><button class="ghost" id="homeBtn">タイトルへ</button>';$("againBtn").onclick=()=>newGame(state.spectator?state.players.map(p=>p.name):null);$("homeBtn").onclick=goHome
+ }
+ if(isSelecting())$("hand").querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{const i=+b.dataset.card;if(state.selected.has(i))state.selected.delete(i);else if(state.selected.size<GAME_CONFIG.drawLimit)state.selected.add(i);render();$("hand").querySelector('[data-card="'+i+'"]')?.focus()})
+}
+function goHome(){clearPhaseTimer();clearCutins();$("gameScreen").classList.add("hidden");$("titleScreen").classList.remove("hidden");state=null;updateSelection()}
+$("skillMode").onchange=updateSelection;$("playMode").onchange=updateSelection;
+ $("randomSeats").onclick=()=>{spectatorSeats=[];updateSelection()};updateSelection();
+ $("pauseBtn").onclick=()=>{if(!state?.spectator||state.phase==="finish")return;state.paused=!state.paused;render()};
+ $("spectatorSpeed").onchange=()=>{if(state?.spectator){state.speed=[1,2,4].includes(+$("spectatorSpeed").value)?+$("spectatorSpeed").value:1}};
+$("cutinNext").onclick=advanceCutin;$("cutinSkip").onclick=clearCutins;
+$("cutinDialog").addEventListener("cancel",e=>{e.preventDefault();clearCutins()});
+$("rulesBtn").onclick=$("titleRules").onclick=()=>$("rules").showModal();$("closeRules").onclick=()=>$("rules").close();
+$("startBtn").onclick=()=>newGame();$("backBtn").onclick=()=>{if(state.phase==="finish")goHome();else $("confirmExit").showModal()};
+$("cancelExit").onclick=()=>$("confirmExit").close();$("exitBtn").onclick=()=>{$("confirmExit").close();goHome()};
