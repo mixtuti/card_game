@@ -1,0 +1,136 @@
+"use strict";
+// オリジナルゲーム。物理カードは52枚。選択・能力発動・公開/判定を分離する。
+const SN_SUITS=["♠","♥","♦","♣"],SN_RANK={1:"A",11:"J",12:"Q",13:"K"};
+const snLabel=c=>(SN_RANK[c.n]||c.n)+c.s;
+const snColor=c=>["♥","♦"].includes(c.s)?1:0;
+function snDeck(rng){const cards=SN_SUITS.flatMap(s=>Array.from({length:13},(_,i)=>({id:s+(i+1),s,n:i+1})));for(let i=cards.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}return cards}
+class SnackGame{
+ constructor(names,rng=Math.random,options={}){
+  if(names.length<2||names.length>5||new Set(names).size!==names.length)throw Error("2–5 distinct players");
+  this.rng=rng;this.options={skills:false,bonds:false,...options};this.players=names.map((name,i)=>({name,i,points:0,hand:[],choice:null,uses:0,lossStreak:0,winStreak:0,stars:0,suits:new Set(),peeked:new Set(),readyRound:1,previous:null,restriction:null,nextRestriction:null}));this.deck=snDeck(rng);this.round=0;this.history=[];this.used=[];this.events=[];this.carry=0;
+  if(this.options.skills){for(const p of this.players)p.uses=this.skill(p)?skillMaxUses(this.skill(p)):0;setupBonds(this.players,this.options.bonds,"snack");for(const p of this.players)if(bondBoost(p,"snack"))this.event(p,getBond(p).title,"連携で固有能力+1回",false)}
+  for(let i=0;i<7;i++)for(const p of this.players)p.hand.push(this.deck.pop());this.players.forEach(p=>this.sort(p));this.next();this.roundEvents.push(...this.events.map(({name,skill,message})=>({name,skill,message})))
+ }
+ skill(p){return this.options.skills&&typeof SN_SKILLS!=="undefined"?SN_SKILLS[p.name]:null}
+ sort(p){p.hand.sort((a,b)=>a.n-b.n||SN_SUITS.indexOf(a.s)-SN_SUITS.indexOf(b.s))}
+ event(p,skill,message,cutin=true){this.events.push({name:p.name,skill,message,cutin});if(this.roundEvents)this.roundEvents.push({name:p.name,skill,message})}
+ use(p,message){spendSkillUse(p);this.event(p,this.skill(p).name,message)}
+ bondEvent(p,message){this.event(p,getBond(p).title,message)}
+ change(p,delta,skill){const actual=Math.max(0,p.points+delta)-p.points;if(actual){p.points+=actual;this.event(p,skill,(actual>0?"+":"")+actual+"点")}return actual}
+ next(){
+  if(this.round>=7||this.round&&this.phase!=="result")return false;
+  this.round++;this.target=this.deck.pop();this.pot=3+this.carry;this.phase="choose";this.roundEvents=[];
+  for(const p of this.players){p.choice=null;p.activeUsed=false;p.armed=null;p.intel=null;p.restriction=p.nextRestriction;p.nextRestriction=null}
+  return true
+ }
+ candidates(p){
+  if(!p)return [];
+  let cards=p.hand.slice();const r=p.restriction,sk=this.skill(p);
+  if(r){const xs=cards.filter(c=>r.kind==="rank"?c.n===r.value:c.s===r.value);if(xs.length)cards=xs}
+  if(sk?.effect==="colorRisk"){const xs=cards.filter(c=>snColor(c)===snColor(this.target));if(xs.length)cards=xs}
+  if(p.armed)cards=cards.filter(c=>c.id===p.armed.id);
+  return cards
+ }
+ targets(p){return this.players.filter(q=>q!==p&&q.hand.length&&!p.peeked.has(q.i))}
+ canActivate(i,id=null,target=null){
+  const p=this.players[i],s=p&&this.skill(p);if(this.phase!=="choose"||!s||s.when!=="active"||!p.uses||p.choice||p.activeUsed)return false;
+  if(s.effect==="peekNext")return this.round<7&&this.deck.length>0;
+  if(s.effect==="intel")return target===null?this.targets(p).length>0:this.targets(p).some(q=>q.i===target);
+  const c=p.hand.find(c=>c.id===id);if(!c)return false;
+  if(s.effect==="exchange")return this.deck.length>7-this.round;
+  return ["wild","mirror","reverse"].includes(s.effect)&&this.candidates(p).includes(c)
+ }
+ activate(i,id=null,target=null){
+  if(!this.canActivate(i,id,target))return false;
+  const p=this.players[i],s=this.skill(p),e=s.effect,c=p.hand.find(c=>c.id===id);
+  if(e==="intel"&&target===null)return false;
+  p.activeUsed=true;
+  if(e==="peekNext"){p.intel={name:"次の目標",cards:[snLabel(this.deck.at(-1))]};p.futureTarget=this.deck.at(-1).n;this.use(p,"次の目標カードを確認！")}
+  else if(e==="intel"){const q=this.players[target];p.peeked.add(target);p.intel={name:q.name,cards:q.hand.map(snLabel),seat:q.i,ranks:q.hand.map(c=>c.n)};this.use(p,q.name+" の残り手札を確認！")}
+  else if(e==="exchange"){const x=this.deck.shift();this.deck.unshift(c);p.hand=p.hand.filter(a=>a!==c).concat(x);this.sort(p);for(const q of this.players)if(q.intel?.seat===p.i)q.intel=null;this.use(p,"控え札と1枚交換！")}
+  else{p.armed={id:c.id,effect:e};this.use(p,snLabel(c)+" の特殊判定を予約！")}
+  return true
+ }
+ choose(i,id){if(this.phase!=="choose")return false;const p=this.players[i],card=this.candidates(p).find(c=>c.id===id);if(!card||p.choice)return false;p.choice=card;if(this.players.every(q=>q.choice))this.resolve();return true}
+ rawDistance(c){return Math.abs(c.n-this.target.n)}
+ virtualDistance(c,e){const d=this.rawDistance(c);return e==="wild"?0:e==="mirror"?Math.abs(14-c.n-this.target.n):e==="reverse"?Math.max(this.target.n-1,13-this.target.n)-d:d}
+ previewDistance(p,c){
+  const sk=this.skill(p),e=sk?.effect,d=this.virtualDistance(c,p.armed?.id===c.id?p.armed.effect:null);let n=d;
+  if(e==="heart"&&c.s==="♥")n--;
+  if(e==="speed"&&p.uses&&d===2)n=0;
+  if(e==="seven"&&p.uses&&c.n===7)n=0;
+  if(e==="chain"&&p.previous!==null&&Math.abs(p.previous-c.n)===1)n-=2;
+  if(p.bonds&&bondLeft(p,"dragons")&&d>=2)n--;
+  return Math.max(0,n)
+ }
+ eligible(p,c){return this.skill(p)?.effect!=="evenRisk"||c.n%2===0||c.n===this.target.n}
+ chooseCpu(i){
+  const p=this.players[i];if(!p||p.choice||this.phase!=="choose")return false;
+  const sk=this.skill(p),e=sk?.effect,base=c=>this.previewDistance(p,c)*2-(c.s===this.target.s?1.5:0)+(!this.eligible(p,c)?40:0);
+  let legal=this.candidates(p);
+  if(sk?.when==="active"&&p.uses&&!p.activeUsed){
+   const best=Math.min(...legal.map(base));
+   if(e==="peekNext"&&this.round<=6&&this.round>=2)this.activate(i);
+   else if(e==="intel"){const q=this.targets(p).find(q=>q.hand.length<=5);if(q)this.activate(i,null,q.i)}
+   else if(e==="exchange"&&best>=5&&p.hand.length>=2){const worst=p.hand.slice().sort((a,b)=>base(b)-base(a))[0];this.activate(i,worst.id)}
+   else if(["wild","mirror","reverse"].includes(e)){const card=legal.filter(c=>this.eligible(p,c)).sort((a,b)=>this.virtualDistance(a,e)-this.virtualDistance(b,e)||Number(b.s===this.target.s)-Number(a.s===this.target.s))[0];if(card&&best-this.virtualDistance(card,e)*2>=3)this.activate(i,card.id)}
+  }
+  legal=this.candidates(p);
+  const score=c=>base(c)+(p.intel?.ranks?.includes(c.n)?1.1:0)+(p.intel?.name==="次の目標"&&p.futureTarget===c.n&&p.hand.length>=2?2.5:0)+(this.players.length-1)*Math.max(0,2-this.rawDistance(c))*.16+this.rng()*2.8;
+  const best=legal.map(c=>({c,v:score(c)})).sort((a,b)=>a.v-b.v)[0];return !!best&&this.choose(i,best.c.id)
+ }
+ guard(p,reason){if(this.skill(p)?.effect==="guard"&&p.uses){this.use(p,reason+" を防いだ！");return true}return false}
+ impose(actor,target,kind,value){
+  if(this.round>=7||target.nextRestriction||this.guard(target,"出札指定"))return false;
+  target.nextRestriction={kind,value};this.use(actor,target.name+" の次局を "+(kind==="rank"?(SN_RANK[value]||value):value)+" に指定！（持っている場合）");return true
+ }
+ resolve(){
+  if(this.phase!=="choose"||this.players.some(p=>!p.choice))return false;
+  const count=new Map();for(const p of this.players)count.set(p.choice.n,(count.get(p.choice.n)||0)+1);
+  const rows=this.players.map(p=>({i:p.i,card:p.choice,collision:count.get(p.choice.n)>1,rescued:false,eligible:this.eligible(p,p.choice),distance:this.rawDistance(p.choice)}));
+  // 第1段階：物理札の取り合いを確定し、個人の特殊判定を適用。
+  for(const row of rows){const p=this.players[row.i],s=this.skill(p),e=s?.effect,c=row.card,d=row.distance;
+   if(row.collision&&e==="rescue"&&p.uses){row.rescued=true;this.use(p,"取り合いから復帰！")}
+   if(row.collision&&!row.rescued||!row.eligible){row.eligible=false;continue}
+   row.distance=this.virtualDistance(c,p.armed?.effect);
+   if(e==="heart"&&c.s==="♥"){row.distance=Math.max(0,row.distance-1);if(d>0)this.use(p,"ハートで距離を短縮！")}
+   if(e==="speed"&&d===2&&p.uses){row.distance=0;this.use(p,"距離2を0に！")}
+   if(e==="seven"&&c.n===7&&p.uses&&d>0){row.distance=0;this.use(p,"7の距離を0に！")}
+   if(e==="chain"&&p.previous!==null&&Math.abs(p.previous-c.n)===1&&row.distance>0){row.distance=Math.max(0,row.distance-2);this.use(p,"連番で距離短縮！")}
+   if(p.bonds&&bondLeft(p,"dragons")&&d>=2&&row.distance>0&&bondSpend(p,"dragons")){row.distance--;this.bondEvent(p,"兄弟の加速：距離−1")}
+  }
+  // 第2段階：公開後の妨害。候補を決めてから勝者を決める。
+  for(const row of rows){const p=this.players[row.i];if(row.eligible&&this.skill(p)?.effect==="roar"&&p.uses&&row.card.n>=8){const rival=rows.filter(x=>x!==row&&x.eligible).sort((a,b)=>a.distance-b.distance||a.i-b.i)[0];if(rival){const q=this.players[rival.i];this.use(p,q.name+" の距離+1を狙う！");if(!this.guard(q,"龍吼"))rival.distance++}}}
+  const unique=rows.filter(x=>x.eligible).sort((a,b)=>a.distance-b.distance||Number(b.card.s===this.target.s)-Number(a.card.s===this.target.s)||b.card.n-a.card.n||a.i-b.i);
+  const win=unique.length?this.players[unique[0].i]:null,award=win?this.pot+Number(win.choice.s===this.target.s):0;
+  this.carry=win?0:this.pot;if(win)win.points+=award;
+  // 第3段階：報酬・次局条件。勝敗は変更しない。
+  for(const row of rows){const p=this.players[row.i],s=this.skill(p),e=s?.effect,w=p===win,c=row.card,d=this.rawDistance(c);p.lossStreak=w?0:p.lossStreak+1;p.winStreak=w?p.winStreak+1:0;p.suits.add(c.s);
+   const gain=(n,msg)=>{if(!p.uses)return;spendSkillUse(p);const actual=Math.max(0,p.points+n)-p.points;p.points+=actual;if(actual)this.event(p,s.name,msg+" "+(actual>=0?"+":"")+actual+"点")};
+   if(!s)continue;
+   if(e==="win")gain(w?(s.winBonusBySize?.[this.players.length]??2):-1,w?"招財":"食いしん坊");
+   if(e==="collisionBonus"&&!w&&row.collision)gain(1,"宝珠");
+   if(e==="steal"&&w&&p.uses){const q=this.players.filter(q=>q!==p&&q.points>0).sort((a,b)=>b.points-a.points||a.i-b.i)[0];if(q){const n=Math.min(2,q.points);q.points-=n;gain(n,q.name+" から奪った！")}}
+   if(e==="service"&&this.round%3===0){gain(2,"店主のサービス");const q=this.players.filter(q=>q!==p).sort((a,b)=>a.points-b.points||a.i-b.i)[0];this.change(q,1,s.name)}
+   if(e==="evenRisk"&&w&&c.n%2===0)gain(3,"偶数札で勝利！");
+   if(e==="loss2"&&p.lossStreak>=2&&p.uses){p.lossStreak=0;gain(3,"連敗救済")}
+   if(e==="harvest"&&!row.collision&&d===1)gain(1,"豊穣");
+   if(e==="darkRescue"&&!w&&row.collision&&this.round>=p.readyRound){const cool=hasBond(p,"knight")?1:2;p.readyRound=this.round+cool+1;gain(2,"厄払い・次の"+cool+"局黒化")}
+   if(e==="siblings"&&(this.round%2===1&&w||this.round%2===0&&!w&&row.collision))gain(this.round%2===1?2:1,"兄弟の応援");
+   if(e==="rebirth"&&p.lossStreak>=3)gain(5,"3連敗から復帰！");
+   if(e==="stars"){if(w&&p.stars===3){p.stars=0;gain(6,"星3個を解放！")}else if(!w&&p.stars<3){p.stars++;this.event(p,s.name,"星 "+p.stars+"/3",false)}}
+   if(e==="rankOrder"&&win&&!w&&row.eligible&&!row.collision&&d<=1&&p.uses)this.impose(p,win,"rank",c.n);
+   if(e==="suitOrder"&&win&&!w&&row.eligible&&!row.collision&&c.s===this.target.s&&p.uses)this.impose(p,win,"suit",c.s);
+   if(e==="suits"&&p.suits.size===4)gain(4,"4マーク達成！");
+   if(e==="colorRisk"&&w)gain(3,"香煙の縛りを克服！");
+   if(e==="retaliate"&&!w&&row.collision&&win?.points>0&&p.uses){win.points--;gain(1,win.name+" から受け取った！")}
+   if(e==="carry"&&w&&this.pot>=6)gain(4,"大逆転！");
+   if(e==="streak"&&p.winStreak>=2)gain((p.winStreak-1)*2,p.winStreak+"連勝！");
+   if(e==="suitBonus"&&!w&&!row.collision&&c.s===this.target.s)gain(1,"同マーク！");
+  }
+  if(this.options.skills&&this.options.bonds)bondSharedPairs(this.players,(id,a,b)=>{const x=rows[a.i],y=rows[b.i];if(id==="brothers"&&(win===a||win===b))return 1;if(id==="reunion"&&win!==a&&win!==b&&Math.max(a.lossStreak,b.lossStreak)>=2)return 2;if(id==="friends"&&!x.collision&&!y.collision&&this.rawDistance(x.card)<=2&&this.rawDistance(y.card)<=2)return 1;if(id==="judge"&&(x.collision||y.collision))return 1;if(id==="harvest"&&[x,y].every(z=>"♥♦".includes(z.card.s))&&(win===a||win===b))return 1;if(id==="hospitality"&&win!==a&&win!==b&&!x.collision&&!y.collision)return 1;if(id==="family"&&[x,y].every(z=>z.card.n%2===0&&!z.collision))return 1;if(id==="justice"&&[x,y].every(z=>!z.collision&&this.rawDistance(z.card)<=1))return 2;if(id==="underworld"&&win!==a&&win!==b&&(x.collision||y.collision))return 1;return 0},(pair,a,b,n)=>{a.points+=n;b.points+=n;this.event(a,pair.title,a.name+"・"+b.name+" それぞれ+"+n+"点")});
+  this.last={round:this.round,target:this.target,winner:win?.i??null,award,pot:this.pot,choices:rows,carry:this.carry,events:this.roundEvents.slice()};
+  this.history.push(this.last);for(const p of this.players){p.previous=p.choice.n;p.hand=p.hand.filter(c=>c!==p.choice);this.used.push(p.choice)}this.used.push(this.target);this.phase="result";return true
+ }
+ get finished(){return this.round===7&&this.phase==="result"}
+}

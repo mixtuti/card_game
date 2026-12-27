@@ -1,13 +1,13 @@
 "use strict";
-// 7並べ：A(1)〜K(13)、4マーク、ジョーカーなし。UIに依存しない。
+// 7並べ：A(1)〜K(13)、4マーク、ジョーカーは任意で1枚。UIに依存しない。
 const S7_SUITS=["♠","♥","♦","♣"],S7_RANK={1:"A",11:"J",12:"Q",13:"K"};
-const s7Id=(s,n)=>s+n,s7Label=c=>(S7_RANK[c.n]||c.n)+c.s;
-const s7Sort=(a,b)=>S7_SUITS.indexOf(a.s)-S7_SUITS.indexOf(b.s)||a.n-b.n;
-function s7Deck(rng=Math.random){const a=S7_SUITS.flatMap(s=>Array.from({length:13},(_,i)=>({s,n:i+1,id:s7Id(s,i+1)})));for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const s7Id=(s,n)=>s+n,s7Label=c=>c.joker?"JOKER":(S7_RANK[c.n]||c.n)+c.s;
+const s7Sort=(a,b)=>(a.joker?4:S7_SUITS.indexOf(a.s))-(b.joker?4:S7_SUITS.indexOf(b.s))||a.n-b.n;
+function s7Deck(rng=Math.random,joker=false){const a=S7_SUITS.flatMap(s=>Array.from({length:13},(_,i)=>({s,n:i+1,id:s7Id(s,i+1)})));if(joker)a.push({id:"joker",n:0,s:"★",joker:true});for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 class SevenGame{
  constructor(names,options={},rng=Math.random){
   if(![4,5].includes(names.length)||new Set(names).size!==names.length||names.some(n=>!S7_SKILLS[n]))throw Error("4 or 5 distinct characters required");
-  this.players=names.map((name,i)=>({name,i,points:0,hand:[]}));this.size=names.length;this.options={rounds:3,passes:3,skills:true,...options};this.rng=rng;this.round=0;this.results=[];this.log=[];this.events=[];this.nextRound()
+  this.players=names.map((name,i)=>({name,i,points:0,hand:[]}));this.size=names.length;this.options={rounds:3,passes:3,skills:true,...options};setupBonds(this.players,this.options.skills&&this.options.bonds,"seven");this.rng=rng;this.round=0;this.results=[];this.log=[];this.events=[];this.nextRound()
  }
  note(message,actor=null,skill=null,kind=null){const e={round:this.round,message,actor,skill,kind};this.log.push(e);this.events.push(e)}
  get player(){return this.players[this.turn]}
@@ -16,24 +16,26 @@ class SevenGame{
  nextSeat(from){for(let j=1;j<=this.size;j++){const i=(from+j*this.direction+this.size)%this.size;if(this.active.some(p=>p.i===i))return i}return null}
  nextRound(){
   if(this.round&&this.phase!=="result"||this.round>=this.options.rounds)return false;
-  this.round++;this.finish=[];this.eliminated=[];this.board=new Map();this.events=[];this.phase="play";this.bonus=false;this.lastPlaced=null;this.lastActor=null;this.direction=1;this.locks=new Map();
-  for(const p of this.players)Object.assign(p,{hand:[],passes:0,uses:skillRoundUses(S7_SKILLS[p.name],p,this.round,this.options.skills),activeUsed:false,played:0,suits:new Set(),last:null,intel:null});
-  s7Deck(this.rng).forEach((c,j)=>this.players[(j+this.round-1)%this.size].hand.push(c));
+  this.round++;this.finish=[];this.eliminated=[];this.board=new Map();this.jokerSpent=[];this.events=[];this.phase="play";this.bonus=false;this.lastPlaced=null;this.lastActor=null;this.direction=1;this.locks=new Map();
+  for(const p of this.players)Object.assign(p,{hand:[],passes:0,uses:skillRoundUses(S7_SKILLS[p.name],p,this.round,this.options.skills),activeUsed:false,played:0,suits:new Set(),last:null,intel:null,peeked:new Set(),turnSerial:0,darkUntilTurn:0});
+  for(const p of this.players){p.bondSkillUsed=false;p.bondDiamond=false;p.bondPassed=false;p.bondRoundBonus=0;const id=bondBoost(p,"seven",this.round);if(id)this.bondNote(p,"固有スキル+1回",id)}
+  s7Deck(this.rng,this.options.joker).forEach((c,j)=>this.players[(j+this.round-1)%this.size].hand.push(c));
   this.turn=this.players.find(p=>p.hand.some(c=>c.id==="♦7")).i;
   for(const p of this.players){for(const c of p.hand.filter(c=>c.n===7))this.board.set(c.id,c);p.hand=p.hand.filter(c=>c.n!==7).sort(s7Sort)}
-  this.note("第"+this.round+"局：4枚の7を場に並べました。"+this.player.name+" からスタート！");return true
+  this.player.turnSerial++;this.note("第"+this.round+"局：4枚の7を場に並べました。"+this.player.name+" からスタート！");return true
  }
  adjacent(c){return !!c&&c.n!==7&&!this.board.has(c.id)&&(this.board.has(s7Id(c.s,c.n-1))||this.board.has(s7Id(c.s,c.n+1)))}
  unlocked(c,p){return !this.locks.has(c.s)||this.locks.get(c.s)===p.i}
- isLegal(c,p=this.player){return this.adjacent(c)&&this.unlocked(c,p)}
+ jokerTargets(p=this.player,ignoreLocks=false){return S7_SUITS.flatMap(s=>Array.from({length:13},(_,i)=>({s,n:i+1,id:s7Id(s,i+1)}))).filter(c=>this.adjacent(c)&&(ignoreLocks||this.unlocked(c,p)))}
+ isLegal(c,p=this.player){return !!c&&(c.joker?this.jokerTargets(p).length>0:(this.adjacent(c)||this.board.get(c.id)?.joker)&&this.unlocked(c,p))}
  moves(p=this.player){return p.hand.filter(c=>this.isLegal(c,p))}
- bridgeLegal(c,p=this.player){return !!c&&c.n!==7&&!this.board.has(c.id)&&!this.adjacent(c)&&this.unlocked(c,p)&&(this.board.has(s7Id(c.s,c.n-2))||this.board.has(s7Id(c.s,c.n+2))||S7_SKILLS[p.name].jump===3&&(this.board.has(s7Id(c.s,c.n-3))||this.board.has(s7Id(c.s,c.n+3))))}
+ bridgeLegal(c,p=this.player){return !!c&&!c.joker&&c.n!==7&&!this.board.has(c.id)&&!this.adjacent(c)&&this.unlocked(c,p)&&(this.board.has(s7Id(c.s,c.n-2))||this.board.has(s7Id(c.s,c.n+2))||S7_SKILLS[p.name].jump===3&&(this.board.has(s7Id(c.s,c.n-3))||this.board.has(s7Id(c.s,c.n+3))))}
  nextOther(p){return this.active.length>1?this.players[this.nextSeat(p.i)]:null}
  // 強制配置は自分の未配置札を開ける場合だけ。相手を上がらせず、物理カードを移動する。
  openCandidate(p){for(let i=1;i<this.size;i++){const q=this.players[(p.i+i*this.direction+this.size)%this.size];if(!this.active.includes(q)||q.hand.length<2||S7_SKILLS[p.name].more&&q.hand.length<=p.hand.length)continue;
-  const c=q.hand.find(c=>this.isLegal(c,q)&&p.hand.some(x=>x.s===c.s&&Math.abs(x.n-c.n)===1&&!this.isLegal(x,p)&&this.unlocked(x,p)));if(c)return {q,c}
+  const c=q.hand.find(c=>!c.joker&&this.isLegal(c,q)&&p.hand.some(x=>x.s===c.s&&Math.abs(x.n-c.n)===1&&!this.isLegal(x,p)&&this.unlocked(x,p)));if(c)return {q,c}
  }return null}
- peekTargets(p=this.player){return this.active.filter(q=>q!==p&&q.hand.length>=2)}
+ peekTargets(p=this.player){return this.active.filter(q=>q!==p&&q.hand.length>=2&&!p.peeked.has(q.i))}
  canActivate(c=null,target=null){
   const p=this.player,g=S7_SKILLS[p.name],q=this.nextOther(p);
   if(this.phase!=="play"||!p.uses||p.activeUsed||g.when!=="active"||this.bonus||g.limit&&p.hand.length>g.limit||g.minPlayed&&p.played<g.minPlayed||g.minSuits&&p.suits.size<g.minSuits)return false;
@@ -42,12 +44,12 @@ class SevenGame{
   if(g.effect==="trick")return !this.moves(p).length&&p.hand.includes(c)&&q&&q.hand.length>=g.targetMin&&q.hand.some(x=>this.isLegal(x,p)&&this.isLegal(x,q));
   if(g.effect==="peek")return target===null?this.peekTargets(p).length>0:this.peekTargets(p).some(q=>q.i===target);
   if(g.effect==="open")return (!g.stuck||!this.moves(p).length)&&!!this.openCandidate(p);
-  if(g.effect==="undo"){const last=this.players[this.lastActor];return !!(last&&last!==p&&this.active.includes(last)&&this.board.has(this.lastPlaced)&&this.board.get(this.lastPlaced).n!==7)}
+  if(g.effect==="undo"){const last=this.players[this.lastActor];return !!(last&&last!==p&&this.active.includes(last)&&this.board.has(this.lastPlaced)&&!this.board.get(this.lastPlaced).joker&&this.board.get(this.lastPlaced).n!==7)}
   return false
  }
  placeCard(p,c){
   for(const q of this.players)if(q.intel?.seat===p.i)q.intel=null;
-  p.hand=p.hand.filter(x=>x!==c);this.board.set(c.id,c);this.lastPlaced=c.id;this.lastActor=p.i;p.played++;p.suits.add(c.s);p.last=c;
+  p.hand=p.hand.filter(x=>x!==c);if(this.board.get(c.id)?.joker){this.jokerSpent.push(this.board.get(c.id));this.note("代用中のジョーカーを実物札で置き換えた。")}this.board.set(c.id,c);this.lastPlaced=c.id;this.lastActor=p.i;p.played++;p.suits.add(c.s);if(c.s==="♦")p.bondDiamond=true;p.last=c;
   this.note(p.name+"： "+s7Label(c)+" を置いた。")
  }
  activate(c=null,target=null){
@@ -57,7 +59,7 @@ class SevenGame{
   const q=e==="peek"?this.players[target]:this.nextOther(p);p.activeUsed=true;
   if(e==="bridge"){this.use(p,"空白を飛び越えて "+s7Label(c)+" を配置！");this.note(s7Label(c)+" を飛び越し配置！",p.i,null,"rule-bridge");return this.play(c,true)}
   if(e==="swap"||e==="trick"){const pool=e==="trick"?q.hand.filter(x=>this.isLegal(x,p)&&this.isLegal(x,q)):q.hand,x=pool[Math.floor(this.rng()*pool.length)];for(const a of this.players)if([p.i,q.i].includes(a.intel?.seat))a.intel=null;p.hand=p.hand.filter(a=>a!==c).concat(x).sort(s7Sort);q.hand=q.hand.filter(a=>a!==x).concat(c).sort(s7Sort);this.use(p,q.name+" と1枚交換！")}
-  if(e==="peek"){p.intel={seat:q.i,name:q.name,cards:q.hand.map(s7Label)};this.use(p,q.name+" の手札を確認！")}
+  if(e==="peek"){p.peeked.add(q.i);p.intel={seat:q.i,name:q.name,cards:q.hand.map(s7Label)};this.use(p,q.name+" の手札を確認！")}
   if(e==="open"){const a=this.openCandidate(p);this.placeCard(a.q,a.c);this.use(p,a.q.name+" の "+s7Label(a.c)+" を場に導いた！")}
   if(e==="undo"){const owner=this.players[this.lastActor],x=this.board.get(this.lastPlaced);for(const a of this.players)if(a.intel?.seat===owner.i)a.intel=null;this.board.delete(x.id);owner.hand.push(x);owner.hand.sort(s7Sort);this.lastPlaced=null;this.lastActor=null;this.use(p,s7Label(x)+" を "+owner.name+" の手札に戻した！")}
   return true
@@ -77,7 +79,7 @@ class SevenGame{
  // CPUは公開情報と自身の手札だけを使用。自分の連続札を開く候補を優先。
  chooseMove(){
   const p=this.player,score=c=>{
-   if(p.hand.length===1)return 100;
+   if(p.hand.length===1)return 100;if(c.joker)return -3;
    const opens=p.hand.filter(x=>x!==c&&x.s===c.s&&Math.abs(x.n-c.n)===1&&!this.isLegal(x)).length;
    const edge=c.n===1||c.n===13?2:0;
    const others=[c.n-1,c.n+1].filter(n=>n>=1&&n<=13&&!this.board.has(s7Id(c.s,n))&&!p.hand.some(x=>x.id===s7Id(c.s,n))).length;
@@ -92,20 +94,22 @@ class SevenGame{
   if(!this.bonus&&legal.length===1&&p.hand.length>=3&&this.options.passes-p.passes>=2&&this.active.length>2&&this.active.some(q=>q!==p&&q.hand.length<=3)&&!p.hand.some(x=>x!==c&&x.s===c.s&&Math.abs(x.n-c.n)===1)&&this.rng()<0.35)return null;
   return c
  }
- use(p,detail){spendSkillUse(p);this.note(p.name+" · "+S7_SKILLS[p.name].name+"："+detail,p.i,S7_SKILLS[p.name].name)}
+ use(p,detail){p.bondSkillUsed=true;if(p.name==="荔枝"){const cool=hasBond(p,"knight")?1:2;p.darkUntilTurn=p.turnSerial+cool+1;detail+=" 黒化（次の"+cool+"自手番）"}spendSkillUse(p);this.note(p.name+" · "+S7_SKILLS[p.name].name+"："+detail,p.i,S7_SKILLS[p.name].name)}
+ bondNote(p,msg,id=p.bondId){this.note(p.name+" · "+getBond(p,id).title+"："+msg,p.i,getBond(p,id).title)}
  rank(p){if(this.eliminated.includes(p.i))return this.size-this.eliminated.indexOf(p.i);const i=this.finish.indexOf(p.i);return i<0?null:i+1}
- play(c,bridge=false){
+ play(c,bridge=false,target=null){
   if(!(bridge?this.player.hand.includes(c)&&this.bridgeLegal(c):this.canPlay(c)))return false;
   const p=this.player,g=S7_SKILLS[p.name],wasBonus=this.bonus;
-  this.bonus=false;const oldLast=p.last;this.placeCard(p,c);
+  this.bonus=false;if(c.joker){const targets=this.jokerTargets(p),slot=target?targets.find(x=>x.id===target):targets.sort((a,b)=>p.hand.filter(x=>x.s===b.s&&Math.abs(x.n-b.n)===1).length-p.hand.filter(x=>x.s===a.s&&Math.abs(x.n-a.n)===1).length)[0];if(!slot){this.bonus=wasBonus;return false}for(const q of this.players)if(q.intel?.seat===p.i)q.intel=null;p.hand=p.hand.filter(x=>x!==c);this.board.set(slot.id,{...c,s:slot.s,n:slot.n});this.lastPlaced=slot.id;this.lastActor=p.i;p.played++;this.note(p.name+"：JOKER を "+s7Label(slot)+" の代わりに配置。");if(!p.hand.length)this.finishPlayer(p);else this.advance(p.i);return true}const oldLast=p.last;this.placeCard(p,c);
+  if(hasBond(p,"brothers")&&[1,13].includes(c.n)&&p.passes>0&&bondSpend(p,"brothers")){p.passes--;this.bondNote(p,"消費パス1回回復！","brothers")}
   const ctx={n:c.n,s:c.s,left:p.hand.length,passes:p.passes,passLimit:this.options.passes,played:p.played,round:this.round,last:oldLast,allSuits:p.suits.size===4,redBlack:[...p.suits].some(s=>s==="♥"||s==="♦")&&[...p.suits].some(s=>s==="♠"||s==="♣"),most:this.active.every(q=>q.hand.length<=p.hand.length),opponentNear:this.active.some(q=>q!==p&&q.hand.length<=3&&q.hand.length>0)};
   if(!p.hand.length){this.finishPlayer(p);return true}
   if(!wasBonus&&this.options.skills&&p.uses&&g.check&&g.effect!=="guard"&&g.effect!=="freepass"&&g.check(ctx)){
    if(g.effect==="extra"&&this.moves(p).length){this.use(p,"追加で1枚出せる！");this.bonus=true;return true}
    if(g.effect==="restore"&&p.passes>0){const n=Math.min(p.passes,g.amount||1);p.passes-=n;this.use(p,"パスを"+n+"回回復！")}
    if(g.effect==="pair"||g.effect==="chain"){
-    let next=this.moves(p).find(x=>g.effect==="pair"?x.n===c.n&&x.s!==c.s&&(!g.red||["♥","♦"].includes(x.s)):x.s===c.s&&Math.abs(x.n-c.n)===1);
-    if(!next&&p.name==="核桃"&&c.n===2)next=p.hand.find(x=>x.n===2&&this.unlocked(x,p))||this.moves(p)[0];
+    let next=this.moves(p).find(x=>!x.joker&&(g.effect==="pair"?x.n===c.n&&x.s!==c.s&&(!g.red||["♥","♦"].includes(x.s)):x.s===c.s&&Math.abs(x.n-c.n)===1));
+    if(!next&&p.name==="核桃"&&c.n===2)next=p.hand.find(x=>x.n===2&&this.unlocked(x,p))||this.moves(p).find(x=>!x.joker);
     if(next){this.use(p,s7Label(next)+" も一緒に配置！");this.placeCard(p,next);if(!p.hand.length){this.finishPlayer(p);return true}}
    }
    if(g.effect==="lock"&&this.active.length>1&&!this.locks.has(c.s)){this.locks.set(c.s,p.i);this.use(p,c.s+"列を一時封鎖！");this.note(c.s+"列は次の自分の手番まで封鎖。",p.i,null,"rule-lock")}
@@ -115,6 +119,7 @@ class SevenGame{
    if(g.effect==="reverse"&&this.active.length>2){this.direction*=-1;this.use(p,this.direction===-1?"手番の順番が逆回りに！":"手番の順番が通常に！");this.note(this.direction===-1?"反時計回りに進行。":"時計回りに戻ります。",p.i,null,this.direction===-1?"rule-reverse":"rule-reverse-back")}
    if(g.effect==="skip"&&this.active.length>1){const target=this.nextSeat(p.i);this.use(p,this.players[target].name+" の手番を1回飛ばす！");this.releaseLocks(target);this.advance(target);return true}
   }
+  if(bondLeft(p,"friends")&&p.hand.length<=4){const extra=this.moves(p).find(x=>!x.joker);if(extra&&bondSpend(p,"friends")){this.placeCard(p,extra);this.bondNote(p,s7Label(extra)+" を連携で追加配置！","friends");if(!p.hand.length){this.finishPlayer(p);return true}}}
   this.advance(p.i);return true
  }
  finishPlayer(p){this.finish.push(p.i);this.releaseLocks(p.i);this.note(p.name+"： "+this.finish.length+"位で上がり！",p.i,null,"rule-finish");this.advance(p.i)}
@@ -124,18 +129,20 @@ class SevenGame{
   const p=this.player,g=S7_SKILLS[p.name];
   if(this.bonus){this.bonus=false;this.note(p.name+"：追加手番を終了。");this.advance(p.i);return true}
   // 封鎖が原因で合法札を1枚も出せなくなった場合は強制脱落させない。
-  if(!this.moves().length&&p.hand.some(c=>this.adjacent(c)&&!this.unlocked(c,p))){this.note(p.name+"：列封鎖のため無料パス");this.advance(p.i);return true}
+  if(!this.moves().length&&p.hand.some(c=>c.joker?this.jokerTargets(p,true).length>0:(this.adjacent(c)||this.board.get(c.id)?.joker)&&!this.unlocked(c,p))){this.note(p.name+"：列封鎖のため無料パス");this.advance(p.i);return true}
   if(this.options.skills&&p.uses&&g.effect==="freepass"){this.use(p,"パスを消費せず手番を渡す！");this.advance(p.i);return true}
-  if(p.passes<this.options.passes){p.passes++;this.note(p.name+"：パス（残り"+(this.options.passes-p.passes)+"回）");this.advance(p.i);return true}
+  if(p.passes<this.options.passes){p.passes++;p.bondPassed=true;this.note(p.name+"：パス（残り"+(this.options.passes-p.passes)+"回）");this.advance(p.i);return true}
   if(this.options.skills&&p.uses&&g.effect==="guard"&&(!g.check||g.check({left:p.hand.length}))){p.passes=0;this.use(p,"脱落を防ぎ、パスをすべて回復！");this.note("残りパス "+this.options.passes+"回に復活。",p.i,null,"rule-revive");this.advance(p.i);return true}
-  if(this.options.skills&&p.uses&&g.effect==="revive"){p.passes=Math.max(0,p.passes-1);this.use(p,"厄を払いパスを1回回復！");this.advance(p.i);return true}
-  this.eliminated.push(p.i);this.releaseLocks(p.i);for(const q of this.players)if(q.intel?.seat===p.i)q.intel=null;for(const c of p.hand)this.board.set(c.id,c);
+  if(this.options.skills&&p.uses&&g.effect==="revive"&&!darkPlayer(p)){p.passes=Math.max(0,p.passes-1);this.use(p,"厄を払いパスを1回回復！");this.advance(p.i);return true}
+  for(const id of ["dragons","justice"])if(bondSpend(p,id)){this.bondNote(p,"上限超過を一度防いだ！",id);this.advance(p.i);return true}
+  this.eliminated.push(p.i);this.releaseLocks(p.i);for(const q of this.players)if(q.intel?.seat===p.i)q.intel=null;for(const c of p.hand){if(c.joker)this.jokerSpent.push(c);else{if(this.board.get(c.id)?.joker)this.jokerSpent.push(this.board.get(c.id));this.board.set(c.id,c)}}
   this.note(p.name+"：パス上限超過で脱落。残り"+p.hand.length+"枚を公開。",p.i,null,"out");p.hand=[];for(const q of this.active)if(q.uses&&S7_SKILLS[q.name].effect==="outrestore"&&q.passes>0){q.passes--;this.use(q,"他の神獣の脱落でパスを1回回復！")}this.advance(p.i);return true
  }
- advance(from){if(this.active.length<=1){this.endRound();return}this.turn=this.nextSeat(from);this.player.activeUsed=false;this.releaseLocks(this.turn)}
+ advance(from){if(this.active.length<=1){this.endRound();return}this.turn=this.nextSeat(from);this.player.activeUsed=false;this.player.turnSerial++;this.releaseLocks(this.turn)}
  endRound(){
   const order=[...this.finish,...this.active.map(p=>p.i),...this.eliminated.slice().reverse()];
   this.finish=order.filter(i=>!this.eliminated.includes(i));this.results.push({round:this.round,order});
-  order.forEach((i,r)=>this.players[i].points+=this.size-1-r);this.phase="result";this.bonus=false;this.locks.clear();this.note("第"+this.round+"局終了："+order.map((i,r)=>(r+1)+"位 "+this.players[i].name).join(" ／ "))
+  order.forEach((i,r)=>this.players[i].points+=this.size-1-r);
+  bondSharedPairs(this.players,(id,a,b)=>id==="reunion"&&order[0]!==a.i&&order[0]!==b.i&&Math.max(order.indexOf(a.i),order.indexOf(b.i))>=this.size-2?1:["judge","underworld"].includes(id)&&a.bondSkillUsed&&b.bondSkillUsed?1:id==="harvest"&&a.bondDiamond&&b.bondDiamond?1:id==="family"&&[a.i,b.i].includes(order[0])?1:id==="hospitality"&&a.bondPassed&&b.bondPassed&&!this.eliminated.includes(a.i)&&!this.eliminated.includes(b.i)?1:0,(pair,a,b,n)=>{a.points+=n;b.points+=n;a.bondRoundBonus+=n;b.bondRoundBonus+=n;this.bondNote(a,a.name+"・"+b.name+" それぞれ+"+n+"点",pair.id)});this.phase="result";this.bonus=false;this.locks.clear();this.note("第"+this.round+"局終了："+order.map((i,r)=>(r+1)+"位 "+this.players[i].name).join(" ／ "))
  }
 }
