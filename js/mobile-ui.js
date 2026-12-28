@@ -7,9 +7,11 @@ function placeSelectionPreview(gridId,previewId,name,game){
  const grid=document.getElementById(gridId),p=document.getElementById(previewId),c=CHARACTERS[name];if(!grid||!p||!c)return;
  const children=[...grid.querySelectorAll("button.character-option")],i=children.findIndex(b=>(b.dataset.name||b.dataset.character)===name);
  p.querySelector(".preview-guide")?.remove();const link=document.createElement("a");link.className="preview-guide";link.href="wiki.html?game="+game+"&character="+encodeURIComponent(name);link.target="_blank";link.rel="noopener";link.textContent="攻略ガイド →";p.append(link);
- if(i<0){grid.after(p);return}
+ p.classList.add("inline-preview");p.dataset.previewName=name;p.dataset.previewGame=String(game);p.dataset.previewGrid=gridId;
+ // タッチ端末では説明を一覧の外に固定し、選択行やスクロール位置を動かさない。
+ if(matchMedia("(max-width: 870px), (pointer: coarse)").matches||i<0){if(grid.nextElementSibling!==p)grid.after(p);return}
  const cols=Math.max(1,getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length),index=Math.min(children.length-1,Math.floor(i/cols+1)*cols-1);
- children[index].after(p);p.classList.add("inline-preview");p.dataset.previewName=name;p.dataset.previewGame=String(game);p.dataset.previewGrid=gridId;requestAnimationFrame(()=>{if(!p.isConnected||!grid.contains(p)||!matchMedia("(max-width: 870px)").matches)return;const over=p.getBoundingClientRect().bottom-grid.getBoundingClientRect().bottom;if(over>0&&grid.scrollHeight>grid.clientHeight)grid.scrollTop+=over+4})
+ children[index].after(p);
 }
 function turnPortrait(name,label){
  const c=CHARACTERS[name];return c?'<span class="turn-portrait"><img src="'+gamePortraitPath(name)+'" alt=""><b>'+name+'</b><span>'+label+'</span></span>':label;
