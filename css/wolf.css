@@ -1,0 +1,80 @@
+.wolf-main{max-width:1240px}.wolf-main [hidden]{display:none!important}.wolf-main .df-setup-grid{align-items:start}.wolf-main .df-characters{max-height:420px;overflow:auto}.wolf-main .character-grid button{min-width:0}.wolf-main .character-grid img{width:44px;height:44px;object-fit:cover;border-radius:50%}.wolf-main .character-grid button[aria-pressed=true]{border:2px solid #477c6a;background:#d8e6d7}.wolf-main .mode-toggle button[aria-pressed=true]{background:#3f6a59;color:#fff}.wolf-composition{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.wolf-composition span{background:#e9e1ca;border-radius:8px;padding:5px 8px;font-size:12px;color:#504739}.wolf-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:14px;align-items:start}.wolf-board{background:radial-gradient(ellipse at 50% 0,#4f7862,#294b40);border:7px solid #aa8a65;border-radius:24px;color:#fff8e6;padding:15px;min-width:0;transition:background .4s}.wolf-board.night{background:radial-gradient(ellipse at 50% 0,#4c5779,#222c49);border-color:#877a9c}.wolf-board.finish{background:radial-gradient(ellipse at top,#8c7953,#374f46)}.wolf-banner{min-height:53px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:19px;font-weight:bold;letter-spacing:.04em}.wolf-banner img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #f9dea2}.wolf-seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.wolf-seat{background:#ffffff0c;min-width:0;padding:8px 4px;text-align:center;border:1px solid #ffffff30;border-radius:12px;font-size:12px;position:relative}.wolf-seat.current{border:2px solid #f0cf89;background:#fff3c322;box-shadow:0 0 12px #f0cf8930}.wolf-seat.dead{opacity:.58;background:#2225}.wolf-seat img{width:45px;height:45px;object-fit:cover;border-radius:50%;background:#f0debb}.wolf-seat b,.wolf-seat small{display:block;overflow-wrap:anywhere;line-height:1.3}.wolf-seat small{color:#e3d6ba}.wolf-seat .wolf-suspicion{color:#ffe3ad;font-size:11px;margin-top:3px}.wolf-notice{margin:10px 0;padding:9px;text-align:center;border-radius:10px;background:#0002;font-size:13px;line-height:1.5}.wolf-private-card{display:flex;align-items:center;gap:12px;background:#f8f0dc;color:#392f2c;border-radius:12px;padding:11px;margin-top:7px;box-shadow:0 3px 10px #0002}.wolf-private-card.wolf{background:#e9c5c4}.wolf-role-art{position:relative;flex:none;width:68px;height:68px}.wolf-role-art img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #d8bd93}.wolf-role-art span{position:absolute;bottom:-2px;right:-3px;background:#fff9e8;border:1px solid #c9ad80;border-radius:50%;width:29px;height:29px;text-align:center;line-height:28px;font-size:17px}.wolf-private-card h3{margin:0;font-size:17px}.wolf-private-card p{margin:2px 0;font-size:12px}.wolf-private-card .wolf-intel{font-size:12px;line-height:1.6}.wolf-actions{background:#0002;padding:10px;margin-top:8px;border-radius:12px}.wolf-actions h3{font-size:15px;margin:0 0 8px}.wolf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-bottom:8px}.wolf-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;padding:6px 3px;background:#f9f0d9;color:#503f30;border:2px solid #c6b490;border-radius:9px;font-size:12px;font-weight:bold;line-height:1.2;cursor:pointer}.wolf-card .wolf-mark{font-size:23px;color:#527e64;line-height:1}.wolf-card.selected{border-color:#e7b64c;outline:2px solid #e7b64c;background:#fff5c7}.wolf-card:disabled{opacity:.45;cursor:default}.wolf-command{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}.wolf-command select{flex:1;min-width:90px;padding:8px;background:#fff7e6;color:#3a352b;border-radius:8px;border:1px solid #c8bc9b}.wolf-command button{min-height:38px}.wolf-description{font-size:12px;line-height:1.6;color:#f3e5c9}.wolf-private-cover{text-align:center;padding:18px;background:#1115;border:1px dashed #f4dec0;border-radius:12px}.wolf-private-cover p{margin:0 0 10px;font-size:13px}.wolf-log{max-height:350px;overflow:auto;font-size:12px;line-height:1.5}.wolf-log-entry{border-bottom:1px solid #e1d6bf;padding:6px 0}.wolf-log-entry strong{color:#476b58}.wolf-log-entry .day-label{font-size:10px;color:#807664}.wolf-log-entry.tally,.wolf-log-entry.exile,.wolf-log-entry.dawn{background:#eee6d2;padding:7px;border-radius:7px;font-weight:bold}.wolf-history{max-height:60vh;overflow:auto}.wolf-role-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.wolf-role-guide .wolf-private-card{margin:0;align-items:flex-start;border:1px solid #d8cbb4}.wolf-role-guide .wolf-role-art{width:45px;height:45px}.wolf-role-guide .wolf-role-art span{width:22px;height:22px;line-height:20px;font-size:13px}.wolf-result{text-align:center;background:#ffecbd1c;border:1px solid #f3d394;border-radius:14px;padding:15px;margin-top:12px}.wolf-result h2{color:#ffe2a6;margin:0 0 8px}.wolf-result p{margin:5px 0}.wolf-side .panel{margin-bottom:12px}.wolf-main .gamehead{margin-bottom:12px}
+@media(max-width:760px){.wolf-layout{grid-template-columns:1fr;gap:8px}.wolf-board{border-width:4px;border-radius:16px;padding:8px}.wolf-seats{gap:4px}.wolf-seat{padding:5px 2px;font-size:11px}.wolf-seat img{width:36px;height:36px}.wolf-seat .wolf-suspicion{font-size:10px}.wolf-banner{font-size:16px;min-height:42px}.wolf-banner img{width:32px;height:32px}.wolf-notice{font-size:12px;margin:6px 0;padding:6px}.wolf-private-card{padding:7px;gap:8px}.wolf-role-art{width:52px;height:52px}.wolf-private-card h3{font-size:15px}.wolf-actions{padding:7px;margin-top:6px}.wolf-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.wolf-card{min-height:52px;font-size:11px}.wolf-card .wolf-mark{font-size:18px}.wolf-log{max-height:160px}.wolf-main .df-characters{max-height:260px}.wolf-main .gamehead{gap:6px}.wolf-role-guide{grid-template-columns:1fr}.wolf-side .panel{margin-bottom:6px}.wolf-main .df-game-tools{flex-wrap:wrap;gap:3px}.wolf-main .df-game-tools button{padding:6px 8px;font-size:11px}.wolf-main .gamehead h1{font-size:21px;margin:0}}
+.wolf-own-skill{background:#ede5ce;color:#3d4e3e;border:1px solid #d5bd91;border-radius:10px;padding:7px 10px;margin-top:5px;display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.4}.wolf-own-skill b{font-size:13px}.wolf-own-skill small{color:#76634c}.wolf-active-skill{border:1px solid #e1c47e;background:#ffffff13;padding:9px;border-radius:11px;margin-top:7px}.wolf-active-skill b{color:#ffe5ae}.wolf-skill-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #d8ccb4;font-size:11px;line-height:1.4}.wolf-skill-row img{width:31px;height:31px;object-fit:cover;border-radius:50%}.wolf-skill-row small{display:block;color:#826b52}.wolf-skill-row b{color:#456752}.wolf-skill-row p{margin:5px 0;font-size:12px}.wolf-main .selection-skill p{margin:5px 0;font-size:12px;line-height:1.45}.wolf-main .selection-skill>div+div{border-top:1px solid #d6c9af;margin-top:7px;padding-top:7px}
+@media(max-width:760px){.wolf-skill-row{font-size:11px}.wolf-active-skill{padding:6px}.wolf-own-skill{padding:6px 8px;font-size:11px}.wolf-main .wolf-side .panel{max-height:none}}
+.wolf-role-art.role-illustration{width:82px;height:82px}.wolf-role-art.role-illustration img{border-radius:11px;object-fit:contain}.wolf-role-guide .wolf-role-art.role-illustration{width:60px;height:60px}.wolf-skill-row p{overflow-wrap:anywhere}
+@media(max-width:760px){.wolf-role-art.role-illustration{width:62px;height:62px}}
+
+.wolf-dialogue{display:flex;align-items:flex-start;gap:7px}.wolf-dialogue img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}.wolf-log-entry.speech .wolf-dialogue span,.wolf-log-entry.answer .wolf-dialogue span,.wolf-log-entry.reaction .wolf-dialogue span{background:#f4eddd;border-radius:9px;padding:6px;overflow-wrap:anywhere}.wolf-log-entry.reaction{padding-left:12px}.wolf-card[data-act=answer]{min-height:68px;overflow-wrap:anywhere}
+
+/* 役職カードと会話の反応を盤面に表示。画像タップで読みやすい拡大カード。 */
+.wolf-role-art.role-illustration{width:110px;height:110px;padding:0;background:none;border:0;cursor:pointer;line-height:1;display:block}
+.wolf-role-art.role-illustration img{border-radius:10px;width:100%;height:100%;object-fit:contain}
+.wolf-role-guide .wolf-role-art.role-illustration{width:82px;height:82px}
+.wolf-role-pill{display:flex;align-items:center;gap:5px;padding:4px 6px;background:#f4ecd9;border:1px solid #d4c3a5;border-radius:9px;color:#483b31;cursor:pointer}
+.wolf-role-pill img{width:36px;height:36px;object-fit:contain;border-radius:6px}
+.wolf-role-pill span{padding:0;background:none}
+.wolf-seat .wolf-revealed-role{display:inline-flex;min-width:0;align-items:center;justify-content:center;gap:3px;font-size:11px;color:#3c342c;background:#f4e7ca;border:0;padding:2px 5px;border-radius:6px;margin:4px 0}
+.wolf-seat .wolf-revealed-role img{width:25px;height:25px;object-fit:contain;border-radius:4px}
+.wolf-role-detail{width:min(92vw,420px);text-align:center;max-height:90dvh;overflow:auto;box-sizing:border-box}
+.wolf-role-detail img{display:block;width:min(100%,320px,54dvh);height:auto;aspect-ratio:1/1;object-fit:contain;margin:10px auto;border:1px solid #c5b794;border-radius:14px}
+.wolf-role-detail p{font-size:14px;line-height:1.5}
+.wolf-live-dialogue{display:grid;gap:5px;margin:8px 0}
+.wolf-live-line{display:flex;gap:8px;align-items:center;background:#f9efd9;color:#3d463c;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.4}
+.wolf-live-line img{width:32px;height:32px;flex:none;object-fit:cover;border-radius:50%}
+.wolf-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wolf-answer-grid .wolf-answer{align-items:stretch;text-align:left;justify-content:flex-start;padding:9px 10px;gap:5px;overflow-wrap:anywhere;min-height:88px}
+.wolf-answer span{font-weight:normal;line-height:1.45}.wolf-answer small{font-size:11px;color:#665e4f;font-weight:normal}
+.wolf-answer small.good{color:#327259}.wolf-answer small.bad{color:#a43e37}
+@media(max-width:760px){.wolf-role-art.role-illustration{width:78px;height:78px}.wolf-role-guide .wolf-role-art.role-illustration{width:64px;height:64px}.wolf-role-pill img{width:27px;height:27px}.wolf-seat .wolf-revealed-role img{width:19px;height:19px}.wolf-live-line{font-size:12px;padding:5px 7px}.wolf-live-line img{width:27px;height:27px}.wolf-answer-grid{gap:5px}.wolf-answer-grid .wolf-answer{padding:8px;min-height:75px}.wolf-role-detail img{width:min(100%,300px,45dvh)}}
+
+/* ノベル形式の会話ステージ。背景は会話の場、立ち絵は既存の水彩キャラアイコン。 */
+.wolf-novel-stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid #bfa883;border-radius:16px;margin:10px 0;background:linear-gradient(180deg,#172f2840 10%,#24453a80 65%,#24453a 100%),url("../assets/wolf/teahouse.webp") center 46%/cover no-repeat;box-shadow:inset 0 0 20px #203c3255}
+.wolf-vn-visual{display:flex;justify-content:center;align-items:center;gap:clamp(18px,6vw,74px);min-height:190px;padding:16px 12px 12px}
+.wolf-vn-person{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;max-width:46%;transition:opacity .2s,transform .2s}
+.wolf-vn-person img{width:clamp(108px,15vw,162px);height:clamp(108px,15vw,162px);object-fit:cover;display:block;border-radius:50%;border:3px solid #f5db9f;box-shadow:0 5px 20px #1f2f2690;background:#f7e6c5}
+.wolf-vn-person b{background:#243d33e8;color:#fff3d9;padding:4px 12px;border-radius:16px;font-size:12px;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.wolf-vn-person.listening{opacity:.76;transform:scale(.9);filter:saturate(.82)}
+.wolf-vn-person.listening img{border-color:#e2d7bb}
+.wolf-vn-box{position:relative;margin:0 10px 10px;padding:17px 16px 8px;border:1px solid #e0cba3;border-radius:12px;background:#fdf5e5;color:#393429;box-shadow:0 4px 14px #1c302d70;text-align:left}
+.wolf-vn-name{position:relative;display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;margin:-31px 0 6px;padding:5px 13px;background:#2c5041;border:1px solid #d1b67f;border-radius:8px;color:#fff3d4;font-weight:bold;font-size:14px;max-width:100%;overflow-wrap:anywhere;vertical-align:top}
+.wolf-vn-name small{font-size:10px;font-weight:normal;color:#f2dfb9}
+.wolf-vn-line{font-size:17px;font-weight:500;line-height:1.7;min-height:59px;overflow-wrap:anywhere;white-space:pre-wrap}
+.wolf-vn-changes{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 0;font-size:11px}
+.wolf-vn-changes span{padding:3px 6px;border-radius:5px;background:#e7eedd;color:#37634b}
+.wolf-vn-changes span.bad{background:#f6e0d7;color:#a14e3d}
+.wolf-vn-controls{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap}
+.wolf-vn-spacer{flex:1}
+.wolf-vn-toggle{background:none;border:1px solid #d6c7aa;border-radius:7px;color:#615747;font-size:11px;padding:6px 8px;cursor:pointer}
+.wolf-vn-toggle[aria-pressed=true]{background:#dce8d5;border-color:#9ab79b;color:#305a42}
+.wolf-vn-next{border:0;border-radius:7px;background:#35634f;color:#fff6e1;padding:8px 15px;font-weight:bold;cursor:pointer;font-size:13px}
+.wolf-private-summary.wolf-private-card{width:100%;display:flex;padding:5px 9px;gap:8px;border:1px solid #d3bc95;cursor:pointer;text-align:left;margin-top:4px}
+.wolf-private-summary img{width:40px;height:40px;border-radius:6px;object-fit:contain;flex:none}
+.wolf-private-summary span:first-of-type{flex:1;min-width:0}.wolf-private-summary b,.wolf-private-summary small{display:block;overflow-wrap:anywhere}
+.wolf-private-summary b{font-size:13px}.wolf-private-summary small{font-size:11px;color:#6a5d50}.wolf-private-arrow{font-size:22px;color:#776951}
+.wolf-private-dialog{width:min(92vw,560px);max-height:90dvh;overflow:auto}
+.wolf-speech-preview{margin:9px 0 7px;padding:10px 12px;background:#f6ecd6;color:#3b4e40;border:1px solid #d9c39c;border-radius:9px;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.wolf-speak-button{margin-top:7px;width:100%;min-height:40px}
+.wolf-answer-grid{grid-template-columns:1fr;gap:6px}
+.wolf-answer-grid .wolf-answer{min-height:45px;position:relative;flex-direction:column;align-items:stretch;justify-content:center;border:1px solid #d8c29c;padding:10px 14px 10px 27px;background:#f9f0da;text-align:left;font-weight:normal;font-size:14px;line-height:1.5}
+.wolf-answer-grid .wolf-answer:before{content:"›";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:19px;color:#54765e}
+.wolf-answer-grid .wolf-answer:hover,.wolf-answer-grid .wolf-answer:focus-visible{background:#fff5cf;border-color:#e7b64c;outline:2px solid #e7b64c}
+.wolf-answer-grid .wolf-answer span{line-height:1.6}
+.wolf-active-skill{padding:7px 9px}.wolf-active-skill .wolf-command{margin-top:5px}
+@media(max-width:760px){
+ .wolf-board.discussion .wolf-seats{display:flex;overflow-x:auto;gap:5px;scroll-snap-type:x proximity;padding-bottom:3px}
+ .wolf-board.discussion .wolf-seat{flex:0 0 66px;scroll-snap-align:start}
+ .wolf-board.discussion .wolf-seat>img{width:31px;height:31px}
+ .wolf-novel-stage{margin:6px 0;border-radius:12px}
+ .wolf-vn-visual{min-height:125px;padding:9px 8px 12px;gap:21px}
+ .wolf-vn-person img{width:clamp(80px,24vw,118px);height:clamp(80px,24vw,118px);border-width:2px}.wolf-vn-person b{padding:3px 8px;font-size:10px}
+ .wolf-vn-box{margin:0 6px 6px;padding:12px 10px 7px}.wolf-vn-name{font-size:12px;margin:-25px 0 2px;padding:4px 9px}
+ .wolf-vn-line{font-size:14px;min-height:47px;line-height:1.55}
+ .wolf-vn-toggle{font-size:10px;padding:5px 6px}.wolf-vn-next{padding:6px 12px}
+ .wolf-private-summary img{width:31px;height:31px}.wolf-private-summary b{font-size:12px}.wolf-private-summary small{font-size:10px}
+ .wolf-answer-grid .wolf-answer{min-height:43px;font-size:13px;padding:8px 9px 8px 23px}.wolf-answer-grid .wolf-answer:before{left:8px}
+ .wolf-speech-preview{font-size:13px;padding:8px 10px}
+ .wolf-board.discussion .wolf-banner{min-height:35px}
+}
+@media(min-width:761px){.wolf-answer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.wolf-vn-person{transition:none}}

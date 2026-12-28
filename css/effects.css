@@ -5,7 +5,7 @@
 .state-revolution{background:#842d39;border-color:#f7b66d;color:#ffefd5;box-shadow:0 0 14px #ef91665c}.state-revolution strong{font-size:17px;color:#ffe5ae}
 .state-back{background:#244464;border-color:#96bddd;color:#e7f4ff}.state-back strong{color:#d5edff}
 .rule-lock-pill{background:#67547c;color:#f3dfff;padding:3px 6px;border-radius:5px;white-space:nowrap}
-.df-table.revolution-mode{background:radial-gradient(ellipse at center,#765b47,#50303c);border-color:#b57c54;box-shadow:0 7px 0 #744e3d,0 0 18px #a5493f44}
+.df-table.revolution-mode,#gameTable.revolution-mode{background:radial-gradient(ellipse at center,#765b47,#50303c);border-color:#b57c54;box-shadow:0 7px 0 #744e3d,0 0 18px #a5493f44}
 .df-table.back-mode:not(.revolution-mode),.s7-table.reverse-mode{background:radial-gradient(ellipse at center,#4d6b76,#304c62);border-color:#9296a6}
 .revolution-mode #revBadge{background:#d9a268;color:#512b26;border-color:#ffd4a2;font-weight:800}
 .back-mode #backBadge{background:#aac7e4;color:#1c3755;border-color:#e0edff;font-weight:800}
@@ -40,3 +40,7 @@
 @keyframes winner-pop{0%{transform:scale(.82)}50%{transform:scale(1.16)}100%{transform:none}}
 @media(max-width:540px){.rule-state{gap:4px;padding:4px 6px}.rule-state strong{font-size:13px}.state-revolution strong{font-size:14px}.rule-state span{font-size:10px}.rule-flash-content{padding:4px 24px}.rule-flash strong{font-size:25px}.rule-flash-skip{top:3px;right:3px;padding:3px 5px}.rule-flash-actor{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.rule-flash,.rule-flash *,.rule-flash::before,.rule-flash::after,.cards-just-played .df-card,.s7-slot.last,.award-celebration .seat-winner,.award-celebration #potLabel{animation:none!important}}
+
+/* ポーカーの数字反転・役順反転も大富豪の革命と同じ配色。 */
+#gameTable.revolution-mode .opponent,#gameTable.revolution-mode .showdown-panel,#gameTable.revolution-mode .showdown-seat{background-color:#462a3440;border-color:#e1b7a360}
+#gameTable.revolution-mode .seat-winner{border-color:#f9df9a;background-color:#d1aa611e}
