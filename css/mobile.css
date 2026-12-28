@@ -102,3 +102,10 @@
 .bond-table-chip small{font-size:9px}
 .bond-table-empty{font-size:11px;color:#e3dcc2}
 @media(max-width:600px){.bond-table-chip img{width:21px;height:21px}.bond-table-chip{padding:3px 5px}.bond-table-chip b{font-size:9px}.bond-table-chip small{font-size:8px}}
+
+/* Mobile selection: independent preview below the roster, never over a character. */
+@media (max-width:870px), (pointer:coarse){
+ .character-grid + .selection-skill.inline-preview{position:static!important;z-index:auto!important;margin:8px 0 12px!important;max-height:none;overflow:visible;box-shadow:none;overflow-wrap:anywhere}
+ .character-grid{overflow-anchor:none;grid-auto-rows:max-content;align-content:start}
+ .character-grid .character-option{touch-action:manipulation}
+}
