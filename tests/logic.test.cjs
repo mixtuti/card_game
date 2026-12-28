@@ -65,6 +65,7 @@ const result=vm.runInContext(`(()=>{
     if(game%2===0){const old=state.players[0].uses;beginExtra();assert(state.phase==="extraDraw","offer transition");state.selected.add(0);state.selected.add(1);finishExtra();assert(state.players[0].uses===old-1,"extra charge");extraCount++}
     else {const old=state.players[0].uses;beginExtra();cancelExtra();declineExtra();assert(state.players[0].uses===old,"cancel charge")}
    }
+   if(state.phase==="tactic")finishTactic(false);
    assert(state.phase==="showdown","face-down stage");
    const before=total(),delta=state.skillDelta,pot=state.pot,events=state.skillEvents.length;
    assert(!state.winners.length&&pot>0&&!$("showdownPanel").innerHTML.includes("seat-winner")&&$("showdownPanel").innerHTML.includes("伏せたカード"),"no early winner");
@@ -122,14 +123,14 @@ const result=vm.runInContext(`(()=>{
   state.players[1].hand=hand([7,7,3,3,2],mix);
   state.players[2].hand=hand([8,8,9,5,4],mix);
   state.players[3].hand=hand([14,9,8,4,2],mix);
-  prepareShowdown();revealShowdown();awardRound();if(state.phase==="award")settleRound();
+  state.tacticsDone=true;prepareShowdown();revealShowdown();awardRound();if(state.phase==="award")settleRound();
  };
  compete(true);assert(state.disqualified.includes(0)&&state.winners[0]===1,"Hetao royal flush forbidden in skill mode");
  compete(false);assert(state.winners.includes(0)&&!state.disqualified.length&&state.players[0].points===23,"classic removes constraint");
  $("skillMode").value="on";selectedCharacter="核桃";newGame();startRound();
  state.players[0].hand=hand([7,7,3,3,2],mix);
  for(const q of state.players.slice(1))q.hand=hand([14,9,8,4,2],mix);
- prepareShowdown();revealShowdown();awardRound();if(state.phase==="award")settleRound();assert(state.winners.includes(0)&&state.players[0].points===35,"Hetao pot plus 12");
+ state.tacticsDone=true;prepareShowdown();revealShowdown();awardRound();if(state.phase==="award")settleRound();assert(state.winners.includes(0)&&state.players[0].points===35,"Hetao pot plus 12");
  // 核桃同役優先：9と7のツーペアがQと6のツーペアに勝つ。より上位役には負ける。
  function hetaoMatch(skill,otherHand){
   $("skillMode").value=skill?"on":"off";selectedCharacter="核桃";newGame();startRound();
@@ -138,7 +139,7 @@ const result=vm.runInContext(`(()=>{
   state.players[0].hand=hand([13,7,9,9,7],["♦","♥","♣","♥","♠"]);
   state.players[1].hand=otherHand;
   state.players.slice(2).forEach(q=>q.hand=hand([14,10,8,4,2],mix));
-  prepareShowdown();revealShowdown();awardRound();
+  state.tacticsDone=true;prepareShowdown();revealShowdown();awardRound();
  }
  const higherTwoPair=hand([6,12,14,6,12],["♣","♦","♣","♦","♥"]);
  hetaoMatch(true,higherTwoPair);assert(state.winners[0]===0&&state.message.includes("同役優先"),"Hetao screenshot same role priority");settleRound();assert(state.players[0].points===35,"priority bonus");
@@ -157,7 +158,7 @@ const result=vm.runInContext(`(()=>{
  const upcoming=state.pile.slice(-3).reverse();const size=state.pile.length;usePeek();
  assert(p.uses===1&&state.peekCards.length===3&&state.pile.length===size,"Meimei peek charge");
  assert(state.peekCards.every((card,i)=>card===upcoming[i]),"Meimei exact top cards");usePeek();assert(p.uses===1,"Meimei once per round");
- state.selected.add(0);state.selected.add(1);drawAndReveal();assert(p.hand[0]===upcoming[0]&&p.hand[1]===upcoming[1]&&!state.peekCards.length,"Meimei preview draw order");
+ state.tacticsDone=true;state.selected.add(0);state.selected.add(1);drawAndReveal();assert(p.hand[0]===upcoming[0]&&p.hand[1]===upcoming[1]&&!state.peekCards.length,"Meimei preview draw order");
  const pre=hand([14,2,4,6,8],mix),tops=hand([14,14,13],["♥","♣","♦"]);
  let best=bestKnownDiscard(pre,tops);const after=pre.slice();best.forEach((i,j)=>after[i]=tops[j]);assert(evaluate(after).score[0]>=3,"Meimei CPU best known");
  // 荔枝：発動後の2局を黒化し、3局目に回復。黒化中の敗北による再発動なし。
@@ -179,9 +180,7 @@ const result=vm.runInContext(`(()=>{
  SKILLS[p.name].onSettlement(skillContext(p,{won:true}));p.initialRole=1;
  SKILLS[p.name].onSettlement(skillContext(p,{won:true}));p.initialRole=0;
  SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===24,"delivery improvement win");
- selectedCharacter="八斤";newGame();p=state.players[0];state.players[1].points=1;
- for(let k=0;k<3;k++)SKILLS[p.name].onRoundEnd(skillContext(p,{won:true,active:state.players}));
- assert(p.points===20&&p.uses===0&&state.players[1].points===0&&state.players.slice(2).every(q=>q.points===18),"dragon roar cap charges");
+ selectedCharacter="八斤";newGame();p=state.players[0];const own=JSON.stringify(p.hand);assert(activateTactic(p)&&p.uses===0&&JSON.stringify(p.hand)===own&&!activateTactic(p),"dragon roar redeal cap");
  selectedCharacter="猫猫泪";newGame();p=state.players[0];p.points=11;
  SKILLS[p.name].onRoundEnd(skillContext(p,{won:false}));assert(p.points===11&&p.uses===1,"early revival threshold upper");
  p.points=10;SKILLS[p.name].onRoundEnd(skillContext(p,{won:false}));assert(p.points===18&&p.uses===0,"early revival");
@@ -198,32 +197,31 @@ const result=vm.runInContext(`(()=>{
  $("jokerEnabled").checked=false;newGame();p=state.players[0];SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===23&&p.uses===0,"Qiongqi no-joker fallback");
  selectedCharacter="獬豸";newGame();p=state.players[0];p.wasBehind=true;SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===24&&p.uses===1,"Xiezhi catch-up win");
  p.wasBehind=false;SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===24,"Xiezhi no catch-up");
- selectedCharacter="盘湖";newGame();p=state.players[0];p.hand=hand([14,9,8,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===22&&p.uses===2,"Panhu four suits");for(let i=0;i<3;i++)SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===26&&p.uses===0,"Panhu bonus cap");
- selectedCharacter="巴赫";newGame();p=state.players[0];p.hand=hand([7,7,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===24&&p.uses===1,"Bahe strong hand");
+ selectedCharacter="盘湖";newGame();p=state.players[0];p.hand=hand([14,9,8,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===21&&p.uses===0,"Panhu four suits +1");for(let i=0;i<3;i++){state.round++;SKILLS[p.name].onSettlement(skillContext(p,{won:false}))}assert(p.points===24&&p.uses===0,"Panhu repeat");
+ selectedCharacter="巴赫";newGame();p=state.players[0];assert(activateTactic(p)&&state.rankReverse&&p.uses===1&&!activateTactic(p),"Bahe rank reversal");
  selectedCharacter="狻猊";newGame();p=state.players[0];SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===21&&drawLimitFor(p)===1,"Suanni no exchange and limited draw");p.drawCount=1;SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===27,"Suanni victory bonus");
  // v0.8追加5体の能力。
  $("skillMode").value="on";
- selectedCharacter="花椒";newGame();p=state.players[0];p.hand=hand([14,9,7,4,2],mix);for(let n=0;n<4;n++)SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===26&&p.uses===0,"Huajiao different ranks cap");
+ selectedCharacter="花椒";newGame();p=state.players[0];applyDraw(p,[0]);assert(activateTactic(p,0,1)&&p.uses===1&&!activateTactic(p,0,1),"Huajiao discard recovery");
  selectedCharacter="谛听";newGame();p=state.players[0];state.phase="bet";const readTarget=state.players[1];assert(readHand(p,readTarget)&&p.uses===1&&state.readIntel.name===readTarget.name,"Diting reads before bet");assert(!readHand(p,readTarget),"Diting same round denied");state.readIntel=null;assert(!readTargets(p).includes(readTarget),"Diting repeated target denied");
  selectedCharacter="七十七";newGame();p=state.players[0];p.hand=hand([14,9,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===21&&!sevenDiscard(p.hand).includes(2),"Qishiqi one seven");
  p.hand=hand([14,7,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===25,"Qishiqi pair sevens");
- selectedCharacter="令狐紫";newGame();p=state.players[0];p.initialRole=0;p.drawCount=1;p.hand=hand([14,7,7,4,2],mix);SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===22&&p.uses===2,"Linghuzi changed role");
- p.initialRole=1;SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===22,"Linghuzi same role");
+ selectedCharacter="令狐紫";newGame();p=state.players[0];assert(activateTactic(p)&&state.roleReverse&&p.uses===0&&!activateTactic(p),"Linghuzi role reversal");
  selectedCharacter="刍狗";newGame();p=state.players[0];p.hand=hand([14,7,7,4,2],mix);
  state.players[1].points=1;const target=state.players[1];SKILLS[p.name].onRoundEnd(skillContext(p,{won:false,winners:[target],winningCategory:1}));assert(target.points===0&&p.points===21&&p.uses===2&&state.skillDelta===0,"Chugou transfer clamps");
  // v1.0：最後の6組。実物札、条件境界、回数上限、連勝・配牌時順位を検証。
- assert(NAMES.length===32&&new Set(NAMES).size===32&&NAMES.every(n=>SKILLS[n]),"32 available characters");
+ assert(NAMES.length===42&&new Set(NAMES).size===42&&NAMES.every(n=>SKILLS[n]),"42 available characters");
  assert(hasConsecutiveRanks(hand([14,2,3,9,9],mix)),"snake ace low");
  assert(hasConsecutiveRanks(hand([12,13,14,5,7],mix)),"snake ace high");
  assert(!hasConsecutiveRanks(hand([13,14,2,7,7],mix)),"snake no wrap");
  assert(!hasConsecutiveRanks(hand([5,5,6,12,15],["♠","♥","♣","♦","★"])),"snake no joker substitution or duplicates");
  assert(!snakeDiscard(hand([2,3,7,9,13],mix)).includes(0)&&!snakeDiscard(hand([2,3,7,9,13],mix)).includes(1),"snake cpu keeps run");
  selectedCharacter="巴陵君";newGame();p=state.players[0];p.hand=hand([14,2,3,8,10],mix);
- for(let n=0;n<4;n++)SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===26&&p.uses===0,"snake cap");
+ for(let n=0;n<4;n++){SKILLS[p.name].onSettlement(skillContext(p,{won:false}));state.round++}assert(p.points===24&&p.uses===0,"snake repeat");
  selectedCharacter="永夜";newGame();p=state.players[0];p.hand=hand([14,2,3,9,15],["♥","♦","♠","♣","★"]);
- SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===22&&p.uses===2,"yongye balanced colors with joker");
- p.hand=hand([14,2,3,9,15],["♥","♦","♥","♣","★"]);SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===22,"yongye unbalanced");
- p.hand=hand([14,2,3,9,10],mix);for(let n=0;n<3;n++)SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===26&&p.uses===0,"yongye cap");
+ SKILLS[p.name].onSettlement(skillContext(p,{won:false}));assert(p.points===21&&p.uses===0,"yongye balanced colors with joker");
+ p.hand=hand([14,2,3,9,15],["♥","♦","♥","♣","★"]);SKILLS[p.name].onSettlement(skillContext(p,{won:true}));assert(p.points===21,"yongye unbalanced");
+ p.hand=hand([14,2,3,9,10],mix);for(let n=0;n<3;n++){state.round++;SKILLS[p.name].onSettlement(skillContext(p,{won:true}))}assert(p.points===24&&p.uses===0,"yongye repeat");
  selectedCharacter="桃桃";newGame();p=state.players[0];
  for(const [won,stake] of [[false,3],[true,1],[true,2],[true,3],[true,3]])SKILLS[p.name].onSettlement(skillContext(p,{won,stake}));
  assert(p.points===28&&p.uses===0,"taotao stakes and cap");
@@ -244,7 +242,7 @@ const result=vm.runInContext(`(()=>{
  $("cutinEnabled").checked=true;selectedCharacter="天禄";newGame();startRound();
  p=state.players[0];p.hand=hand([14,13,12,11,10],Array(5).fill("♠"));
  for(const q of state.players.slice(1))q.hand=hand([14,9,8,4,2],mix);
- prepareShowdown();assert(p.points===19&&!state.skillEvents.length&&!$("cutinDialog").open,"no spoiler before reveal");
+ state.tacticsDone=true;prepareShowdown();assert(p.points===19&&!state.skillEvents.length&&!$("cutinDialog").open,"no spoiler before reveal");
  $("rules").open=true;tick();assert(state.phase==="showdown","pause automatic stage during modal");$("rules").open=false;tick();assert(p.points===19&&!state.winners.length&&!$("cutinDialog").open,"no spoiler before award");
  tick();assert(p.points===23&&state.winners[0]===0&&!state.skillEvents.length&&!$("cutinDialog").open,"normal payout only");
  tick();assert(p.points===26&&$("cutinDialog").open&&$("cutinCharacter").textContent==="天禄","skill after winner");

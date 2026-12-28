@@ -23,9 +23,9 @@ const result=vm.runInContext(`(()=>{
  a=h(11,"♥");x=scenario(g(),[[a,b],other.slice(),[h(4,"♦")],[h(5,"♦")]]);x.play([a]);ok(x.back&&x.reversed,"J back");x.pass();x.pass();x.pass();ok(!x.back,"J back reset");
  a=h(7,"♥");x=scenario(g(),[[a,b],other.slice(),[h(4,"♦")],[h(5,"♦")]]);x.play([a]);ok(x.phase==="choose"&&x.pending.kind==="send"&&x.pending.target===1,"7 send prompt");ok(x.choose([b])&&x.players[1].hand.includes(b)&&x.finish[0]===0,"7 send finish");
  a=h(10,"♥");x=scenario(g(),[[a,b],other.slice(),[h(4,"♦")],[h(5,"♦")]]);x.play([a]);ok(x.pending.kind==="discard"&&x.pending.count===1,"10 discard prompt");ok(x.choose([b])&&x.spent.includes(b)&&x.finish[0]===0,"10 discard finish");
- a=h(7,"♥");x=scenario(g(["天禄","壮壮","辟邪","福仔"],{skills:true}),[[a,b],other.slice(),[h(4,"♦")],[h(5,"♦")]]);x.play([a]);ok(x.phase==="play"&&x.players[1].uses===1&&x.players[0].hand.includes(b),"shield prevents transfer");
- a=h(10,"♥");x=scenario(g(["桃桃","壮壮","辟邪","福仔"],{skills:true}),[[a,b,h(4,"♥"),h(5,"♥")],other.slice(),[h(4,"♦")],[h(5,"♦")]]);x.play([a]);x.choose([b]);ok(x.pending.skill&&x.pending.count===1&&x.player.uses===1,"taotao extra discard");x.choose([h(4,"♥")]); // 参照一致を要求
- ok(x.phase==="choose","reject forged card");x.choose(x.player.hand.slice(0,1));ok(x.players[0].hand.length===1&&x.phase==="play","skill leaves last");
+ a=h(7,"♥");x=scenario(g(["天禄","荔枝","辟邪","福仔"],{skills:true}),[[a,b],other.slice(),[h(4,"♦")],[h(5,"♦")]]);x.play([a]);ok(x.phase==="play"&&x.players[1].uses===1&&x.players[0].hand.includes(b),"shield prevents transfer");
+ a=h(13,"♥");x=scenario(g(["天禄","壮壮","辟邪","福仔"],{skills:true}),[[a,b,h(4,"♥"),h(5,"♥")],other.slice(),[h(4,"♦")],[h(5,"♦")]]);x.activate([a]);ok(x.pending.skill&&x.pending.count===1&&x.player.uses===1,"optional extra discard");x.choose([h(4,"♥")]);
+ ok(x.phase==="choose","reject forged card");x.choose(x.player.hand.slice(0,1));ok(x.players[0].hand.length===2&&x.phase==="play","skill leaves cards");
  x=scenario(g(["吐宝鼠","美美","壮壮","辟邪"],{skills:true}),[[h(3,"♣"),h(4,"♣"),h(5,"♣"),h(6,"♣"),h(7,"♣")],[h(4,"♥")],[h(5,"♦")],[h(6,"♦")]],0,field([h(2,"♠")]));x.pass();ok(x.turn===0&&x.field===null&&x.players[0].uses===0,"skill re-lead");
  // 5人：都落ち、交換相手、中立の平民、最下位の確定を検証。
  const fiveNames=["天禄","吐宝鼠","壮壮","辟邪","福仔"];
@@ -50,6 +50,7 @@ const result=vm.runInContext(`(()=>{
    }
    ok(n++<1200,"game terminates "+name+" "+i);
    if(game.phase==="exchange"){ok(game.chooseExchange(game.chooseExchangeWeak()),"exchange legal");ruleCounts.exchange++}
+   else if(game.phase==="stop8"){ok(game.cpuStop8(),"reaction legal")}
    else if(game.phase==="choose"){if(game.pending.kind==="send")ruleCounts.seven++;else ruleCounts.ten++;ok(game.choose(game.chooseWeak()),"choose legal")}
    else if(!game.tryCpuSkill()){const move=game.chooseMove();if(move)ok(game.play(move),"CPU move");else ok(game.pass(),"CPU pass")}
    const cards=game.players.flatMap(p=>p.hand).concat(game.spent);ok(cards.length===(game.options.joker?53:52)&&new Set(cards.map(c=>c.id)).size===cards.length,"card conservation");ok(game.players.every(p=>p.uses>=0&&p.uses<=skillMaxUses(DF_SKILLS[p.name])),"charges");

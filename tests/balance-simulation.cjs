@@ -11,7 +11,7 @@ console.log(JSON.stringify(vm.runInContext(`(()=>{
   const g=kind==="df"?new Daifugo(names.slice(0,5),{rounds:3},rng):new SevenGame(names.slice(0,5),{rounds:3},rng);
   let limit=0;while(!g.finished){if(++limit>1200)throw Error("simulation termination");
    if(g.phase==="result"){g.nextRound();continue}
-   if(kind==="df"){if(g.phase==="exchange")g.chooseExchange(g.chooseExchangeWeak());else if(g.phase==="choose")g.choose(g.chooseWeak());else if(!g.tryCpuSkill()){const m=g.chooseMove();m?g.play(m):g.pass()}}
+   if(kind==="df"){if(g.phase==="exchange")g.chooseExchange(g.chooseExchangeWeak());else if(g.phase==="stop8")g.cpuStop8();else if(g.phase==="choose")g.choose(g.chooseWeak());else if(!g.tryCpuSkill()){const m=g.chooseMove();m?g.play(m):g.pass()}}
    else if(!g.tryCpuSkill()){const m=g.chooseCpuMove();m?g.play(m):g.pass()}
   }
   for(const r of g.results)r.order.forEach((seat,index)=>{const s=stats[kind][g.players[seat].name];s.rounds++;s.rankSum+=index+1;if(index===0)s.wins++});

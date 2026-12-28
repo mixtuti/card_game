@@ -10,8 +10,8 @@ console.log(vm.runInContext(`(()=>{
  a=d(9,"♥");b=d(9,"♦");g=df("核桃",[a,b,d(5,"♥")],[d(6,"♥")]);ok(!g.canPlay([a,b])&&g.activate([a,b])&&g.field.count===2,"pair breaker");
  a=d(10,"♦");g=df("令狐紫",[a,d(4,"♥")],[d(9,"♥"),d(9,"♦")]);ok(g.activate([a])&&g.field.count===1&&g.phase==="choose","single against pair");
  a=d(3,"♥");g=df("兔爷",[a,d(4,"♦")],[d(9,"♥")]);ok(!g.canPlay([a])&&g.activate()&&g.canPlay([a])&&g.play([a])&&!g.players[0].flip&&!g.reversed,"personal not global reverse");
- a=d(6,"♥");g=df("小山雀",[a,d(5,"♥")]);g.play([a]);ok(g.lock==="♥"&&!dfLegal([d(10,"♦")],g.field,false,true,g.lock)&&dfLegal([d(10,"♥")],g.field,false,true,g.lock),"suit lock");g.clearField(0);ok(!g.lock,"lock resets");
- const three=[d(6,"♠"),d(6,"♥"),d(6,"♦")];g=df("巴赫",[...three,d(8,"♥")]);g.play(three);ok(g.revolution&&g.players[0].uses===0,"three revolution");
+ a=d(6,"♥");g=df("小山雀",[a,d(5,"♥")]);g.activate([a]);ok(g.lock==="♥"&&!dfLegal([d(10,"♦")],g.field,false,true,g.lock)&&dfLegal([d(10,"♥")],g.field,false,true,g.lock),"suit lock");g.clearField(0);ok(!g.lock,"lock resets");
+ const three=[d(6,"♠"),d(6,"♥"),d(6,"♦")];g=df("巴赫",[...three,d(8,"♥")]);g.activate(three);ok(g.revolution&&g.players[0].uses===0,"three revolution");
  a=d(3,"♥");g=df("花椒",[a,b]);const x=d(14,"♦");g.spent.push(x);ok(g.activate([a])&&g.players[0].hand.includes(x)&&g.spent.includes(a)&&!g.spent.includes(x),"recycle conserved");
  g=df("骷髅猫",[a,b],[d(14,"♥")]);const old=g.field.cards[0];ok(g.activate()&&!g.field&&g.turn===0&&g.players[1].hand.includes(old)&&!g.spent.includes(old),"undo conserved");
  g=df("谛听",[a,b]);ok(g.activate()&&g.player.intel.cards.length===3,"private peek");
@@ -26,6 +26,6 @@ console.log(vm.runInContext(`(()=>{
  g=seven("荔枝",[s(4,"♥"),s(3,"♥")]);g.player.passes=3;g.pass();ok(g.players[0].passes===2&&!g.eliminated.includes(0),"revive");
  g=seven("二两",[s(4,"♣"),s(3,"♥")]);g.board.set("♣5",s(5,"♣"));g.play(g.player.hand[0]);ok(g.direction===-1&&g.turn===3,"reverse order");
  g=seven("八斤",[s(8,"♠"),s(3,"♥")]);g.play(g.player.hand[0]);ok(g.players[1].passes===1,"roar pressure");
- ok(Object.keys(DF_SKILLS).length===32&&Object.keys(S7_SKILLS).length===32&&NAMES.every(n=>SKILLS[n]&&DF_SKILLS[n]&&S7_SKILLS[n]),"96 skill definitions");
+ ok(Object.keys(DF_SKILLS).length===NAMES.length&&Object.keys(S7_SKILLS).length===NAMES.length&&NAMES.every(n=>SKILLS[n]&&DF_SKILLS[n]&&S7_SKILLS[n]),"complete skill definitions");
  return "新能力：特殊出札・反転・縛り・革命・捨て札回収・都落ち回避・看破・飛び越し・同時配置・列封鎖・巻き戻し・強制配置・交換・パス救済・順番反転・龍吼 OK"
 })()`,ctx));

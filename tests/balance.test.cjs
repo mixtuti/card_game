@@ -20,7 +20,7 @@ console.log(vm.runInContext(`(()=>{
  ok(combo.canActivate([a,b])&&combo.activate([a,b])&&!combo.field&&combo.turn===0,"2 pair wins reverse field");
  ok(combo.events.some(e=>e.kind==="rule-combo"),"combo effect event");
  const rev=new Daifugo(["巴赫","天禄","壮壮","谛听"],{skills:true},()=>0.6);
- rev.turn=0;rev.players[0].hand=[c(6,"♠"),c(6,"♥"),c(6,"♦"),c(4,"♠")];rev.play(rev.players[0].hand.slice(0,3));
+ rev.turn=0;rev.players[0].hand=[c(6,"♠"),c(6,"♥"),c(6,"♦"),c(4,"♠")];rev.activate(rev.players[0].hand.slice(0,3));
  ok(rev.revolution&&!rev.field&&rev.turn===0&&rev.events.some(e=>e.kind==="rule-revolution"),"three revolution and comeback clear");
  const locks=new SevenGame(["盘湖","天禄","壮壮","谛听"],{skills:true},()=>0.3);
  locks.turn=0;locks.players[0].suits=new Set(["♥","♣","♦"]);locks.players[0].hand=[v(6,"♠"),v(5,"♠")];locks.play(locks.player.hand[0]);

@@ -1,0 +1,389 @@
+{
+  "n": 40,
+  "result": {
+    "cheer": {
+      "poker": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 40
+      },
+      "df": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 80
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 66
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 31,
+        "activations": 43
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 35,
+        "activations": 35
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 66
+      }
+    },
+    "snakeBloom": {
+      "poker": {
+        "setup": 40,
+        "hit": 18,
+        "activations": 18
+      },
+      "df": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 78
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 70
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 10,
+        "activations": 10
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 31,
+        "activations": 31
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 38,
+        "activations": 63
+      }
+    },
+    "snakeDragon": {
+      "poker": {
+        "setup": 40,
+        "hit": 18,
+        "activations": 18
+      },
+      "df": {
+        "setup": 40,
+        "hit": 36,
+        "activations": 59
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 71
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 6,
+        "activations": 6
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 16,
+        "activations": 16
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 36,
+        "activations": 62
+      }
+    },
+    "yellowBro": {
+      "poker": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 40
+      },
+      "df": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 80
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 74
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 26,
+        "activations": 33
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 5,
+        "activations": 5
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 38,
+        "activations": 71
+      }
+    },
+    "chaos48": {
+      "poker": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 39
+      },
+      "df": {
+        "setup": 40,
+        "hit": 25,
+        "activations": 33
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 74
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 31,
+        "activations": 38
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 40
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 36,
+        "activations": 55
+      }
+    },
+    "justice48": {
+      "poker": {
+        "setup": 40,
+        "hit": 25,
+        "activations": 25
+      },
+      "df": {
+        "setup": 40,
+        "hit": 3,
+        "activations": 3
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 19,
+        "activations": 19
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 4,
+        "activations": 4
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 22,
+        "activations": 22
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 65
+      }
+    },
+    "watchBird": {
+      "poker": {
+        "setup": 40,
+        "hit": 37,
+        "activations": 37
+      },
+      "df": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 75
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 80
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 70
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 11,
+        "activations": 11
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 80
+      }
+    },
+    "uncle": {
+      "poker": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 40
+      },
+      "df": {
+        "setup": 40,
+        "hit": 32,
+        "activations": 32
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 24,
+        "activations": 24
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 26,
+        "activations": 32
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 37,
+        "activations": 37
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 18,
+        "activations": 18
+      }
+    },
+    "primal": {
+      "poker": {
+        "setup": 40,
+        "hit": 9,
+        "activations": 9
+      },
+      "df": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 80
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 80
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 78
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 25,
+        "activations": 25
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 77
+      }
+    },
+    "tigerRabbit": {
+      "poker": {
+        "setup": 40,
+        "hit": 37,
+        "activations": 37
+      },
+      "df": {
+        "setup": 40,
+        "hit": 38,
+        "activations": 68
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 39,
+        "activations": 72
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 34,
+        "activations": 45
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 34,
+        "activations": 34
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 18,
+        "activations": 22
+      }
+    },
+    "fruit": {
+      "poker": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 40
+      },
+      "df": {
+        "setup": 40,
+        "hit": 38,
+        "activations": 51
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 40,
+        "activations": 77
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 4,
+        "activations": 5
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 21,
+        "activations": 21
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 38,
+        "activations": 61
+      }
+    },
+    "gem": {
+      "poker": {
+        "setup": 40,
+        "hit": 22,
+        "activations": 22
+      },
+      "df": {
+        "setup": 40,
+        "hit": 37,
+        "activations": 37
+      },
+      "seven": {
+        "setup": 40,
+        "hit": 33,
+        "activations": 33
+      },
+      "bridge": {
+        "setup": 40,
+        "hit": 24,
+        "activations": 29
+      },
+      "snack": {
+        "setup": 40,
+        "hit": 15,
+        "activations": 15
+      },
+      "sweets": {
+        "setup": 40,
+        "hit": 13,
+        "activations": 13
+      }
+    }
+  }
+}

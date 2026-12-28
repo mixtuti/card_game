@@ -1,0 +1,166 @@
+{
+  "previous": {
+    "matches": 120,
+    "rounds": [
+      {
+        "round": 1,
+        "matches": 120,
+        "slots": 480,
+        "zero": 0,
+        "skill": 260,
+        "slots3plus": 120,
+        "matches3plus": 0
+      },
+      {
+        "round": 2,
+        "matches": 120,
+        "slots": 480,
+        "zero": 179,
+        "skill": 165,
+        "slots3plus": 120,
+        "matches3plus": 9
+      },
+      {
+        "round": 3,
+        "matches": 120,
+        "slots": 480,
+        "zero": 319,
+        "skill": 78,
+        "slots3plus": 120,
+        "matches3plus": 69
+      },
+      {
+        "round": 4,
+        "matches": 120,
+        "slots": 480,
+        "zero": 387,
+        "skill": 38,
+        "slots3plus": 120,
+        "matches3plus": 101
+      },
+      {
+        "round": 5,
+        "matches": 120,
+        "slots": 480,
+        "zero": 421,
+        "skill": 24,
+        "slots3plus": 120,
+        "matches3plus": 111
+      },
+      {
+        "round": 6,
+        "matches": 120,
+        "slots": 480,
+        "zero": 445,
+        "skill": 13,
+        "slots3plus": 120,
+        "matches3plus": 118
+      },
+      {
+        "round": 7,
+        "matches": 120,
+        "slots": 480,
+        "zero": 458,
+        "skill": 7,
+        "slots3plus": 120,
+        "matches3plus": 118
+      },
+      {
+        "round": 8,
+        "matches": 120,
+        "slots": 478,
+        "zero": 463,
+        "skill": 6,
+        "slots3plus": 118,
+        "matches3plus": 118
+      }
+    ],
+    "late": {
+      "slots": 1918,
+      "zero": 1787,
+      "skill": 50
+    }
+  },
+  "current": {
+    "matches": 120,
+    "rounds": [
+      {
+        "round": 1,
+        "matches": 120,
+        "slots": 480,
+        "zero": 0,
+        "skill": 260,
+        "slots3plus": 120,
+        "matches3plus": 0
+      },
+      {
+        "round": 2,
+        "matches": 120,
+        "slots": 480,
+        "zero": 179,
+        "skill": 165,
+        "slots3plus": 120,
+        "matches3plus": 9
+      },
+      {
+        "round": 3,
+        "matches": 120,
+        "slots": 480,
+        "zero": 319,
+        "skill": 78,
+        "slots3plus": 120,
+        "matches3plus": 69
+      },
+      {
+        "round": 4,
+        "matches": 120,
+        "slots": 480,
+        "zero": 249,
+        "skill": 139,
+        "slots3plus": 120,
+        "matches3plus": 36
+      },
+      {
+        "round": 5,
+        "matches": 120,
+        "slots": 480,
+        "zero": 219,
+        "skill": 138,
+        "slots3plus": 120,
+        "matches3plus": 28
+      },
+      {
+        "round": 6,
+        "matches": 120,
+        "slots": 480,
+        "zero": 241,
+        "skill": 141,
+        "slots3plus": 120,
+        "matches3plus": 37
+      },
+      {
+        "round": 7,
+        "matches": 120,
+        "slots": 479,
+        "zero": 249,
+        "skill": 133,
+        "slots3plus": 119,
+        "matches3plus": 36
+      },
+      {
+        "round": 8,
+        "matches": 120,
+        "slots": 477,
+        "zero": 276,
+        "skill": 109,
+        "slots3plus": 117,
+        "matches3plus": 50
+      }
+    ],
+    "late": {
+      "slots": 1916,
+      "zero": 985,
+      "skill": 521
+    }
+  }
+}
