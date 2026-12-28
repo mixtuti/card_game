@@ -7,17 +7,17 @@ const isJoker=c=>c.r===15;
 function deck(joker=true){const d=SUITS.flatMap(s=>Array.from({length:13},(_,i)=>({r:i+2,s})));if(joker)d.push({...JOKER});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 // 役の評価：カテゴリと同役比較用の数値列を返す。A-2-3-4-5もストレートとする。
 function evaluateNatural(h){const rs=h.map(c=>c.r).sort((a,b)=>b-a),counts=new Map();rs.forEach(r=>counts.set(r,(counts.get(r)||0)+1));const groups=[...counts].sort((a,b)=>b[1]-a[1]||b[0]-a[0]);const flush=h.every(c=>c.s===h[0].s);const u=[...counts.keys()];const straight=u.length===5?(rs[0]-rs[4]===4?rs[0]:rs.join(",")==="14,5,4,3,2"?5:0):0;let score;
-if(groups[0][1]===5)score=[9,groups[0][0]];else if(flush&&straight)score=[8,straight];else if(groups[0][1]===4)score=[7,groups[0][0],groups[1][0]];else if(groups[0][1]===3&&groups[1][1]===2)score=[6,groups[0][0],groups[1][0]];else if(flush)score=[5,...rs];else if(straight)score=[4,straight];else if(groups[0][1]===3)score=[3,groups[0][0],...groups.slice(1).map(g=>g[0])];else if(groups[0][1]===2&&groups[1][1]===2)score=[2,groups[0][0],groups[1][0],groups[2][0]];else if(groups[0][1]===2)score=[1,groups[0][0],...groups.slice(1).map(g=>g[0])];else score=[0,...rs];return {score,name:score[0]===8&&score[1]===14?"ロイヤルフラッシュ":ROLE[score[0]]}}
+if(groups[0][1]===5)score=[9,groups[0][0]];else if(flush&&straight)score=[8,straight];else if(groups[0][1]===4)score=[7,groups[0][0],groups[1][0]];else if(groups[0][1]===3&&groups[1][1]===2)score=[6,groups[0][0],groups[1][0]];else if(flush)score=[5,...rs];else if(straight)score=[4,straight];else if(groups[0][1]===3)score=[3,groups[0][0],...groups.slice(1).map(g=>g[0])];else if(groups[0][1]===2&&groups[1][1]===2)score=[2,groups[0][0],groups[1][0],groups[2][0]];else if(groups[0][1]===2)score=[1,groups[0][0],...groups.slice(1).map(g=>g[0])];else score=[0,...rs];return {score,name:score[0]===8&&score[1]===14?"ロイヤルストレートフラッシュ":ROLE[score[0]]}}
 // ジョーカーは唯一の物理カード。手札内の同一札への置換を避けて全52候補を比較する。
 // 同じランク4枚＋ジョーカーだけは例外としてファイブカードを成立させる。
 // filter は核桃などの上がり条件。条件を満たす候補の中で最強の役を返す。
-function evaluate(h,filter=null){
+function evaluate(h,filter=null,compareEvaluations=(a,b)=>compare(a.score,b.score)){
  if(h.length!==5)return null;
  const j=h.findIndex(isJoker);
  if(j<0){const e=evaluateNatural(h);return !filter||filter(h,e)?e:null}
  let best=null;
  const rest=h.filter(c=>!isJoker(c));
- function consider(card){const resolved=h.slice();resolved[j]=card;const e=evaluateNatural(resolved);if((!filter||filter(resolved,e))&&(!best||compare(e.score,best.score)>0))best={...e,wild:card}}
+ function consider(card){const resolved=h.slice();resolved[j]=card;const e=evaluateNatural(resolved);if((!filter||filter(resolved,e))&&(!best||compareEvaluations(e,best)>0))best={...e,wild:card}}
  if(rest.every(c=>c.r===rest[0].r))consider({r:rest[0].r,s:rest[0].s});
  for(const s of SUITS)for(let r=2;r<=14;r++){if(!rest.some(c=>c.r===r&&c.s===s))consider({r,s})}
  return best
@@ -50,7 +50,7 @@ function heTaoFilter(hand,e){
  if(role===4||role===5||role===8)return hand.some(c=>c.r===2);
  return false
 }
-function evaluateHetao(hand){return evaluate(hand,heTaoFilter)}
+function evaluateHetao(hand,compareEvaluations){return evaluate(hand,heTaoFilter,compareEvaluations)}
 function isHetaoEligible(hand){return !!evaluateHetao(hand)}
 // 核桃CPU：通常CPUと違い、完成されたツーペアを壊さず、2やペアを優先する。
 function heTaoDiscard(hand){
@@ -163,3 +163,17 @@ function snakeDiscard(hand){
 function hasRedPair(hand){
  return hand.some(c=>c.s==="♥"&&hand.some(d=>d.s==="♦"&&d.r===c.r&&!isJoker(d)))
 }
+
+// ロイヤルはストレートフラッシュと別格。反転は役の強さと数字の強さを独立に扱う。
+function pokerRuleScore(e,rankReverse=false,roleReverse=false){
+ const [category,...original]=e.score,royal=category===8&&original[0]===14;
+ const role=royal?8.5:category;let ranks=original.slice();
+ if(rankReverse){
+  if(category===0||category===5)ranks.sort((a,b)=>a-b);
+  if(category===1||category===3)ranks=[ranks[0],...ranks.slice(1).sort((a,b)=>a-b)];
+  if(category===2)ranks=[Math.min(ranks[0],ranks[1]),Math.max(ranks[0],ranks[1]),ranks[2]];
+  ranks=ranks.map(r=>-r);
+ }
+ return [roleReverse&&role>0?10-role:role,...ranks]
+}
+function pokerPayoutMultiplier(e){return e?e.score[0]===8&&e.score[1]===14?4:[1,1,1.25,1.5,1.75,2,2.25,2.5,3,5][e.score[0]]:1}

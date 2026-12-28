@@ -24,12 +24,12 @@ function drawSetup(){setGamePortraitPlayers();
  $df("dfCharacters").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   const n=b.dataset.name;preview=n;if(local){if(localSeats.includes(n))localSeats=localSeats.filter(x=>x!==n);else if(localSeats.length<dfSize())localSeats.push(n)}else if(watch){if(watchSeats.includes(n))watchSeats=watchSeats.filter(x=>x!==n);else if(watchSeats.length<dfSize())watchSeats.push(n)}else chosen=n;drawSetup()
  });
- const skill=DF_SKILLS[preview];$df("dfPreview").innerHTML='<div><strong>'+preview+' · '+skill.name+(!$df("optSkills").checked?'（無効）':'')+'</strong><small>'+skill.desc+'　'+skillLimitLabel(skill)+'。</small></div>'+bondPreview(preview,"df");if(typeof placeSelectionPreview==="function")placeSelectionPreview("dfCharacters","dfPreview",preview,1);renderBondSetup($df("dfBondSetup"),multi?seats:[chosen],dfSize(),$df("optSkills").checked&&$df("optBonds").checked,$df("dfPartner").checked)
+ const skill=DF_SKILLS[preview];$df("dfPreview").innerHTML='<div><strong>'+preview+' · '+skill.name+(!$df("optSkills").checked?'（無効）':'')+'</strong><small>'+skill.desc+'　'+skillLimitLabel(skill)+'。</small></div>'+bondPreview(preview,"df");if(typeof placeSelectionPreview==="function")placeSelectionPreview("dfCharacters","dfPreview",preview,1);renderBondSetup($df("dfBondSetup"),multi?seats:$df("dfRandomPlayer").checked?[]:[chosen],dfSize(),$df("optSkills").checked&&$df("optBonds").checked,$df("dfPartner").checked)
 }
 function dfOptions(){return {rounds:+$df("roundCount").value,joker:$df("optJoker").checked,eight:$df("optEight").checked,revolution:$df("optRevolution").checked,seven:$df("optSeven").checked,ten:$df("optTen").checked,back:$df("optBack").checked,spade:$df("optSpade").checked,exchange:$df("optExchange").checked,fall:$df("optFall").checked,skills:$df("optSkills").checked,bonds:!!$df("optBonds")?.checked}}
 function cancelTimers(){localViewer=null;gameClearTimeout(dfTimer);gameClearTimeout(cutTimer);dfTimer=cutTimer=null;cutQueue=[];cutActive=false;closeGameCutin($df("dfCutin"));hideRuleFlash($df,"df")}
 function startDF(fixed=null){
- if(local&&!fixed&&localSeats.length<2)return;cancelTimers();if(local&&!fixed)localCount=localSeats.length;const size=fixed?fixed.length:dfSize(),seats=fixed|| (local?localSeats.slice(0,size):watch?watchSeats.slice(0,size):[chosen]);if(!fixed&&$df("optSkills").checked&&$df("optBonds")?.checked&&$df("dfPartner")?.checked)includeBondPartner(seats,size);const names=[...seats,...namesShuffle(NAMES.filter(n=>!seats.includes(n))).slice(0,size-seats.length)];
+ if(local&&!fixed&&localSeats.length<2)return;cancelTimers();if(local&&!fixed)localCount=localSeats.length;const size=fixed?fixed.length:dfSize(),seats=fixed|| (local?localSeats.slice(0,size):watch?watchSeats.slice(0,size):[randomPlayerChoice("dfRandomPlayer",chosen)]);if(!fixed&&$df("optSkills").checked&&$df("optBonds")?.checked&&$df("dfPartner")?.checked)includeBondPartner(seats,size);const names=[...seats,...namesShuffle(NAMES.filter(n=>!seats.includes(n))).slice(0,size-seats.length)];
  dfGame=new Daifugo(names,dfOptions());paused=false;selected.clear();$df("dfSetup").classList.add("hidden");$df("dfGame").classList.remove("hidden");$df("dfSpeed").value="1";updateDF()
 }
 function closeDF(){cancelTimers();dfGame=null;selected.clear();$df("dfGame").classList.add("hidden");$df("dfSetup").classList.remove("hidden");drawSetup()}
@@ -47,7 +47,7 @@ function seatHtml(p){
  return '<div class="df-seat'+(g.turn===p.i&&g.phase!=="result"?' active':'')+(g.passed.has(p.i)?' passed':'')+'"><div class="personrow">'+portrait(p.name)+p.name+'</div><div class="seattitle">'+status+'</div><div class="df-seat-count">'+p.hand.length+'<small style="font-size:11px"> 枚</small></div><div class="df-back-row">'+backs+'</div></div>'
 }
 function currentSelection(){return dfGame.player.hand.filter(c=>selected.has(c.id))}
-function humanTurn(){return dfGame&&isDFHuman(dfGame.turn)&&(!local||localViewer===dfGame.turn)&&!paused&&!cutActive&&(["play","choose","exchange"].includes(dfGame.phase))}
+function humanTurn(){return dfGame&&isDFHuman(dfGame.turn)&&(!local||localViewer===dfGame.turn)&&!paused&&!cutActive&&(["play","choose","exchange","stop8"].includes(dfGame.phase))}
 function setControls(){
  const g=dfGame;if(!g)return;setGamePortraitPlayers(g.players);
  const c=$df("dfControls"),prompt=$df("dfPrompt");
@@ -61,7 +61,7 @@ function setControls(){
  if(local&&isDFHuman(g.turn)&&localViewer!==g.turn&&!paused&&!cutActive){c.innerHTML='<button class="primary" id="dfReveal">手札を表示する</button>';prompt.textContent=g.player.name+" の担当者に端末を渡してください。";$df("dfReveal").onclick=()=>{localViewer=g.turn;selected.clear();renderDF()};return}
  if(!humanTurn()){
   c.innerHTML='<span class="small" style="color:#e7e8ce">'+(paused?"一時停止中":cutActive?"演出中…":"CPUの手番を自動進行中…")+'</span>';
-  prompt.textContent=g.phase==="exchange"?g.player.name+" が交換する札を選んでいます。":g.phase==="choose"?g.player.name+" が札を選んでいます。":g.player.name+" の番です。";return
+  prompt.textContent=g.phase==="stop8"?"8切りへの反応確認中":g.phase==="exchange"?g.player.name+" が交換する札を選んでいます。":g.phase==="choose"?g.player.name+" が札を選んでいます。":g.player.name+" の番です。";return
  }
  const cs=currentSelection();
  if(g.phase==="exchange"){
@@ -69,6 +69,11 @@ function setControls(){
   c.innerHTML='<button class="primary" id="dfExchange" '+(cs.length===e.count?'':'disabled')+'>交換する（'+cs.length+'/'+e.count+'枚）</button><button class="ghost" id="dfReset">選択解除</button>';
   prompt.textContent=g.players[e.low].name+' に渡す札を'+e.count+'枚選んでください。相手からは原則最強札を受け取ります。';
   $df("dfExchange").onclick=()=>{if(g.chooseExchange(currentSelection())){selected.clear();updateDF()}}
+ }else if(g.phase==="stop8"){
+  c.innerHTML='<button class="primary" id="dfStop8" '+(g.canStop8(cs)?'':'disabled')+'>4止めを発動（'+cs.length+'枚）</button><button class="ghost" id="dfDecline8">8切りを通す</button><button class="ghost" id="dfReset">選択解除</button>';
+  prompt.textContent=g.player.hand.some(c=>c.r===4)?"8切りへの反応。実物の4を1〜2枚選択して止める、または使わずに進む。":"実物の4がないため4止めは使えません。8切りを通してください。";
+  $df("dfStop8").onclick=()=>{if(g.decideStop8(currentSelection())){selected.clear();updateDF()}};
+  $df("dfDecline8").onclick=()=>{if(g.decideStop8()){selected.clear();updateDF()}};
  }else if(g.phase==="choose"){
   c.innerHTML='<button id="dfConfirm" class="primary" '+(cs.length===g.pending.count?'':'disabled')+'>'+(g.pending.kind==="send"?"渡す":"捨てる")+'（'+cs.length+'/'+g.pending.count+'）</button><button id="dfReset" class="ghost">選択解除</button>';
   prompt.textContent=(g.pending.skill?"固有スキル：":g.pending.kind==="send"?"7渡し：":"10捨て：")+(g.pending.kind==="send"?g.players[g.pending.target].name+" に渡す":"捨てる")+"札を "+g.pending.count+"枚 選んでください。";
@@ -76,8 +81,8 @@ function setControls(){
  }else{
   const legal=g.canPlay(cs),moves=g.moves(),sk=g.skill(g.player),active=g.player.uses&&sk.when==="active";
   c.innerHTML='<button class="primary" id="dfPlay" '+(legal?'':'disabled')+'>カードを出す'+(cs.length?'（'+cs.length+'枚）':'')+'</button><button class="ghost" id="dfPass" '+(g.field&&!(g.demand?.seat===g.turn&&moves.length)?'':'disabled')+'>パス</button><button class="ghost" id="dfHint" '+(moves.length?'':'disabled')+'>出せる札</button><button class="ghost" id="dfReset">選択解除</button>';
-  if(active)c.innerHTML+='<button class="ghost skill-action" id="dfActivate" '+(g.canActivate(cs)?'':'disabled')+'>✦ '+sk.name+(g.player.activeUsed?'（手番内使用済）':'')+'</button>';
-  if(active)$df("dfActivate").onclick=()=>{if(sk.effect==="peek"&&typeof dfChoosePeek==="function"){dfChoosePeek(g);return}if(g.activate(currentSelection())){selected.clear();updateDF()}};
+  if(active)c.innerHTML+='<button class="ghost skill-action" id="dfActivate" '+(g.canActivate(cs)?'':'disabled')+'>✦ '+sk.name+(sk.effect==="recycle"&&g.recycleCards().length?"（回収 "+dfLabel(g.recycleCards()[0])+"）":"")+(g.player.activeUsed?'（手番内使用済）':'')+'</button>';
+  if(active)$df("dfActivate").onclick=()=>{if(sk.effect==="peek"&&typeof dfChoosePeek==="function"){dfChoosePeek(g);return}if(sk.effect==="bomb"){dfChooseBomb(g);return}if(g.activate(currentSelection())){selected.clear();updateDF()}};
   prompt.textContent=cs.length?(legal?"この組み合わせを出せます。":"同じ数字・場と同枚数・より強い札を選んでください。"):moves.length?"カードを選んで出してください。":"出せる札がありません。パスしてください。";
   if(active){if(!moves.length&&!cs.length)prompt.textContent="通常の出せる札がありません。";prompt.textContent+="　任意発動："+sk.desc;}
   $df("dfPlay").onclick=()=>{if(g.play(currentSelection())){selected.clear();updateDF()}};
@@ -87,7 +92,7 @@ function setControls(){
  $df("dfReset").onclick=()=>{selected.clear();renderDF()};if(local){c.insertAdjacentHTML("beforeend",'<button class="ghost" id="dfHide">手札を隠す</button>');$df("dfHide").onclick=()=>{localViewer=null;selected.clear();renderDF()}}
 }
 function renderDF(){
- const g=dfGame;if(!g)return;setGamePortraitPlayers(g.players);
+ const g=dfGame;if(!g)return;setGamePortraitPlayers(g.players,g.round);renderTableSkillStates($df("dfSkillStatus"),g.players,"df",g.round,g.options.skills);
  if(local&&(localViewer!==g.turn||g.phase==="result"||!isDFHuman(g.turn))){localViewer=null;selected.clear()}
  $df("dfFieldCards").classList.remove("cards-just-played");
  $df("dfGame").classList.toggle("watch-mode",watch);
@@ -96,10 +101,10 @@ function renderDF(){
  const table=$df("dfTable");table.classList.toggle("revolution-mode",g.revolution);table.classList.toggle("back-mode",g.back);table.classList.toggle("reversed-mode",g.reversed);
  const ruleState=$df("dfRuleState"),status=g.revolution&&g.back?"革命 ＋ 11バック（相殺）":g.revolution?"革命中":g.back?"11バック中":"通常ルール";
  ruleState.className="rule-state "+(g.revolution?"state-revolution":g.back?"state-back":"state-normal");
- ruleState.innerHTML='<strong>'+status+'</strong><span>'+(g.reversed?"逆順：2 → A → K → … → 3":"通常：3 → 4 → … → K → A → 2")+'</span>'+(g.lock?'<b class="rule-lock-pill">'+g.lock+' 縛り中</b>':'')+(g.direction<0?'<b class="rule-lock-pill">↶ 逆回り</b>':'<b class="rule-lock-pill">↻ 時計回り</b>')+(g.demand?'<b class="rule-lock-pill">数字指定：'+(DF_LABEL[g.demand.rank]||g.demand.rank)+'</b>':'')+(g.player.flip?'<b class="rule-lock-pill">手番者のみ強弱反転</b>':'');
+ ruleState.innerHTML='<strong>'+status+'</strong><span>'+(g.reversed?"逆順：2 → A → K → … → 3":"通常：3 → 4 → … → K → A → 2")+'</span>'+(g.lock?'<b class="rule-lock-pill">'+g.lock+' 縛り中</b>':'')+(g.direction<0?'<b class="rule-lock-pill">↶ 逆回り</b>':'<b class="rule-lock-pill">↻ 時計回り</b>')+(g.demand?'<b class="rule-lock-pill">数字指定：'+(g.demand.global?"連続数字・次は "+(g.demandRank()===null?"パス":DF_LABEL[g.demandRank()]||g.demandRank())+"（8切り無効）":DF_LABEL[g.demand.rank]||g.demand.rank)+'</b>':'')+(g.player.flip?'<b class="rule-lock-pill">手番者のみ強弱反転</b>':'');
  const others=watch||local?g.players:g.players.slice(1);$df("dfOpponents").style.gridTemplateColumns="repeat("+others.length+",minmax(0,1fr))";$df("dfOpponents").innerHTML=others.map(seatHtml).join("");
- $df("turnText").textContent=g.phase==="result"?(g.finished?"最終結果":"第"+g.round+"局の結果"):g.phase==="exchange"?"第"+g.round+"局 · 階級交換":g.player.name+" の番"+(g.phase==="choose"?" · 追加操作":"");
- if(g.phase!=="result"&&typeof turnPortrait==="function")$df("turnText").innerHTML=turnPortrait(g.player.name,g.phase==="exchange"?"階級交換":g.phase==="choose"?"追加操作":"の番");
+ $df("turnText").textContent=g.phase==="result"?(g.finished?"最終結果":"第"+g.round+"局の結果"):g.phase==="stop8"?"8切り · 反応を確認中":g.phase==="exchange"?"第"+g.round+"局 · 階級交換":g.player.name+" の番"+(g.phase==="choose"?" · 追加操作":"");
+ if(g.phase!=="result"&&typeof turnPortrait==="function")$df("turnText").innerHTML=turnPortrait(g.player.name,g.phase==="stop8"?"4止めを確認":g.phase==="exchange"?"階級交換":g.phase==="choose"?"追加操作":"の番");
  if(g.phase==="result"){
   const max=Math.max(...g.players.map(p=>p.points)),winners=g.players.filter(p=>p.points===max).map(p=>p.name);
   $df("dfFieldCards").innerHTML='<div class="df-result">'+(g.finished?'<div class="df-champion">優勝：'+winners.join("・")+'</div>':'')+g.finish.map((i,r)=>{const p=g.players[i];return '<div class="df-result-row"><span class="class-name">'+g.rankNames[r]+'</span>'+portrait(p.name)+p.name+'<b>+'+(g.size-1-r+p.bonusPoints)+'点</b></div>'}).join("")+'</div>';
@@ -120,7 +125,7 @@ function renderDF(){
  else{
   const p=g.players[local?localViewer:0];$df("myHeader").innerHTML='<div class="personrow">'+portrait(p.name)+p.name+'</div><span class="small" style="color:#f3dfae">'+(pRank(p)||"手札 "+p.hand.length+"枚")+'</span>';
   $df("dfHand").innerHTML=p.hand.length?p.hand.map(c=>cardHtmlDF(c,humanTurn())).join(""):'<div class="df-nocard">上がりました！</div>';
-  $df("dfHand").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.card;if(selected.has(id))selected.delete(id);else if(selected.size<(g.phase==="choose"?g.pending.count:g.phase==="exchange"?g.exchangePending.count:4))selected.add(id);renderDF();$df("dfHand").querySelector('[data-card="'+id+'"]')?.focus()})
+  $df("dfHand").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.card;if(g.phase==="stop8"&&!g.player.hand.some(c=>c.id===id&&c.r===4))return;if(selected.has(id))selected.delete(id);else if(selected.size<(g.phase==="stop8"?2:g.phase==="choose"?g.pending.count:g.phase==="exchange"?g.exchangePending.count:4))selected.add(id);renderDF();$df("dfHand").querySelector('[data-card="'+id+'"]')?.focus()})
  }
  $df("dfScores").innerHTML=gameRanking(g.players,p=>pRank(p)||"残り "+p.hand.length+"枚");
  $df("dfSkillList").innerHTML=gameSkillList(g.players,DF_SKILLS,g.options.skills)+gameBondSummary(g.players,"df");renderBondTable($df("dfBondStatus"),g.players,"df",g.options.skills&&g.options.bonds);
@@ -129,6 +134,15 @@ function renderDF(){
  $df("dfLog").innerHTML=g.log.slice(-70).reverse().map(e=>'<li>第'+e.round+'局：'+e.message+'</li>').join("");
  const ranks=["3","4","5","6","7","8","9","10","J","Q","K","A","2"];if(g.reversed)ranks.reverse();if(g.options.joker)ranks.push("JOKER");$df("strengthList").textContent=ranks.join(" › ");
  setControls()
+}
+// Qボンバーの指定数字は公開情報のみ。札の選択は維持し、キャンセルで通常操作に戻る。
+function dfChooseBomb(g){
+ if(!humanTurn()||!g.canActivate(currentSelection()))return;
+ const c=$df("dfControls"),prompt=$df("dfPrompt");
+ prompt.textContent="Qボンバー：全員から捨てさせる数字を指定（各自の最後の1枚を保護）";
+ c.innerHTML='<div class="df-bomb-ranks">'+[3,4,5,6,7,8,9,10,11,12,13,14,2].map(n=>'<button class="ghost" data-bomb-rank="'+n+'">'+(DF_LABEL[n]||n)+'</button>').join("")+'</div><button class="ghost" id="dfBombCancel">戻る</button>';
+ c.querySelectorAll("[data-bomb-rank]").forEach(b=>b.onclick=()=>{if(dfGame===g&&humanTurn()&&g.activate(currentSelection(),+b.dataset.bombRank)){selected.clear();updateDF()}});
+ $df("dfBombCancel").onclick=renderDF;
 }
 function dfChoosePeek(g){
  const d=$df("dfPeekDialog"),list=$df("dfPeekTargets");if(!humanTurn()||!g.canActivate())return;
@@ -145,6 +159,7 @@ function scheduleDF(){
  dfTimer=gameTimeout(()=>{
   if(dfGame!==g||paused||cutActive)return;
   if(g.phase==="exchange")g.chooseExchange(g.chooseExchangeWeak());
+  else if(g.phase==="stop8")g.cpuStop8();
   else if(g.phase==="choose")g.choose(g.chooseWeak());
   else if(g.phase==="play"){if(!g.tryCpuSkill()){const cs=g.chooseMove();if(cs)g.play(cs);else g.pass()}}
   selected.clear();updateDF()

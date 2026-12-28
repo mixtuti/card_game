@@ -11,7 +11,7 @@ const S7_SKILLS={
  "福仔":{scope:"repeat",charges:0,name:"豊穣のおすそ分け",desc:"ダイヤを置くと自分と、パスを消費した相手のうち最も手札が多い1人の消費済みパスを各1回回復する。",effect:"share",check:c=>c.s==="♦"},
  "美美":{scope:"match",charges:1,name:"幻術・巻き戻し",desc:"直近に他の相手が置いた札1枚を、その相手の手札に戻す（上がった相手・7は対象外）。",when:"active",effect:"undo"},
  "荔枝":{scope:"round",charges:2,name:"厄払いの花",desc:"パス上限で脱落しそうなとき、パスを1回回復。次の2自手番は黒化して再発動不可。",effect:"revive"},
- "金角 & 银角":{scope:"round",charges:2,name:"兄弟のおつかい",desc:"奇数局は赤札、偶数局は黒札を置いた後、同マークで次に置ける隣の札が手札にあれば一緒に置く。",effect:"chain",check:c=>c.round%2?["♥","♦"].includes(c.s):["♠","♣"].includes(c.s)},
+ "金角 & 银角":{scope:"round",charges:2,name:"兄弟のおつかい",desc:"奇数局は金角（赤札）、偶数局は银角（黒札）が担当。対象色の札を置いた後、同マークで次に置ける隣の札が手札にあれば一緒に置く。",effect:"chain",check:c=>c.round%2?["♥","♦"].includes(c.s):["♠","♣"].includes(c.s)},
  "小山雀":{scope:"round",charges:2,name:"花咲く庭",desc:"ハートの6・8・9を置くと、次の自分の手番までハート列を相手だけ封鎖する。",effect:"lock",check:c=>c.s==="♥"&&[6,8,9].includes(c.n)},
  "二两":{scope:"round",charges:2,name:"飛脚の速達便",desc:"3・4を置くと、手番の順番を逆回りにする（その局終了まで）。",effect:"reverse",check:c=>[3,4].includes(c.n)},
  "八斤":{scope:"round",charges:2,name:"龍吼",desc:"8を置くと次の相手の残りパスを1回減らす（残り0なら発動しない、即脱落なし）。",effect:"pressure",check:c=>c.n===8},
@@ -32,5 +32,20 @@ const S7_SKILLS={
  "桃桃":{scope:"repeat",charges:0,name:"大食い勝負",desc:"5・10を置くと同マークで隣の数字が手札にあれば一緒に置く。",effect:"chain",check:c=>[5,10].includes(c.n)},
  "梼杌":{scope:"match",charges:2,name:"猛獣の連撃",desc:"残り手札5枚以下で札を置くと次の相手を1回飛ばす（パス消費なし）。",effect:"skip",check:c=>c.left<=5},
  "骷髅猫":{scope:"repeat",charges:0,name:"骨のおまもり",desc:"他の神獣が脱落したとき、自分の使用済みパスを1回回復する。",effect:"outrestore"},
- "翔太":{scope:"repeat",charges:0,name:"おそろいのしるし",desc:"ハート・ダイヤの札を置き、同数字のもう一方も合法なら一緒に置く。",effect:"pair",red:true,check:c=>["♥","♦"].includes(c.s)}
+ "翔太":{scope:"repeat",charges:0,name:"おそろいのしるし",desc:"ハート・ダイヤの札を置き、同数字のもう一方も合法なら一緒に置く。",effect:"pair",red:true,check:c=>["♥","♦"].includes(c.s)},
+ "大发":{scope:"round",charges:1,name:"厳格な管理",desc:"6・8を置くと次の自分の手番までその列を封鎖。",effect:"lock",check:c=>[6,8].includes(c.n)},
+ "黄四":{scope:"round",charges:2,name:"人心の交換",desc:"手札1枚を次の相手のランダム札1枚と交換（相手2枚以上）。",when:"active",effect:"swap",targetMin:2},
+ "黄五":{scope:"round",charges:2,name:"修練の連携",desc:"5・9・Jを置き別マークの同数字も合法なら同時に置く。",effect:"pair",check:c=>[5,9,11].includes(c.n)},
+ "穷大长":{scope:"round",charges:2,name:"隊長の猛進",desc:"3以下または10以上の札を置くと次の相手を1回飛ばす。",effect:"skip",check:c=>c.n<=3||c.n>=10},
+ "谢兰兰":{scope:"round",charges:1,name:"静かな歌声",desc:"最初の通常パスを無料にする。",effect:"freepass"},
+ "葡萄":{scope:"round",charges:3,name:"噂の収集",desc:"未確認で手札2枚以上の相手を選び手札を見る。各局同じ相手1回。",when:"active",effect:"peek"},
+ "夹竹桃":{scope:"match",charges:1,name:"諦めない心",desc:"残り5枚以下でパス上限を超えると脱落を防ぎ、パスを全回復。",effect:"guard",check:c=>c.left<=5},
+ "帝江":{scope:"round",charges:1,name:"心眼の飛躍",desc:"自分で3枚置いた後、場の札から最大2つの空白を飛び越えて実物札を配置できる。",when:"active",effect:"bridge",minPlayed:3,jump:3},
+ "混沌":{scope:"repeat",charges:0,name:"静かな心",desc:"A・Kを置くたび、消費済みパスを1回回復する。",effect:"restore",check:c=>[1,13].includes(c.n)},
+ "战虎":{scope:"round",charges:1,name:"猛虎の威圧",desc:"残り4枚以下で10以上の札を置いた時、他の未封鎖3列を次の自分の手番まで封鎖。",effect:"lockall",check:c=>c.n>=10&&c.left<=4}
 };
+
+for(const n of ["辟邪","美美","穷奇","梼杌"])skillRechargeDef(S7_SKILLS[n],1,1);
+Object.assign(S7_SKILLS["狻猊"],{scope:"repeat",charges:0,amount:1,desc:"パスを2回以上使った後に実物札を置くたび、使ったパスを1回回復する。パス上限1回なら1回使用で発動。"});
+Object.assign(S7_SKILLS["黄五"],{scope:"repeat",charges:0,desc:"5・9・Jを置き、別マークの同数字も合法なら同時に置く。条件ごとに発動。"});
+S7_SKILLS["战虎"].scope="match";S7_SKILLS["战虎"].charges=2;S7_SKILLS["战虎"].desc+=" 試合中2回。";

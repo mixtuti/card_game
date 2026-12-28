@@ -10,13 +10,13 @@ function gameRanking(players,detail){
  return order.map(p=>{const rank=order.findIndex(q=>q.points===p.points)+1;return '<div class="score-row"><span class="rank-badge rank-'+rank+'">'+rank+'位</span><span class="score-person">'+gameAvatar(p.name)+'<span>'+p.name+'<small class="rank-detail">'+detail(p)+(darkPlayer(p)?' · '+darkPlayerStatus(p):'')+'</small></span></span><b>'+p.points+'点</b></div>'}).join("")
 }
 function gameSkillList(players,skills,enabled){
- return enabled?players.map(p=>{const s=skills[p.name];return '<div class="skill-row">'+gameAvatar(p.name)+'<div><b>'+p.name+' · '+s.name+'<span class="skill-count">'+(p.uses?skillRemainingLabel(s,p):s.scope==="match"?"試合中使用済":"使用済")+'</span>'+(s.when==="active"&&p.uses?'<span class="skill-count">任意</span>':'')+skillProgress(p,s)+(darkPlayer(p)?'<span class="skill-count">'+darkPlayerStatus(p)+'</span>':'')+'</b><span class="skill-desc">'+s.desc+'</span></div></div>'}).join(""):'<div class="skill-off">クラシック：全員の固有スキルは無効です。</div>'
+ return enabled?players.map(p=>{const s=skills[p.name];return '<div class="skill-row">'+gameAvatar(p.name)+'<div><b>'+p.name+' · '+s.name+'<span class="skill-count">'+skillRemainingLabel(s,p)+'</span>'+(["active","reaction"].includes(s.when)&&p.uses?'<span class="skill-count">任意</span>':'')+skillProgress(p,s)+(darkPlayer(p)?'<span class="skill-count">'+darkPlayerStatus(p)+'</span>':'')+'</b><span class="skill-desc">'+s.desc+'</span></div></div>'}).join(""):'<div class="skill-off">クラシック：全員の固有スキルは無効です。</div>'
 }
 function gameSkillEvents(log,round){
  return log.filter(e=>e.skill&&e.round===round).slice(-5).reverse().map(e=>'<div class="skill-event">'+e.message+'</div>').join("")
 }
 function gameCutin(dialog,els,name,title,detail,label,index,total){
- const c=CHARACTERS[name];dialog.style.cssText="--accent:"+c.color;
+ const c=CHARACTERS[name];dialog.style.cssText="--accent:"+(title==="银角に交代"?"#93acc1":c.color);
  els.portrait.src=gamePortraitPath(name);const duo=BOND_PAIRS.find(b=>b.title===title&&b.names.includes(name)),zone=els.portrait.parentElement;if(zone){zone.classList.toggle("bond-duo",!!duo);zone.querySelector(".bond-second")?.remove();if(duo){const img=document.createElement("img");img.className="bond-second";img.alt=duo.names.find(n=>n!==name);img.src=gamePortraitPath(img.alt);zone.append(img)}}els.character.textContent=duo?duo.names.join(" × "):name;els.title.textContent=title;els.messages.textContent=detail;els.label.textContent=duo?"連携スキル発動":label;els.count.textContent=index+" / "+total;
  els.next.textContent=index===total?"閉じる":"次へ";
  dialog.classList.remove("cutin-play");void dialog.offsetWidth;dialog.classList.add("cutin-play");
@@ -39,6 +39,10 @@ const RULE_EFFECTS={
  "rule-eleven":{title:"11バック！",theme:"back",major:true},
  "rule-eleven-back":{title:"11バック解除",theme:"back",major:true},
  "rule-eight":{title:"8切り！",theme:"gold",major:true},
+ "rule-stop8":{title:"4止め！",theme:"back",major:true},
+ "rule-skip5":{title:"5スキップ！",theme:"green",major:true},
+ "rule-sandstorm":{title:"砂嵐！",theme:"revolution",major:true},
+ "rule-bomb":{title:"Qボンバー！",theme:"violet",major:true},
  "rule-seven":{title:"7渡し",theme:"green"},
  "rule-ten":{title:"10捨て",theme:"gold"},
  "rule-counter":{title:"切り札返し！",theme:"back",major:true},
@@ -47,6 +51,7 @@ const RULE_EFFECTS={
  "rule-combo":{title:"双尾の大逆転！",theme:"gold",major:true},
  "rule-exchange":{title:"階級交換完了",theme:"green"},
  "rule-finish":{title:"上がり！",theme:"gold"},
+ "rule-tunnel":{title:"A↔K トンネル！",theme:"gold"},
  "rule-bridge":{title:"飛び越し配置！",theme:"violet"},
  "rule-pressure":{title:"パス減少！",theme:"revolution"},
  "rule-revive":{title:"復活！",theme:"gold",major:true},
@@ -64,7 +69,7 @@ function showRuleFlash(get,pre,event,player){
  el.classList.remove("hidden");el.classList.remove("flash-play");void el.offsetWidth;el.classList.add("flash-play");
  return info.major?1500:900
 }
-function gameBondMode(game,id){return id==="knight"||game==="bridge"&&id==="judge"||game==="df"&&id==="friends"?"permanent":game==="poker"||game==="snack"&&id!=="dragons"||["df","seven"].includes(game)&&["reunion","judge","harvest","hospitality","family","underworld"].includes(id)?"shared":"individual"}
+function gameBondMode(game,id){if(EXTRA_BOND_IDS.has(id))return extraBondMode(game,id);return id==="knight"||game==="bridge"&&id==="judge"||game==="df"&&id==="friends"?"permanent":game==="poker"||game==="snack"&&id!=="dragons"||["df","seven"].includes(game)&&["reunion","judge","harvest","hospitality","family","underworld"].includes(id)?"shared":"individual"}
 function gameBondRows(players,game){
  return BOND_PAIRS.flatMap(b=>{const ps=players.filter(p=>hasBond(p,b.id));if(ps.length!==2)return [];
   const mode=gameBondMode(game,b.id),left=mode==="shared"?ps[0].bonds[b.id].shared:ps.reduce((n,p)=>n+bondLeft(p,b.id),0),used=mode==="shared"?ps[0].bonds[b.id].initialShared-left:ps.reduce((n,p)=>n+(p.bonds[b.id].activations||0),0);

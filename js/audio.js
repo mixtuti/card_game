@@ -5,7 +5,7 @@
  const settings={...defaults,...saved};for(const k of ["master","bgm","se"])settings[k]=Math.max(0,Math.min(1,Number.isFinite(+settings[k])?+settings[k]:defaults[k]));
  let unlocked=false,current=null,music=null,active=new Set(),failed=new Set(),localFiles=new Map();
  const page=location.pathname.split("/").pop().replace(".html","")||"index";
- const screens={poker:"gameScreen",daifugo:"dfGame",seven:"s7Game",bridge:"brGame",snack:"snGame",lan:"lanGame"};
+ const screens={sweets:"ctGame",wolf:"wGame",poker:"gameScreen",daifugo:"dfGame",seven:"s7Game",bridge:"brGame",snack:"snGame",lan:"lanGame"};
  const effective=(kind)=>settings.mute?0:settings.master*settings[kind];
  function persist(){try{localStorage.setItem("ludentime.audio.v1",JSON.stringify(settings))}catch{}}
  function path(kind,key){return localFiles.get(kind+":"+key)||AUDIO_FILES[kind]?.[key]}
@@ -17,7 +17,7 @@
   if(!unlocked||!url||failed.has(url))return;
   music=new Audio(url);music.loop=true;music.volume=effective("bgm");music.addEventListener("error",()=>unavailable(url),{once:true});music.play().catch(()=>{/* 操作制限は次の操作で再試行 */})
  }
- function currentMode(){const el=document.getElementById(screens[page]);return el&&!el.classList.contains("hidden")?page:"menu"}
+ function currentMode(){const el=document.getElementById(screens[page]);return el&&!el.hidden&&!el.classList.contains("hidden")?page:"menu"}
  function sync(force=false){if(unlocked)bgm(currentMode(),force)}
  function se(key){if(!unlocked||settings.mute||effective("se")===0)return;const url=path("se",key);if(!url||failed.has(url))return;
   if(active.size>=5){const old=active.values().next().value;old.pause();active.delete(old)}
@@ -36,7 +36,7 @@
   function pick(input,kind,key){const f=input.files?.[0];if(!f)return;const old=localFiles.get(kind+":"+key);if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(f);localFiles.set(kind+":"+key,url);$("audioStatus").textContent=f.name+" を試聴できます。";unlock();if(kind==="bgm")sync(true);else se(key)}
   $("audioLocalBgm").onchange=e=>pick(e.target,"bgm",currentMode());$("audioLocalSe").onchange=e=>pick(e.target,"se","card");
   btn.onclick=()=>{unlock();if(typeof gameSetPaused==="function")gameSetPaused("audio",true);d.showModal()};$("audioClose").onclick=()=>d.close();d.addEventListener("close",()=>{if(typeof gameSetPaused==="function")gameSetPaused("audio",false)});
-  const screen=document.getElementById(screens[page]);if(screen)new MutationObserver(()=>sync()).observe(screen,{attributes:true,attributeFilter:["class"]});
+  const screen=document.getElementById(screens[page]);if(screen)new MutationObserver(()=>sync()).observe(screen,{attributes:true,attributeFilter:["class","hidden"]});
  });
  addEventListener("pagehide",()=>{music?.pause();for(const a of active)a.pause()});
 })();

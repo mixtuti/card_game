@@ -19,12 +19,12 @@ function sSetup(){setGamePortraitPlayers();
   return '<button type="button" class="character-option'+(active?' selected':'')+'" aria-pressed="'+active+'" data-name="'+c.name+'" style="--accent:'+c.color+'">'+(multi&&active?'<span class="seat-number">'+(seat+1)+'</span>':'')+sPortrait(c.name)+'<span>'+c.name+'</span></button>'
  }).join("");
  $7("s7Characters").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=b.dataset.name;sPreview=n;if(sLocal){if(sLocalSeats.includes(n))sLocalSeats=sLocalSeats.filter(x=>x!==n);else if(sLocalSeats.length<sSize())sLocalSeats.push(n)}else if(sWatch){if(sSeats.includes(n))sSeats=sSeats.filter(x=>x!==n);else if(sSeats.length<sSize())sSeats.push(n)}else sChosen=n;sSetup()});
- const sk=S7_SKILLS[sPreview];$7("s7Preview").innerHTML='<div><strong>'+sPreview+' · '+sk.name+(!$7("s7Skills").checked?'（無効）':'')+'</strong><small>'+sk.desc+'　'+skillLimitLabel(sk)+'。</small></div>'+bondPreview(sPreview,"seven");if(typeof placeSelectionPreview==="function")placeSelectionPreview("s7Characters","s7Preview",sPreview,2);renderBondSetup($7("s7BondSetup"),multi?seats:[sChosen],sSize(),$7("s7Skills").checked&&$7("s7Bonds").checked,$7("s7Partner").checked)
+ const sk=S7_SKILLS[sPreview];$7("s7Preview").innerHTML='<div><strong>'+sPreview+' · '+sk.name+(!$7("s7Skills").checked?'（無効）':'')+'</strong><small>'+sk.desc+'　'+skillLimitLabel(sk)+'。</small></div>'+bondPreview(sPreview,"seven");if(typeof placeSelectionPreview==="function")placeSelectionPreview("s7Characters","s7Preview",sPreview,2);renderBondSetup($7("s7BondSetup"),multi?seats:$7("s7RandomPlayer").checked?[]:[sChosen],sSize(),$7("s7Skills").checked&&$7("s7Bonds").checked,$7("s7Partner").checked)
 }
 function sCancel(){sViewer=null;gameClearTimeout(sTimer);gameClearTimeout(sCutTimer);sTimer=sCutTimer=null;sQueue=[];sCutActive=false;closeGameCutin($7("s7Cutin"));hideRuleFlash($7,"s7")}
 function sStart(fixed=null){
- if(sLocal&&!fixed&&sLocalSeats.length<2)return;sCancel();if(sLocal&&!fixed)sLocalCount=sLocalSeats.length;const n=fixed?fixed.length:sSize(),seats=fixed||(sLocal?sLocalSeats.slice(0,n):sWatch?sSeats.slice(0,n):[sChosen]);if(!fixed&&$7("s7Skills").checked&&$7("s7Bonds")?.checked&&$7("s7Partner")?.checked)includeBondPartner(seats,n);const names=[...seats,...sShuffle(NAMES.filter(x=>!seats.includes(x))).slice(0,n-seats.length)];
- sg=new SevenGame(names,{rounds:+$7("s7Rounds").value||3,passes:+$7("s7Passes").value||3,skills:$7("s7Skills").checked,joker:!!$7("s7Joker")?.checked,bonds:!!$7("s7Bonds")?.checked});sSelected=null;sPaused=false;$7("s7Speed").value="1";$7("s7Setup").classList.add("hidden");$7("s7Game").classList.remove("hidden");sUpdate()
+ if(sLocal&&!fixed&&sLocalSeats.length<2)return;sCancel();if(sLocal&&!fixed)sLocalCount=sLocalSeats.length;const n=fixed?fixed.length:sSize(),seats=fixed||(sLocal?sLocalSeats.slice(0,n):sWatch?sSeats.slice(0,n):[randomPlayerChoice("s7RandomPlayer",sChosen)]);if(!fixed&&$7("s7Skills").checked&&$7("s7Bonds")?.checked&&$7("s7Partner")?.checked)includeBondPartner(seats,n);const names=[...seats,...sShuffle(NAMES.filter(x=>!seats.includes(x))).slice(0,n-seats.length)];
+ sg=new SevenGame(names,{rounds:+$7("s7Rounds").value||3,passes:+$7("s7Passes").value||3,skills:$7("s7Skills").checked,joker:!!$7("s7Joker")?.checked,tunnel:!!$7("s7Tunnel")?.checked,bonds:!!$7("s7Bonds")?.checked});sSelected=null;sPaused=false;$7("s7Speed").value="1";$7("s7Setup").classList.add("hidden");$7("s7Game").classList.remove("hidden");sUpdate()
 }
 function sClose(){sCancel();sg=null;sSelected=null;$7("s7Setup").classList.remove("hidden");$7("s7Game").classList.add("hidden");sSetup()}
 function sHumanTurn(){return sg&&sIsHuman(sg.turn)&&(!sLocal||sViewer===sg.turn)&&sg.phase==="play"&&!sPaused&&!sCutActive}
@@ -35,7 +35,7 @@ function sCard(c,interactive=false){
  return '<'+(interactive?'button type="button" data-card="'+c.id+'" aria-pressed="'+sel+'"':'div')+' class="'+cl+'" aria-label="'+s7Label(c)+'"><span class="corner">'+r+'<br>'+c.s+'</span>'+body+'<span class="corner lower">'+r+'<br>'+c.s+'</span></'+(interactive?'button':'div')+'>'
 }
 function sBoard(){
- const axis='<span></span>'+Array.from({length:13},(_,i)=>'<span class="s7-axis">'+s7Number(i+1)+'</span>').join("");
+ const axis='<span></span>'+Array.from({length:13},(_,i)=>'<span class="s7-axis'+(sg.options.tunnel&&(i===0||i===12)?" tunnel-edge":"")+'">'+s7Number(i+1)+'</span>').join("");
  return axis+S7_SUITS.map(s=>'<span class="s7-suit'+(s7Red(s)?' red':'')+(sg.locks.has(s)?' locked':'')+'">'+s+(sg.locks.has(s)?' 🔒':'')+'</span>'+Array.from({length:13},(_,i)=>{
   const n=i+1,id=s7Id(s,n),c=sg.board.get(id),face=s7Face[n];
   if(c?.joker)return gameJokerSlot(s7Number(n)+s,sg.lastPlaced===id);
@@ -49,15 +49,15 @@ function sSeat(p){
  return '<div class="df-seat'+(sg.phase==="play"&&sg.turn===p.i?' active':'')+'"><div class="personrow">'+sPortrait(p.name)+p.name+'</div><div class="seattitle">'+sStatus(p)+'</div><div class="df-seat-count">'+p.hand.length+'<small style="font-size:11px">枚</small></div><div class="s7-status">パス残り '+sPassRemaining(p)+'回</div></div>'
 }
 function sRender(){
- if(!sg)return;const g=sg;setGamePortraitPlayers(g.players);if(sLocal&&(sViewer!==g.turn||g.phase==="result"||!sIsHuman(g.turn))){sViewer=null;sSelected=null}$7("s7Board").classList.remove("board-just-placed");$7("s7Game").classList.toggle("watch-mode",sWatch);$7("s7RoundText").textContent='第'+g.round+'/'+g.options.rounds+'局 · '+g.size+'人 · '+(sLocal?"ローカル対戦":sWatch?"CPU観戦":"自分で遊ぶ")+' · '+(g.options.skills?"神獣バトル":"クラシック");
+ if(!sg)return;const g=sg;setGamePortraitPlayers(g.players,g.round);renderTableSkillStates($7("s7SkillStatus"),g.players,"seven",g.round,g.options.skills);if(sLocal&&(sViewer!==g.turn||g.phase==="result"||!sIsHuman(g.turn))){sViewer=null;sSelected=null}$7("s7Board").classList.remove("board-just-placed");$7("s7Game").classList.toggle("watch-mode",sWatch);$7("s7RoundText").textContent='第'+g.round+'/'+g.options.rounds+'局 · '+g.size+'人 · '+(sLocal?"ローカル対戦":sWatch?"CPU観戦":"自分で遊ぶ")+' · '+(g.options.skills?"神獣バトル":"クラシック");
  $7("s7Progress").style.width=g.round/g.options.rounds*100+"%";$7("s7Pause").textContent=sPaused?"再開":"一時停止";$7("s7Pause").setAttribute("aria-pressed",sPaused);
  const others=sWatch||sLocal?g.players:g.players.slice(1);$7("s7Opponents").style.gridTemplateColumns="repeat("+others.length+",minmax(0,1fr))";$7("s7Opponents").innerHTML=others.map(sSeat).join("");
  $7("s7Turn").textContent=g.phase==="result"?"第"+g.round+"局 結果":g.player.name+" の番"+(g.direction===-1?" · 逆回り":"")+(g.bonus?" · 追加手番！":"");
- if(g.phase!=="result"&&typeof turnPortrait==="function")$7("s7Turn").innerHTML=turnPortrait(g.player.name,g.bonus?"追加手番":"の番");
+ if(g.phase!=="result"&&typeof turnPortrait==="function")$7("s7Turn").innerHTML=turnPortrait(g.player.name,g.bonus?"追加手番":"の番","seven",g.round,g.options.skills);
  $7("s7Placed").textContent="配置済み "+g.board.size+" / 52枚";
  $7("s7Table").classList.toggle("reverse-mode",g.direction===-1);
  $7("s7RuleState").className="rule-state "+(g.direction===-1?"state-back":"state-normal");
- $7("s7RuleState").innerHTML="<strong>"+(g.direction===-1?"↶ 逆回り":"↻ 時計回り")+"</strong><span>"+(g.direction===-1?"反時計回りに進行":"時計回りに進行")+"</span>"+(g.locks.size?'<b class="rule-lock-pill">封鎖中 '+[...g.locks.keys()].join(" ")+"</b>":"");$7("s7Board").innerHTML=sBoard();
+ $7("s7RuleState").innerHTML="<strong>"+(g.direction===-1?"↶ 逆回り":"↻ 時計回り")+"</strong><span>"+(g.direction===-1?"反時計回りに進行":"時計回りに進行")+"</span>"+(g.options.tunnel?'<b class="rule-tunnel-pill">A↔K 接続</b>':"")+(g.locks.size?'<b class="rule-lock-pill">封鎖中 '+[...g.locks.keys()].join(" ")+"</b>":"");$7("s7Board").innerHTML=sBoard();
  $7("s7CpuHands").classList.toggle("hidden",!sWatch);$7("s7MyZone").classList.toggle("hidden",sWatch);
  if(sWatch)$7("s7CpuHands").innerHTML=g.players.map(p=>'<div class="df-watch-hand'+(g.phase==="play"&&g.turn===p.i?' active':'')+'"><div class="personrow">'+sPortrait(p.name)+'<span>'+p.name+'<small>'+sStatus(p)+' · '+p.hand.length+'枚</small></span></div><div class="df-hand">'+(p.hand.length?p.hand.map(c=>sCard(c)).join(""):'<span class="df-nocard">'+sStatus(p)+'</span>')+'</div></div>').join("");
  else if(sLocal&&sViewer===null){$7("s7MyHeader").textContent=g.phase==="result"?"勝負終了":sIsHuman(g.turn)?g.player.name+" の手番":"CPUの手番";$7("s7Hand").innerHTML='<div class="handoff-cover">🔒 手札は非公開です</div>'}
@@ -116,7 +116,7 @@ function sNextCut(){
  gameClearTimeout(sCutTimer);sCutTimer=null;hideRuleFlash($7,"s7");if(!sg||!sQueue.length){sCutActive=false;closeGameCutin($7("s7Cutin"));sRender();sSchedule();return}
  sCutActive=true;const e=sQueue.shift(),p=sg.players[e.actor];globalThis.GameAudio?.se(isRuleEvent(e)?"special":"skill");
  if(isRuleEvent(e)){closeGameCutin($7("s7Cutin"));sRender();const ms=showRuleFlash($7,"s7",e,p);sCutTimer=gameTimeout(sNextCut,Math.max(450,ms/+$7("s7Speed").value));return}
- gameCutin($7("s7Cutin"),{portrait:$7("s7CutImg"),character:$7("s7CutCharacter"),title:$7("s7CutName"),messages:$7("s7CutMessage"),label:$7("s7CutLabel"),count:$7("s7CutCount"),next:$7("s7CutNext")},p.name,e.skill||"パス上限",e.message.split("：").slice(1).join("："),e.kind==="out"?"脱落":"固有スキル発動",sCutTotal-sQueue.length,sCutTotal);
+ gameCutin($7("s7Cutin"),{portrait:$7("s7CutImg"),character:$7("s7CutCharacter"),title:$7("s7CutName"),messages:$7("s7CutMessage"),label:$7("s7CutLabel"),count:$7("s7CutCount"),next:$7("s7CutNext")},p.name,e.skill||"パス上限",e.message.split("：").slice(1).join("："),e.kind==="sibling-rotation"?"担当交代":e.kind==="out"?"脱落":"固有スキル発動",sCutTotal-sQueue.length,sCutTotal);
  sRender();sCutTimer=gameTimeout(sNextCut,Math.max(1400,2800/+$7("s7Speed").value))
 }
 function sUpdate(){if(!sg)return;const events=sg.events.splice(0);if(events.some(e=>e.kind==="rule-finish"))globalThis.GameAudio?.se("win");else if(events.some(e=>e.message.includes("を置いた。")||e.message.includes("の代わりに配置。")))globalThis.GameAudio?.se("card");else if(events.some(e=>e.message.includes("パス")))globalThis.GameAudio?.se("pass");sQueue.push(...events.filter(e=>isRuleEvent(e)?$7("s7Effects").checked:$7("s7Cutins").checked&&(e.skill||e.kind==="out")));if(!sCutActive&&sQueue.length){gameClearTimeout(sTimer);sCutTotal=sQueue.length;sNextCut()}else{sRender();sSchedule()}if(events.some(e=>e.message.includes("を置いた。")||e.message.includes("の代わりに配置。")))$7("s7Board").classList.add("board-just-placed")}

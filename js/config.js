@@ -2,10 +2,24 @@
 // ゲーム全体の設定。おやつを単位とし、現実の通貨・金銭は使用しない。
 // 大富豪・7並べの能力回数：局ごと、試合全体、条件ごとの無制限。
 function skillMaxUses(sk){return sk.scope==="repeat"?Infinity:sk.charges??1}
-function skillRoundUses(sk,p,round,enabled){return !enabled?0:sk.scope==="match"&&round>1?p.uses:skillMaxUses(sk)}
-function spendSkillUse(p){if(Number.isFinite(p.uses))p.uses=Math.max(0,p.uses-1)}
-function skillLimitLabel(sk){return sk.scope==="repeat"?"回数制限なし":(sk.scope==="match"?"試合中":"各局")+skillMaxUses(sk)+"回"}
-function skillRemainingLabel(sk,p){return sk.scope==="repeat"?"条件ごと・無制限":(sk.scope==="match"?"試合残り":"局残り")+p.uses+"回"}
+// 回復型は初期回数を使い切った時計位置を基準に、N局／自手番を完全に休む。
+// scope=round は局リセット、scope=match は試合全体、repeat は発動条件のみ。
+function skillClock(sk,p,clock){
+ p.skillClock=clock;p.skillRest=sk.scope==="recharge"?sk.rest:0;p.skillRestUnit=sk.restUnit||"局";p.skillRecovered=false;
+ if(p.skillRest&&p.uses===0&&p.skillRecoverAt&&clock>=p.skillRecoverAt){p.uses=1;p.skillRecoverAt=null;p.skillRecovered=true}
+ return p.uses
+}
+function skillRoundUses(sk,p,round,enabled){
+ if(!enabled){p.skillRest=0;return 0}
+ skillClock(sk,p,round);
+ if(round===1){p.skillRecoverAt=null;return skillMaxUses(sk)}
+ return ["match","recharge"].includes(sk.scope)?p.uses:skillMaxUses(sk)
+}
+function spendSkillUse(p){if(Number.isFinite(p.uses)){p.uses=Math.max(0,p.uses-1);if(!p.uses&&p.skillRest)p.skillRecoverAt=p.skillClock+p.skillRest+1}}
+function skillRechargeDef(sk,rest,charges=1,unit="局"){Object.assign(sk,{scope:"recharge",rest,charges,restUnit:unit});sk.desc+=" 初期"+charges+"回。使い切ると"+rest+unit+"休息し1回復（蓄積なし）。"}
+function skillLimitLabel(sk){return sk.scope==="repeat"?"回数制限なし":sk.scope==="recharge"?"初期"+skillMaxUses(sk)+"回・"+sk.rest+sk.restUnit+"休息で回復":(sk.scope==="match"?"試合中":"各局")+skillMaxUses(sk)+"回"}
+function skillRemainingLabel(sk,p){return sk.scope==="repeat"?"条件ごと・無制限":sk.scope==="recharge"?(p.uses>0?"残り"+p.uses+"回":p.skillRecoverAt?"第"+p.skillRecoverAt+(sk.restUnit==="自手番"?"自手番":"局")+"に回復":"使用済"):(sk.scope==="match"?"試合残り":"局残り")+p.uses+"回"}
+function skillReportRecovery(engine,p,sk){if(!p.skillRecovered)return false;globalThis.GameStats?.event(engine,p.name,sk.name+" 回復","recovery");p.skillRecovered=false;return true}
 // 共通の自動進行時計。情報・音設定を開いた間は残り時間ごと停止する。
 const GAME_PAUSE_REASONS=new Set(),GAME_CLOCKS=new Set(),GAME_PAUSE_LISTENERS=new Set();
 function gamePaused(){return GAME_PAUSE_REASONS.size>0}
@@ -54,7 +68,17 @@ const CHARACTER_CONFIG=[
  {name:"桃桃",icon:"taotao",color:"#d7817b"},
  {name:"梼杌",icon:"taowu",color:"#b79a50"},
  {name:"骷髅猫",icon:"kuloumao",color:"#df9eae"},
- {name:"翔太",icon:"xiangtai",color:"#d89176"}
+ {name:"翔太",icon:"xiangtai",color:"#d89176"},
+ {name:"大发",icon:"dafa",color:"#aaa5a2"},
+ {name:"黄四",icon:"huangsi",color:"#cd9f67"},
+ {name:"黄五",icon:"huangwu",color:"#dd9855"},
+ {name:"穷大长",icon:"qiongdachang",color:"#c86462"},
+ {name:"谢兰兰",icon:"xielanlan",color:"#86b8d3"},
+ {name:"葡萄",icon:"putao",color:"#7e9d78"},
+ {name:"夹竹桃",icon:"jiazhutao",color:"#c9bdb0"},
+ {name:"帝江",icon:"dijiang",color:"#d17d69"},
+ {name:"混沌",icon:"hundun",color:"#d99ebd"},
+ {name:"战虎",icon:"zhanhu",color:"#b69a7c"}
 ];
 const NAMES=CHARACTER_CONFIG.map(c=>c.name);
 const CHARACTERS=Object.fromEntries(CHARACTER_CONFIG.map(c=>[c.name,c]));
@@ -100,8 +124,7 @@ const SKILLS={
   onSettlement(c){if(c.p.hand.filter(card=>card.s==="♥").length>=3)c.change(2,"花咲く手札")}},
  "二两":{name:"飛脚の速達便",desc:"配牌より強い種類の役を交換で作り、勝利すると+4点。",
   onSettlement(c){if(c.won&&evaluate(c.p.hand).score[0]>c.p.initialRole)c.change(4,"飛脚の速達便")}},
- "八斤":{name:"龍吼",desc:"勝利時、他の参加神獣全員のおやつを最大1点ずつ減らす。試合中2回まで。",
-  charges:2,endPriority:11,onRoundEnd(c){if(!c.won||!c.p.uses)return;const targets=c.active.filter(p=>p!==c.p&&p.points>0);if(targets.length){c.use();for(const p of targets)c.changeFor(p,-1,"龍吼")}}},
+ "八斤":{name:"龍吼・大暴れ",desc:"交換後、自分以外の全員の手札5枚と山札を混ぜて配り直す。自分はそのまま。任意発動・試合中1回。",charges:1,tactic:"shuffle"},
  "猫猫泪":{name:"永生・転生",desc:"ラウンド終了時のおやつが10点以下なら+8点（0点からも復帰）。試合中1回だけ。",
   charges:1,endPriority:30,onRoundEnd(c){if(c.p.points<=10&&c.p.uses>0){c.use();c.change(8,"永生・転生")}}},
  "流星":{name:"星のかけら",desc:"敗北ごとに星を1つ蓄える（最大3）。星が3つの状態で勝利すると星を消費し+8点。",
@@ -115,17 +138,14 @@ const SKILLS={
  "盘湖":{name:"五色の神光",desc:"最終手札に4種類のマークすべてがあれば+2点。勝敗不問、試合中3回まで。ジョーカーは数えない。",
   charges:3,cpuDiscard(p){return p.uses>0?panhuDiscard(p.hand):cpuDiscard(p.hand,3)},
   onSettlement(c){if(c.p.uses>0&&new Set(c.p.hand.filter(card=>!isJoker(card)).map(card=>card.s)).size===4){c.use();c.change(2,"五色の神光")}}},
- "巴赫":{name:"黒龍の一閃",desc:"スリーカード以上の役で勝利すると+4点。試合中2回まで。",
-  charges:2,onSettlement(c){if(c.won&&c.p.uses>0&&evaluate(c.p.hand).score[0]>=3){c.use();c.change(4,"黒龍の一閃")}}},
+ "巴赫":{name:"黒龍の逆鱗",desc:"交換後、今局の同じ役の数字の強さを反転（2が強くAが弱い）。ストレートは低い終点優先。任意発動・試合中2回。",charges:2,tactic:"rank"},
  "狻猊":{name:"香煙の静坐",desc:"交換は毎局最大1枚に制限される。勝利時+6点。交換せず敗北しても+1点。回数制限なし。",drawLimit:1,cpuDiscard(p){return cpuDiscard(p.hand,1)},onSettlement(c){if(c.won)c.change(6,"香煙の静坐");else if(!c.p.drawCount)c.change(1,"静坐の恵み")}},
- "花椒":{name:"旅のごちそう",desc:"ジョーカーを除き、最終手札5枚の数字がすべて異なれば+2点。勝敗不問、試合中3回。",
-  charges:3,onSettlement(c){if(c.p.uses>0&&!c.p.hand.some(isJoker)&&new Set(c.p.hand.map(card=>card.r)).size===5){c.use();c.change(2,"旅のごちそう")}}},
+ "花椒":{name:"旅の物々交換",desc:"交換後、選んだ手札1枚を指定した相手のランダムな手札1枚と交換。相手の手札は見ない。任意発動・試合中2回。",charges:2,tactic:"trade"},
  "谛听":{name:"真偽の看破",desc:"賭け点決定前に未確認の相手1体の配牌を自分だけ確認。試合中2回、同じ相手には再使用不可。",charges:2,canRead:true},
  "七十七":{name:"七のめぐり",desc:"実物の7が最終手札に1枚なら+1点、2枚以上なら+4点。勝敗不問。",
   cpuDiscard(p){return sevenDiscard(p.hand)},
   onSettlement(c){const n=c.p.hand.filter(card=>card.r===7).length;if(n)c.change(n>=2?4:1,"七のめぐり")}},
- "令狐紫":{name:"幻狐の化け術",desc:"1枚以上交換し、最終手札の役の種類が配牌と異なれば+2点。勝敗不問、試合中3回。",
-  charges:3,onSettlement(c){if(c.p.uses>0&&c.p.drawCount>0&&evaluate(c.p.hand).score[0]!==c.p.initialRole){c.use();c.change(2,"幻狐の化け術")}}},
+ "令狐紫":{name:"幻狐の逆転",desc:"交換後、今局の役の強さを反転。ハイカードは最弱のまま。ワンペアが最強になる。任意発動・試合中1回。",charges:1,tactic:"role"},
  "刍狗":{name:"怒りの火花",desc:"勝者と同じ種類の役で惜敗したら勝者1体から最大2点を受け取る。試合中3回。",
   charges:3,endPriority:12,onRoundEnd(c){
    if(c.won||c.p.uses<=0||evaluate(c.p.hand).score[0]!==c.winningCategory)return;
@@ -144,8 +164,39 @@ const SKILLS={
  "骷髅猫":{name:"骨のおまもり",desc:"配牌時に持ち点が参加者中の最下位（全員同点を除く）だった局の終了時に+2点。勝敗不問、試合中3回。",
   charges:3,onSettlement(c){if(c.p.wasLast&&c.p.uses>0){c.use();c.change(2,"骨のおまもり")}}},
  "翔太":{name:"おそろいのしるし",desc:"最終手札に同じ数字の♥と♦がそろうと+3点。勝敗不問、試合中3回。",
-  charges:3,onSettlement(c){if(c.p.uses>0&&hasRedPair(c.p.hand)){c.use();c.change(3,"おそろいのしるし")}}}
+  charges:3,onSettlement(c){if(c.p.uses>0&&hasRedPair(c.p.hand)){c.use();c.change(3,"おそろいのしるし")}}},
+ "大发":{name:"厳格な進行",desc:"ちょうど2枚交換して勝利すると+4点。",onSettlement(c){if(c.won&&c.p.drawCount===2)c.change(4,"厳格な進行")}},
+ "黄四":{name:"人心の掌握",desc:"交換後、手札1枚を指定相手のランダム札と交換。試合中1回。発動した局で勝てばさらに+2点。",charges:1,tactic:"trade",onSettlement(c){if(c.won&&c.p.tacticUsed)c.change(2,"人心の掌握")}},
+ "黄五":{name:"修練の成果",desc:"配牌より役の種類が強くなれば勝敗不問で+2点。試合中3回。",charges:3,onSettlement(c){if(c.p.uses>0&&evaluate(c.p.hand).score[0]>c.p.initialRole){c.use();c.change(2,"修練の成果")}}},
+ "穷大长":{name:"隊長の大暴れ",desc:"交換後、自分以外の手札と山札を混ぜ直す。試合中1回。発動した局で負けると−1点。",charges:1,tactic:"shuffle",onSettlement(c){if(!c.won&&c.p.tacticUsed)c.change(-1,"暴走の代償")}},
+ "谢兰兰":{name:"小さな歌声",desc:"2連敗すると+2点。試合中3回。発動後に連敗数をリセット。",charges:3,onSettlement(c){c.p.lossStreak=c.won?0:c.p.lossStreak+1;if(c.p.lossStreak>=2&&c.p.uses>0){c.use();c.p.lossStreak=0;c.change(2,"小さな歌声")}}},
+ "葡萄":{name:"噂の収集",desc:"賭け点を決める前、未確認の相手の手札を見る。試合中3回。同一相手は1回。",charges:3,canRead:true},
+ "夹竹桃":{name:"諦めない心",desc:"3連敗で+6点。試合中1回。",charges:1,onSettlement(c){c.p.lossStreak=c.won?0:c.p.lossStreak+1;if(c.p.lossStreak>=3&&c.p.uses>0){c.use();c.change(6,"諦めない心")}}},
+ "帝江":{name:"心眼の光",desc:"最初の交換前に山札の次の3枚を確認。試合中3回。",charges:3,canPeek(p){return p.uses>0&&!p.didPeek},shouldCpuPeek(p){return evaluate(p.hand).score[0]<=1},onPeek(c){c.use();c.event("心眼の光","山札の次の3枚を感じ取った！")}},
+ "混沌":{name:"静かな心",desc:"交換せず勝利すれば+4点、交換せず敗北すれば+1点。",onSettlement(c){if(!c.p.drawCount)c.change(c.won?4:1,"静かな心")}},
+ "战虎":{name:"闘志の賭け",desc:"参加料3点以上で勝利すれば+5点（試合中2回）。参加料3点以上で敗北すると−1点。",charges:2,onSettlement(c){if(c.stake>=3){if(c.won&&c.p.uses>0){c.use();c.change(5,"闘志の賭け")}else if(!c.won)c.change(-1,"闘志の代償")}}}
 };
+
+// v2.4: 大技の残量が尽きた後は指定局数だけ休み、1回復する。貯め込み不可。
+// 強力な逆転技は長め、通常の交換は短めに設定。
+const POKER_RECHARGE={"壮壮":1,"八斤":3,"穷奇":3,"黄四":2,"巴赫":2,"花椒":1,"美美":1,"帝江":1,"令狐紫":3,"穷大长":3};
+for(const [name,rest] of Object.entries(POKER_RECHARGE)){
+ const sk=SKILLS[name];sk.recharge=rest;
+ sk.desc=sk.desc.replace(/試合中([0-9]+)回(?:まで)?/g,(_,n)=>"初期"+n+"回");
+ sk.desc+=" 残り0回になった後、"+rest+"局休むと1回復（繰り返し可）。";
+}
+// 小さな効果は各局の条件達成で繰り返し発生。強さを半分に落として持続力を持たせる。
+Object.assign(SKILLS["盘湖"],{charges:undefined,desc:"最終手札に4種類の実物マークがあれば+1点。勝敗不問・各局1回。ジョーカーは数えない。",cpuDiscard(p){return panhuDiscard(p.hand)},onSettlement(c){if(new Set(c.p.hand.filter(card=>!isJoker(card)).map(card=>card.s)).size===4)c.change(1,"五色の神光")}});
+Object.assign(SKILLS["永夜"],{charges:undefined,desc:"実物赤札（♥♦）と黒札（♠♣）が各2枚以上なら+1点。勝敗不問・各局1回。",onSettlement(c){const red=c.p.hand.filter(card=>card.s==="♥"||card.s==="♦").length,black=c.p.hand.filter(card=>card.s==="♠"||card.s==="♣").length;if(red>=2&&black>=2)c.change(1,"彩花のめぐり")}});
+Object.assign(SKILLS["黄五"],{charges:undefined,desc:"配牌より役の種類を強くすると+1点。勝敗不問・各局1回。",onSettlement(c){if(evaluate(c.p.hand).score[0]>c.p.initialRole)c.change(1,"修練の成果")}});
+Object.assign(SKILLS["巴陵君"],{charges:undefined,desc:"実物札で異なる数字が3つ以上連続すると+1点。Aは1または14。勝敗不問・各局1回。",cpuDiscard(p){return snakeDiscard(p.hand)},onSettlement(c){if(hasConsecutiveRanks(c.p.hand,3))c.change(1,"大蛇の連なり")}});
+// 花椒は相手とのランダム交換から、交換済み札を選んで取り戻す技へ。
+Object.assign(SKILLS["花椒"],{name:"旅の拾い物",tactic:"recycle",desc:"通常交換後、交換で捨てられた直近3枚の実物札（自分・相手、持ち主は非公開）から1枚選び、手札1枚と交換。初期2回。使い切ると1局休息し1回復。"});
+function pokerSkillScope(sk){return sk.recharge?"recharge":sk.charges?"match":"repeat"}
+function pokerSkillLimit(sk){return sk.recharge?"初期"+sk.charges+"回・"+sk.recharge+"局休みで回復":sk.charges?"試合中"+sk.charges+"回":"条件ごと"}
+function pokerSkillRemaining(p,round){const sk=SKILLS[p.name];if(!sk.charges)return "条件ごと";return p.uses>0?"残り"+p.uses+"回":sk.recharge&&p.pokerRecoverRound?"第"+p.pokerRecoverRound+"局に回復":"使用済"}
+function pokerSpend(p,round){p.uses=Math.max(0,p.uses-1);const sk=SKILLS[p.name];if(p.uses===0&&sk.recharge)p.pokerRecoverRound=round+sk.recharge+1}
+function pokerRecharge(p,round){if(SKILLS[p.name].recharge&&p.uses===0&&p.pokerRecoverRound&&round>=p.pokerRecoverRound){p.uses=1;p.pokerRecoverRound=null;return true}return false}
 
 // 共通連携データ：同じ卓に両方がいるときだけ有効。固有スキルとは独立した試合単位の残量。
 const BOND_PAIRS=[
@@ -163,7 +214,7 @@ const BOND_PAIRS=[
 ];
 const BOND_RULES={
  poker:{brothers:"どちらかが勝利した局で双方+1点。試合中2回。",knight:"壮壮の再交換が試合中1回増え、荔枝の黒化が1局短縮。",dragons:"双方が交換し、どちらかが配牌より役を強くした局で双方+1点。試合中2回。",reunion:"双方敗北し、どちらかが2連敗以上または持ち点12点以下なら双方+2点。試合中1回。",friends:"核桃が上がれる条件を満たし、美美がワンペア以上なら双方+1点。試合中2回。",judge:"どちらかが勝者と同じ種類の役で惜敗すると双方+1点。試合中2回。"},
- df:{brothers:"それぞれ試合中1回、J以上の実物単体（J/Q/K/A/2）を出した後、手札が2枚以上なら弱い実物札を1枚追加で捨てる。",knight:"壮壮の盾が第1局に1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、渡す札1枚または強制パス・数字指定を無効化。",reunion:"双方とも大富豪になれず、どちらかが下位2人なら双方+1点。試合中1回。",friends:"第1局に核桃の固有能力1回・美美の試合中の能力1回を追加。",judge:"同じ局に双方が固有スキルを使用すると双方+1点。試合中1回。"},
+ df:{brothers:"それぞれ試合中1回、J以上の実物単体（J/Q/K/A/2）を出した後、手札が2枚以上なら弱い実物札を1枚追加で捨てる。",knight:"壮壮の4止めが第1局に1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、渡す札1枚または強制パス・数字指定を無効化。",reunion:"双方とも大富豪になれず、どちらかが下位2人なら双方+1点。試合中1回。",friends:"第1局に核桃の固有能力1回・美美の固有能力1回を追加。",judge:"同じ局に双方が固有スキルを使用すると双方+1点。試合中1回。"},
  seven:{brothers:"それぞれ試合中1回、AかKを置いた時に消費済みパスを1回回復。",knight:"壮壮の無料パスが第1局に1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、パス上限を超えても無料パス。",reunion:"双方1位でなく、どちらかが下位2人なら双方+1点。試合中1回。",friends:"それぞれ試合中1回、残り4枚以下で合法札を置いた後、別の実物の合法札1枚を追加配置。",judge:"同じ局に双方が固有スキルを使用すると双方+1点。試合中1回。"},
  bridge:{brothers:"それぞれ試合中1回、引いた後に実物札1枚を山札の1枚と交換。",knight:"壮壮の補給が1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、妨害を無効化するか、付け札後に手札2枚以上なら弱い実物札を1枚追加で捨てる（回数共通）。",reunion:"それぞれ試合中1回、3自手番目以降で手札5枚以上なら2枚交換。",friends:"それぞれ試合中1回、山札の上2枚から選んで1枚引く。",judge:"谛听の看破と刍狗の数字指定が各1回増える。"},
  snack:{brothers:"どちらかが勝った局で双方+1点。試合中2回。",knight:"壮壮の衝突救済が1回増え、荔枝の黒化が1局短縮。",dragons:"それぞれ試合中1回、距離2以上の札を出すと判定距離を1縮める。",reunion:"双方敗北し、どちらかが2連敗以上なら双方+2点。試合中1回。",friends:"双方が取り合いせず、実物札と目標の距離が各2以内なら双方+1点。試合中2回。",judge:"どちらかが取り合いになった局で双方+1点。試合中2回。"}
@@ -175,6 +226,119 @@ Object.assign(BOND_RULES.df,{harvest:"双方が実物の♦を出した局で双
 Object.assign(BOND_RULES.seven,{harvest:"双方が実物の♦を配置した局で双方+1点。試合中1回。",hospitality:"双方が1回以上通常パスし、両者が脱落せず終了すると双方+1点。試合中1回。",family:"どちらかが1位なら双方+1点。試合中1回。",justice:"それぞれ試合中1回、パス上限超過を防ぐ。",underworld:"双方が固有スキルを発動した局で双方+1点。試合中1回。"});
 Object.assign(BOND_RULES.bridge,{harvest:"それぞれ試合中1回、3枚以上の通常連番を公開後、手札2枚以上なら弱い実物札を1枚捨てる。",hospitality:"それぞれ試合中1回、7を単独公開後、手札2枚以上なら弱い実物札を1枚捨てる。",family:"それぞれ試合中1回、3枚以上の同数字組を公開後、手札2枚以上なら弱い実物札を1枚捨てる。",justice:"それぞれ試合中1回、次に受ける妨害を防ぐ。",underworld:"それぞれ試合中1回、妨害を防ぐか、3自手番目以降のドロー後に実物札1枚を捨て札の最上段と交換（手札2枚以上・回数共通）。"});
 Object.assign(BOND_RULES.snack,{harvest:"双方が赤札を出し、どちらかが勝利すると双方+1点。試合中1回。",hospitality:"双方が敗北し、取り合いにならなければ双方+1点。試合中1回。",family:"双方が偶数を出し、取り合いにならなければ双方+1点。試合中1回。",justice:"双方の実物札が目標との差1以内で取り合いなしなら双方+2点。試合中1回。",underworld:"双方敗北し、いずれかが取り合いなら双方+1点。試合中1回。"});
+// v2.3.0: 新規連携。共有型はペアで1回、個別型は双方それぞれ1回、試合全体で管理。
+const EXTRA_BOND_PAIRS=[
+ {id:"cheer",names:["小山雀","刍狗"],title:"子供たちの声援"},
+ {id:"snakeBloom",names:["巴陵君","永夜"],title:"大蛇と彩花"},
+ {id:"snakeDragon",names:["巴陵君","巴赫"],title:"蛇龍の静寂"},
+ {id:"yellowBro",names:["黄四","黄五"],title:"黄家の兄弟"},
+ {id:"chaos48",names:["穷大长","穷奇"],title:"穷奇48の突撃"},
+ {id:"justice48",names:["谢兰兰","獬豸"],title:"小さな正義"},
+ {id:"watchBird",names:["大发","小山雀"],title:"山神の見守り"},
+ {id:"uncle",names:["夹竹桃","核桃"],title:"孟極の家族"},
+ {id:"primal",names:["帝江","混沌"],title:"天地の調和"},
+ {id:"tigerRabbit",names:["战虎","兔爷"],title:"猛虎と兎の絆"},
+ {id:"fruit",names:["葡萄","荔枝"],title:"果実の友情"},
+ {id:"gem",names:["天禄","吐宝鼠"],title:"招財宝珠"}
+];
+BOND_PAIRS.push(...EXTRA_BOND_PAIRS);
+const EXTRA_BOND_IDS=new Set(EXTRA_BOND_PAIRS.map(p=>p.id));
+const EXTRA_BOND_DESCS={
+ poker:{
+ cheer:"双方が交換し、どちらかが勝利した局で双方+1点。",
+ snakeBloom:"双方の最終手札に赤札・黒札があり、どちらかがストレート以上なら双方+1点。",
+ snakeDragon:"双方の最終手札がそれぞれ同色の実物札4枚以上なら双方+2点。",
+ yellowBro:"双方がワンペア以上で、どちらかが配牌より強い種類の役を作ると双方+1点。",
+ chaos48:"どちらかがスリーカード以上で勝利すると双方+2点。",
+ justice48:"双方が敗北し、どちらかが勝者と同じ種類の役なら双方+1点。",
+ watchBird:"どちらかの最終手札に4種類の実物マークがあり、もう片方がワンペア以上なら双方+2点。",
+ uncle:"双方が2枚以上交換し、どちらかがワンペア以上なら双方+1点。",
+ primal:"双方がハイカードで敗北した局に双方+2点。",
+ tigerRabbit:"片方が勝利し、もう片方がワンペア以上で敗北なら双方+1点。",
+ fruit:"双方の最終手札に実物♥が1枚以上あり、どちらかが敗北したら双方+1点。",
+ gem:"双方の最終手札に実物♦があり、どちらかが♦3枚以上なら双方+3点。"
+ },
+ df:{
+ cheer:"パス2回以上の後に出札し、手札2枚以上なら弱い実物札を1枚追加で捨てる。",
+ snakeBloom:"♥と♦を両方出した局で実物単体を出すと、場を流す。連続数字縛り・場流し処理中は除く。",
+ snakeDragon:"強制パス・数字指定・渡し札1枚のいずれかを1回防ぐ。",
+ yellowBro:"実物2枚組の出札後、手札2枚以上なら弱い実物札を1枚追加で捨てる。",
+ chaos48:"3枚以上の組を出し手札が残り、場が流れない時、次の1体を飛ばす。",
+ justice48:"強制パスを1回防ぐ。",
+ watchBird:"2回目以降の出札で次の相手が残り5枚以下なら、その手札を自分だけ確認（未確認の相手）。",
+ uncle:"片方が1位、もう片方が最下位でない局で双方+1点。",
+ primal:"3種類以上の実物マークを出し、3体以上が残っている時に進行方向を反転。",
+ tigerRabbit:"パス経験があり残り4枚以下でJ・Q・Kの実物単体を出すと場を流す。連続数字縛り中は除く。",
+ fruit:"7渡し等で受け取る札を1枚防ぐ。",
+ gem:"双方が実物♦を出し、どちらかが上位2人なら双方+2点。"
+ },
+ seven:{
+ cheer:"パスを2回以上消費した後の実物札配置で、パスを1回回復。",
+ snakeBloom:"実物♥・♦を配置した後、同じ列の隣接する合法実物札を1枚追加配置。",
+ snakeDragon:"実物♠・♣を配置した時、消費したパスを1回回復。",
+ yellowBro:"実物札の配置後、別マークの同数字の合法札を1枚追加配置。",
+ chaos48:"AまたはKを配置し、3体以上が残っていれば次の手番を飛ばす。",
+ justice48:"パス上限超過を1回防ぐ。",
+ watchBird:"2枚目以降の配置で次の相手が残り5枚以下なら、未確認の相手の手札を自分だけ確認。",
+ uncle:"片方が1位、もう片方が脱落せず最下位でない局で双方+1点。",
+ primal:"3種類以上の実物マークを置き、3体以上が残っている時に進行方向を反転。",
+ tigerRabbit:"AまたはKの配置後、合法実物札を1枚追加配置。",
+ fruit:"赤・黒両方の実物札を置いた局でパスを1回回復。",
+ gem:"双方が実物♦を配置し、どちらかが上位2人なら双方+2点。"
+ },
+ bridge:{
+ cheer:"3自手番目以降、通常ドロー後に手札6枚以上なら最も組にしづらい実物札1枚を山札と交換。",
+ snakeBloom:"♥または♦の3枚以上の連番組を公開後、弱い実物札を1枚追加で捨てる（最後の1枚は保護）。",
+ snakeDragon:"次の妨害を1回防ぐ。",
+ yellowBro:"3枚以上の同数字組の公開後、弱い実物札を1枚追加で捨てる（最後の1枚は保護）。",
+ chaos48:"3枚以上の組を公開した時、3人以上の卓なら進行方向を逆転する。",
+ justice48:"数字・マーク指定を1回防ぐ（スキル封印は対象外）。",
+ watchBird:"2自手番目以降の通常ドロー後、次の相手が残り5枚以下なら手札を自分だけ確認。",
+ uncle:"他者の組に付け札した後、弱い実物札を1枚追加で捨てる（最後の1枚は保護）。",
+ primal:"2自手番目以降の通常ドローで山札が2枚以上あれば、上2枚のうち組にしやすい1枚を自動で引く。",
+ tigerRabbit:"7を単独公開後、弱い実物札を1枚追加で捨てる（最後の1枚は保護）。",
+ fruit:"スキル封印を防ぐか、組の公開前に実物の赤札を1枚付け札できる（回数共通）。",
+ gem:"実物♦を含む組を公開後、弱い実物札を1枚追加で捨てる（最後の1枚は保護）。"
+ },
+ snack:{
+ cheer:"双方が目標との差3以内で、取り合いなしなら双方+1点。",
+ snakeBloom:"双方が赤札を出し、片方が目標との差1以内なら双方+2点。",
+ snakeDragon:"双方が黒札を出し、取り合いなしなら双方+1点。",
+ yellowBro:"双方が目標に対して同距離・別数字で、取り合いなしなら双方+2点。",
+ chaos48:"片方だけが取り合いになったら双方+1点。",
+ justice48:"双方が目標との差2以内で、片方が敗北したら双方+1点（取り合いなし）。",
+ watchBird:"双方が目標と同じマークで、取り合いなしなら双方+2点。",
+ uncle:"双方が敗北し、片方が取り合いなしで目標との差2以内なら双方+1点。",
+ primal:"双方が目標より反対側の数字を出し、取り合いなしなら双方+1点。",
+ tigerRabbit:"片方が勝利し、もう片方が目標より2以上離れたら双方+1点。",
+ fruit:"双方が赤札を出し、片方が勝利したら双方+1点。",
+ gem:"取り合いなしで双方が実物♦を出すと双方+2点。片方が♦、もう片方が目標との差1以内なら双方+1点。"
+ },
+ sweets:{
+ cheer:"追加ドローを2枚以上受ける時、1枚軽減。",
+ snakeBloom:"苺・葡萄の数字札を両方出した後、1〜6の数字札を出すと追加手番（他の追加手番効果とは重複しない）。",
+ snakeDragon:"お休みによるスキップを1回防ぐ。",
+ yellowBro:"3種類以上の数字を出した後、手札3枚以上なら数字札1枚を山札の底に戻す。",
+ chaos48:"3自手番連続の数字札出しで次の相手に1枚引かせる（手番はそのまま）。",
+ justice48:"追加ドローを最大2枚軽減。",
+ watchBird:"次の相手が残り3枚以下になった自手番開始時、その手札を自分だけ確認。",
+ uncle:"局終了時、双方の残り札が2枚以下なら双方+1点。",
+ primal:"3色以上の数字札を出した後、1〜6または8の数字札で進行方向を反転（3人以上）。",
+ tigerRabbit:"数字8を出して、次の相手が2枚以下なら相手が1枚引く（手番はそのまま）。",
+ fruit:"おすそ分けによるドローを1枚軽減。",
+ gem:"双方が柚子の数字札を出し、どちらかが上がった局で双方+2点。"
+ }
+};
+function extraBondMode(game,id){return ["poker","snack"].includes(game)||["df","seven","sweets"].includes(game)&&["uncle","gem"].includes(id)?"shared":"individual"}
+for(const [game,descs] of Object.entries(EXTRA_BOND_DESCS)){
+ BOND_RULES[game]??={};
+ for(const [id,desc] of Object.entries(descs))BOND_RULES[game][id]=desc+(extraBondMode(game,id)==="shared"?" 試合中1回。":" それぞれ試合中1回。");
+}
+function extraBondRankAward(id,a,b,order,eliminated=[]){
+ if(id==="uncle")return [a.i,b.i].includes(order[0])&&![a.i,b.i].includes(order.at(-1))&&![a.i,b.i].some(i=>eliminated.includes(i))?1:0;
+ if(id==="gem")return a.bondDiamond&&b.bondDiamond&&order.slice(0,2).some(i=>i===a.i||i===b.i)?2:0;
+ return 0;
+}
 function setupBonds(players,enabled,game){
  for(const p of players){p.bonds={};p.bondId=null;p.bondPartner=null;p.bondGame=game;p.bondSkillUsed=false;p.bondLossStreak=0;
   for(const [key,field] of [["bondRemaining","remaining"],["bondShared","shared"]])Object.defineProperty(p,key,{configurable:true,enumerable:false,get(){return this.bonds[this.bondId]?.[field]||0},set(v){if(this.bonds[this.bondId])this.bonds[this.bondId][field]=v}});
@@ -232,3 +396,75 @@ function bondSetupText(names,capacity,enabled,priority){
 function renderBondSetup(el,names,capacity,enabled,priority){if(el)el.textContent=bondSetupText(names,capacity,enabled,priority)}
 
 function bondPreview(name,game){return bondInfos(name,game).filter(b=>b.desc).map(b=>'<div class="bond-preview"><b>連携：'+b.pair.names.find(n=>n!==name)+'</b><small>'+b.desc+'</small></div>').join("")}
+
+// ランダム選出は開始時に抽選。連携相手の抽選よりも先に決める。
+function randomPlayerChoice(id,chosen){return document.getElementById(id)?.checked?NAMES[Math.floor(Math.random()*NAMES.length)]:chosen}
+
+// 卓上の能力状態は公開情報のみを使用し、ゲームごとに実際の発動条件と一致させる。
+// 同じキャラクターでも能力の局交代がないゲームでは、担当を捏造しない。
+function tableSkillStates(players,game,round,enabled){
+ if(!enabled)return [];
+ const result=[],isPointGame=game==="poker"||game==="snack";
+ const add=(p,title,text,theme="normal")=>result.push({name:p.name,title,text,theme});
+ for(const p of players){
+  if(p.active===false||p.out===true)continue;
+  const suits=p.suits instanceof Set?p.suits:Array.isArray(p.suits)?new Set(p.suits):null;
+  if(p.name==="金角 & 银角"){
+   if((isPointGame||game==="seven")&&Number.isInteger(round)&&round>0){
+    const odd=round%2===1;
+    const text=game==="poker"?(odd?"勝利で +3点":"敗北で +1点"):game==="snack"?(odd?"勝利で +2点":"取り合い敗北で +1点"):(odd?"赤札 ♥♦ で連鎖":"黒札 ♠♣ で連鎖")+(p.uses===0?" · 使用済":" · 残り"+p.uses+"回");
+    add(p,odd?"金角 担当":"银角 担当",text,odd?"gold":"silver");
+   }else{
+    const remaining=p.uses===0?"使用済":"残り"+p.uses+"回";
+    add(p,"金角・银角 共通",game==="df"?"札の保護・交換 · "+remaining:"同数字2枚公開 · "+remaining,"siblings");
+   }
+  }
+  if(p.name==="荔枝"){
+   const black=p.dark===true||(p.turnSerial||0)<(p.darkUntilTurn||0)||(round>0&&p.readyRound>round);
+   if(black)add(p,"荔枝 黒化中",p.readyRound>round&&round>0?"第"+p.readyRound+"局に回復":"あと"+Math.max(1,(p.darkUntilTurn||0)-(p.turnSerial||0))+"手番で回復","dark");
+  }
+  if(isPointGame){
+   if(p.name==="流星"&&Number.isFinite(p.stars))add(p,"流星 ★ "+p.stars+"/3",p.stars===3?"次の勝利で +"+(game==="poker"?8:6)+"点":"敗北で星を集める","gold");
+   if(p.name==="梼杌"&&Number.isFinite(p.winStreak))add(p,"梼杌 "+p.winStreak+"連勝","次の勝利で +"+p.winStreak*2+"点","normal");
+   if(p.name==="兔爷"&&p.uses>0&&Number.isFinite(p.lossStreak))add(p,"兔爷 連敗 "+p.lossStreak+"/2","連敗救済 +3点","normal");
+   if(game==="snack"&&p.name==="猫猫泪"&&p.uses>0&&Number.isFinite(p.lossStreak))add(p,"猫猫泪 連敗 "+p.lossStreak+"/3","転生で +5点","normal");
+   if(game==="snack"&&p.name==="盘湖"&&p.uses>0&&suits)add(p,"盘湖 マーク "+suits.size+"/4","4種類で +4点","normal");
+  }
+  if(game==="df"){
+   if(p.name==="兔爷"&&p.flip)add(p,"兔爷 強弱反転","次の出札・パスまで","dark");
+   if(p.name==="盘湖"&&suits)add(p,"盘湖 マーク "+suits.size+"/4","4種類で場を流す","normal");
+   if(p.name==="狻猊"&&Number.isFinite(p.passes))add(p,"狻猊 パス "+Math.min(p.passes,2)+"/2","条件達成後の出札で場を流す","normal");
+  }
+  if(game==="seven"){
+   if(p.name==="流星"&&p.uses>0&&suits)add(p,"流星 マーク "+suits.size+"/3","3種類で跳躍解禁","gold");
+   if(p.name==="盘湖"&&p.uses>0&&suits)add(p,"盘湖 マーク "+suits.size+"/4","4種類で封鎖","normal");
+   if(p.name==="永夜"&&p.uses>0&&suits)add(p,"永夜 色の記録",(suits.has("♥")||suits.has("♦")?"赤✓":"赤—")+" · "+(suits.has("♠")||suits.has("♣")?"黒✓":"黒—"),"normal");
+  }
+ }
+ // 担当・黒化などの重要な状態は、公開カウンターより先に表示。
+ return result.sort((a,b)=>Number(b.name==="金角 & 银角"||b.theme==="dark")-Number(a.name==="金角 & 银角"||a.theme==="dark"));
+}
+function renderTableSkillStates(el,players,game,round,enabled){
+ if(!el)return;
+ const rows=tableSkillStates(players,game,round,enabled);
+ el.classList.toggle("hidden",!rows.length);
+ const html=rows.map(row=>'<div class="table-skill-chip state-'+row.theme+'"><img src="'+gamePortraitPath(row.name)+'" alt=""><div><strong>'+row.title+'</strong><small>'+row.text+'</small></div></div>').join("");
+ if(el.innerHTML!==html)el.innerHTML=html;
+}
+// 手番表示の兄弟名も担当者を併記する。卓上の状態欄は相手の手番中にも残る。
+function turnSkillName(name,game,round,enabled){
+ if(enabled&&name==="金角 & 银角"&&["poker","seven","snack"].includes(game)&&round>0)return (round%2?"金角":"银角")+"（担当）";
+ return name;
+}
+
+// 担当が交代するゲームだけ、2局目以降の開始時に演出イベントを生成する。
+function siblingRotation(game,round){
+ if(round<2||!["poker","seven","snack"].includes(game))return null;
+ const odd=round%2===1;
+ return {title:(odd?"金角":"银角")+"に交代",message:game==="poker"?(odd?"今局は勝利時 +3点":"今局は敗北時 +1点"):game==="seven"?(odd?"今局は赤札 ♥♦ で連鎖":"今局は黒札 ♠♣ で連鎖"):(odd?"今局は勝利時 +2点":"今局は取り合い敗北時 +1点")};
+}
+// 大逆転型は回数とは別の特徴。休息型・無制限型・試合制限型と重複して表示する。
+const COMEBACK_NAMES={poker:["猫猫泪","流星","夹竹桃"],df:["猫猫泪","穷奇","八斤","骷髅猫","夹竹桃","巴赫"],seven:["猫猫泪","夹竹桃","辟邪","穷奇","流星","帝江"],bridge:["猫猫泪","流星","穷奇","穷大长","夹竹桃"],snack:["猫猫泪","夹竹桃","流星","桃桃"],sweets:["夹竹桃","盘湖","流星","梼杌"]};
+function comebackSkill(game,name){return COMEBACK_NAMES[game]?.includes(name)||false}
+function abilityScope(game,sk){return game==="poker"?pokerSkillScope(sk):sk.scope}
+function abilityScopeName(game,sk){return ({repeat:"常時・条件発動型",round:"各局発動型",recharge:"休息・回復型",match:"回数制限型"})[abilityScope(game,sk)]}
