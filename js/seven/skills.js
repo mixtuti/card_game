@@ -27,7 +27,7 @@ const S7_SKILLS={
  "七十七":{scope:"round",charges:2,name:"七のめぐり",desc:"6または8を置き、まだ出せる札があれば追加で1枚置ける。",effect:"extra",check:c=>[6,8].includes(c.n)},
  "令狐紫":{scope:"round",charges:2,name:"幻狐の反転",desc:"J・Qを置くと、手番の順番を逆回りにする（その局終了まで）。",effect:"reverse",check:c=>[11,12].includes(c.n)},
  "刍狗":{scope:"round",charges:2,name:"怒りの火花",desc:"スペードの3〜6を置くと次の相手を1回飛ばす（パス消費なし）。",effect:"skip",check:c=>c.s==="♠"&&c.n>=3&&c.n<=6},
- "巴陵君":{scope:"round",charges:2,name:"大蛇の連なり",desc:"置いた札と同マークで、直後に置ける隣の数字を持っていれば一緒に置く。",effect:"chain",check:()=>true},
+ "巴陵君":{scope:"round",charges:2,name:"大蛇の連なり",desc:"置いた札と同マークで、直後に置ける隣の数字を持っていれば一緒に置く。副能力：A↔Kトンネル切替（局終了まで）またはパス1回回復を各局1回選択。",effect:"chain",check:()=>true},
  "永夜":{scope:"round",charges:2,name:"彩花のめぐり",desc:"自分で赤札と黒札の両方を置くたび、次の相手の残りパスを1回減らし色の記録をリセット（即脱落なし）。",effect:"pressure",check:c=>c.redBlack},
  "桃桃":{scope:"repeat",charges:0,name:"大食い勝負",desc:"5・10を置くと同マークで隣の数字が手札にあれば一緒に置く。",effect:"chain",check:c=>[5,10].includes(c.n)},
  "梼杌":{scope:"match",charges:2,name:"猛獣の連撃",desc:"残り手札5枚以下で札を置くと次の相手を1回飛ばす（パス消費なし）。",effect:"skip",check:c=>c.left<=5},

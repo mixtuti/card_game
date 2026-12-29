@@ -7,7 +7,7 @@ function s7Deck(rng=Math.random,joker=false){const a=S7_SUITS.flatMap(s=>Array.f
 class SevenGame{
  constructor(names,options={},rng=Math.random){
   if(![4,5].includes(names.length)||new Set(names).size!==names.length||names.some(n=>!S7_SKILLS[n]))throw Error("4 or 5 distinct characters required");
-  this.players=names.map((name,i)=>({name,i,points:0,hand:[]}));this.size=names.length;this.options={rounds:3,passes:3,skills:true,tunnel:false,...options};setupBonds(this.players,this.options.skills&&this.options.bonds,"seven");this.rng=rng;this.round=0;this.results=[];this.log=[];this.events=[];globalThis.GameStats?.start(this,"seven",this.players,this.options.rounds,this.options);this.nextRound()
+  this.players=names.map((name,i)=>({name,i,points:0,hand:[]}));this.size=names.length;this.options={rounds:3,passes:3,skills:true,tunnel:false,...options};this.baseTunnel=!!this.options.tunnel;setupBonds(this.players,this.options.skills&&this.options.bonds,"seven");this.rng=rng;this.round=0;this.results=[];this.log=[];this.events=[];globalThis.GameStats?.start(this,"seven",this.players,this.options.rounds,this.options);this.nextRound()
  }
  note(message,actor=null,skill=null,kind=null){const e={round:this.round,message,actor,skill,kind};this.log.push(e);this.events.push(e);if(skill&&actor!==null)globalThis.GameStats?.event(this,this.players[actor]?.name,skill,kind==="sibling-rotation"?"progress":undefined)}
  get player(){return this.players[this.turn]}
@@ -16,8 +16,8 @@ class SevenGame{
  nextSeat(from){for(let j=1;j<=this.size;j++){const i=(from+j*this.direction+this.size)%this.size;if(this.active.some(p=>p.i===i))return i}return null}
  nextRound(){
   if(this.round&&this.phase!=="result"||this.round>=this.options.rounds)return false;
-  this.round++;this.finish=[];this.eliminated=[];this.board=new Map();this.jokerSpent=[];this.events=[];this.phase="play";this.bonus=false;this.lastPlaced=null;this.lastActor=null;this.direction=1;this.locks=new Map();
-  for(const p of this.players)Object.assign(p,{hand:[],passes:0,uses:skillRoundUses(S7_SKILLS[p.name],p,this.round,this.options.skills),activeUsed:false,played:0,suits:new Set(),last:null,intel:null,peeked:new Set(),turnSerial:0,darkUntilTurn:0});
+  this.options.tunnel=this.baseTunnel;this.round++;this.finish=[];this.eliminated=[];this.board=new Map();this.jokerSpent=[];this.events=[];this.phase="play";this.bonus=false;this.lastPlaced=null;this.lastActor=null;this.direction=1;this.locks=new Map();
+  for(const p of this.players)Object.assign(p,{hand:[],passes:0,uses:skillRoundUses(S7_SKILLS[p.name],p,this.round,this.options.skills),activeUsed:false,played:0,suits:new Set(),last:null,intel:null,peeked:new Set(),turnSerial:0,darkUntilTurn:0,secondaryUsed:0});
   for(const p of this.players){p.bondSkillUsed=false;p.bondDiamond=false;p.bondPassed=false;p.bondRoundBonus=0;const id=bondBoost(p,"seven",this.round);if(id)this.bondNote(p,"固有スキル+1回",id)}
   globalThis.GameStats?.begin(this,this.round,this.players);
   for(const p of this.players)if(skillReportRecovery(this,p,S7_SKILLS[p.name]))this.note(p.name+" · "+S7_SKILLS[p.name].name+" が1回復");
@@ -74,8 +74,14 @@ class SevenGame{
   if(e==="undo"){const owner=this.players[this.lastActor],x=this.board.get(this.lastPlaced);for(const a of this.players)if(a.intel?.seat===owner.i)a.intel=null;this.board.delete(x.id);owner.hand.push(x);owner.hand.sort(s7Sort);this.lastPlaced=null;this.lastActor=null;this.use(p,s7Label(x)+" を "+owner.name+" の手札に戻した！")}
   return true
  }
+ // 環蛇の道：ルールの切替・パス回復を選ぶ共有枠（毎局1回）。
+ secondaryChoices(){return this.player.name==="巴陵君"?[{id:"tunnel",label:"A↔K トンネルを"+(this.options.tunnel?"無効":"有効")+"（この局）"},{id:"restore",label:"消費済みパスを1回回復"}]:[]}
+ canSecondary(id){const p=this.player;return this.phase==="play"&&!this.bonus&&this.options.skills&&p.name==="巴陵君"&&!p.secondaryUsed&&(id==="tunnel"||id==="restore"&&p.passes>0)}
+ activateSecondary(id){if(!this.canSecondary(id))return false;const p=this.player;p.secondaryUsed=1;p.bondSkillUsed=true;if(id==="restore"){p.passes--;this.note(p.name+" · 環蛇の道：パスを1回回復！",p.i,"環蛇の道")}else{this.options.tunnel=!this.options.tunnel;this.note(p.name+" · 環蛇の道：A↔Kトンネルを"+(this.options.tunnel?"有効":"無効")+"に変更（この局終了まで）！",p.i,"環蛇の道","rule-change")}return true}
  tryCpuSkill(){
   const p=this.player,g=S7_SKILLS[p.name],moves=this.moves();
+  if(this.canSecondary("tunnel")){const before=moves.length;this.options.tunnel=!this.options.tunnel;const after=this.moves().length;this.options.tunnel=!this.options.tunnel;if((after>before||this.options.tunnel&&after===before&&this.active.some(q=>q!==p&&q.hand.length<=2)&&S7_SUITS.some(s=>this.board.has(s7Id(s,1))!==this.board.has(s7Id(s,13))))&&this.activateSecondary("tunnel"))return true}
+  if(!moves.length&&p.passes>=Math.max(1,this.options.passes-1)&&this.canSecondary("restore")&&this.activateSecondary("restore"))return true;
   if(g.when!=="active"||!p.uses||p.activeUsed)return false;
   if(g.scope==="match"&&p.uses===1&&this.round<this.options.rounds&&p.hand.length>5&&moves.length)return false;
   if(g.effect==="bridge"){const cs=p.hand.filter(c=>this.canActivate(c));return cs.length>0&&(!moves.length||p.hand.length<=3)&&this.activate(cs[0])}

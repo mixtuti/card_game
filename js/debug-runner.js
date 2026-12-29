@@ -3,11 +3,11 @@
 const debugRng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 function debugNames(fixed,size,rng){const rest=NAMES.filter(n=>!fixed.includes(n));for(let i=rest.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}return [...fixed,...rest.slice(0,size-fixed.length)]}
 function debugValidateCards(cards,expected,label){if(cards.length!==expected||new Set(cards.map(c=>c.id??(c.s+c.r))).size!==expected)throw Error(label+"：札の総数・重複が不正")}
-function debugMatch({game,seed,size,roster=[],rounds=3,skills=true,bonds=true,joker=true,raise=true,multiplier=true,tunnel=false,exchange=true,fall=true,stack=true,multi=true}){
+function debugMatch({game,seed,size,roster=[],rounds=3,skills=true,bonds=true,joker=true,raise=true,multiplier=true,tunnel=false,run=false,exchange=true,fall=true,stack=true,multi=true}){
  if(!Number.isSafeInteger(seed)||seed<0||seed>4294967295||!Object.hasOwn(GameStats.GAMES,game))throw Error("ゲームまたはシードが不正です");
  if(!Number.isInteger(size)||size<2||size>8||game==="poker"&&size!==4||["df","seven"].includes(game)&&![4,5].includes(size)||["snack","bridge"].includes(game)&&size>5||roster.length>size||new Set(roster).size!==roster.length||roster.some(n=>!NAMES.includes(n)))throw Error("参加人数・固定キャラが不正です");
  const rng=debugRng(seed),names=debugNames(roster,size,rng);let actions=0,result=null;let g;
- const opt={rounds,skills,bonds:skills&&bonds,joker,tunnel,exchange,fall};
+ const opt={rounds,skills,bonds:skills&&bonds,joker,tunnel,run,exchange,fall};
  GameStats.withContext({source:"debug",seed,settings:{debugFixed:roster.join(" / "),size}},()=>{
   if(game==="poker"){
    const original=Math.random,previousRounds=GAME_CONFIG.rounds;try{

@@ -1,29 +1,34 @@
 "use strict";
 const ct$=id=>document.getElementById(id),ctEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let ctGame=null,ctPicked=[],ctPreviewName=null,ctMode="human",ctViewer=null,ctSelected=[],ctColorChoice="berry",ctTarget=null,ctDeclared=false,ctTimer=null,ctCutTimer=null,ctQueue=[],ctTotal=0,ctCutOpen=false,ctFlashText="";
+let ctGame=null,ctPicked=[rosterPool()[0]],ctPreviewName=rosterPool()[0],ctMode="human",ctViewer=null,ctSelected=[],ctColorChoice="berry",ctTarget=null,ctDeclared=false,ctTimer=null,ctCutTimer=null,ctQueue=[],ctTotal=0,ctCutOpen=false,ctFlashText="";
 const ctSize=()=>+ct$("ctSize").value,ctLimit=()=>ct$("ctMode").value==="human"?1:ctSize();
 function ctRoster(){
- ctPicked=ctPicked.slice(0,ctLimit());const mode=ct$("ctMode").value;
- ct$("ctPickLabel").textContent=mode==="human"?"使用する神獣":mode==="local"?"担当神獣（選択順＝席順）":"観戦する神獣";
- ct$("ctRosterNote").textContent=ctPicked.length+"/"+ctLimit()+"体 · 空席はランダム";
+ setGamePortraitPlayers();if(typeof takeSelectionPreview==="function")takeSelectionPreview("ctCharacters","ctPreview");
+ ctPicked=rosterSeats(ctPicked).slice(0,ctLimit());const mode=ct$("ctMode").value;const randomLabel=ct$("ctRandomPlayer")?.closest?.("label");if(randomLabel)randomLabel.hidden=mode!=="human";
+ ctPreviewName=rosterOne(ctPreviewName);
+ if(mode==="human"&&!ctPicked.length)ctPicked=[ctPreviewName];
+ ct$("ctPickLabel").textContent="神獣を選ぶ";
+ ct$("ctRosterNote").textContent=mode==="human"?"使用する神獣を1組選んでください。":ctPicked.length+"/"+ctLimit()+"組 · 空席はランダム";
+ for(const [id,m] of [["ctHumanMode","human"],["ctWatchMode","watch"],["ctLocalMode","local"]])ct$(id)?.classList.toggle("mode-active",mode===m);
  const query=ct$("ctSearch").value.trim().toLowerCase();
- ct$("ctCharacters").innerHTML=CHARACTER_CONFIG.filter(c=>c.name.toLowerCase().includes(query)).map(c=>'<button class="character-option '+(ctPicked.includes(c.name)?"selected":"")+'" data-name="'+ctEsc(c.name)+'" aria-pressed="'+ctPicked.includes(c.name)+'" style="--accent:'+c.color+'"><img src="'+gamePortraitPath(c.name)+'" alt=""><span>'+ctEsc(c.name)+(ctPicked.includes(c.name)?" · "+(ctPicked.indexOf(c.name)+1):"")+'</span></button>').join("");
- const n=ctPreviewName||ctPicked.at(-1);ct$("ctPreview").innerHTML=n?'<b>'+ctEsc(n)+' · '+ctEsc(CT_SKILLS[n].name)+'</b><p>'+ctEsc(CT_SKILLS[n].desc)+'　'+skillLimitLabel(CT_SKILLS[n])+'</p><a href="wiki.html?game=5&amp;character='+encodeURIComponent(n)+'" target="_blank" rel="noopener">攻略ガイド →</a>':'神獣を選ぶと固有能力を確認できます。';
- renderBondSetup(ct$("ctBondSetup"),ctPicked,ctSize(),ct$("ctSkills").checked&&ct$("ctBonds").checked,ct$("ctPriority").checked)
+ ct$("ctCharacters").innerHTML=rosterCharacters().filter(c=>c.name.toLowerCase().includes(query)||c.icon.toLowerCase().includes(query)).map(c=>!rosterAllowed(c.name)?rosterLockedButton(c.name):'<button type="button" class="character-option '+(ctPicked.includes(c.name)?"selected":"")+'" data-name="'+ctEsc(c.name)+'" aria-pressed="'+ctPicked.includes(c.name)+'" style="--accent:'+c.color+'">'+(mode!=="human"&&ctPicked.includes(c.name)?'<span class="seat-number">'+(ctPicked.indexOf(c.name)+1)+'</span>':'')+'<img src="'+gamePortraitPath(c.name)+'" alt=""><span>'+ctEsc(c.name)+'</span></button>').join("");
+ const n=ctPreviewName;ct$("ctPreview").innerHTML='<div><strong>'+ctEsc(n)+' · '+ctEsc(CT_SKILLS[n].name)+'</strong><small>'+ctEsc(CT_SKILLS[n].desc)+'　'+skillLimitLabel(CT_SKILLS[n])+'</small></div>'+bondPreview(n,"sweets");
+ if(typeof placeSelectionPreview==="function")placeSelectionPreview("ctCharacters","ctPreview",n,5);
+ renderBondSetup(ct$("ctBondSetup"),mode==="human"&&ct$("ctRandomPlayer")?.checked?[]:ctPicked,ctSize(),ct$("ctSkills").checked&&ct$("ctBonds").checked,ct$("ctPriority").checked)
 }
 function ctStart(){
- const n=ctSize(),names=ctPicked.slice(0,ctLimit());ctMode=ct$("ctMode").value;
- if(ct$("ctSkills").checked&&ct$("ctBonds").checked&&ct$("ctPriority").checked)includeBondPartner(names,n);
- else for(const name of ctShuffle(NAMES.filter(x=>!names.includes(x)),Math.random)){if(names.length>=n)break;names.push(name)}
+ const n=ctSize();ctMode=ct$("ctMode").value;
+ const picked=ctMode==="human"?[randomPlayerChoice("ctRandomPlayer",ctPicked[0]||ctPreviewName)]:ctPicked;
+ const names=rosterMatchSeats(picked,n,ct$("ctSkills").checked&&ct$("ctBonds").checked&&ct$("ctPriority").checked);
  const rules=Object.fromEntries([...document.querySelectorAll("[data-rule]")].map(el=>[el.dataset.rule,el.checked]));
  ctGame=new SweetsGame(names,{humans:ctMode==="watch"?0:ctMode==="human"?1:n,rounds:+ct$("ctRoundCount").value,skills:ct$("ctSkills").checked,bonds:ct$("ctBonds").checked,rules});
- ctViewer=null;ctFlashText="";ct$("ctSetup").classList.add("hidden");ct$("ctGame").classList.remove("hidden");gameSetPaused("ct-manual",false);ct$("ctPause").textContent="一時停止";ctResetChoice();ctAfter()
+ globalThis.DeerProgress?.begin(ctGame,"sweets",ctMode!=="watch");ctViewer=null;ctFlashText="";ct$("ctSetup").classList.add("hidden");ct$("ctGame").classList.remove("hidden");gameSetPaused("ct-manual",false);ct$("ctPause").textContent="一時停止";ctResetChoice();ctAfter()
 }
 function ctResetChoice(){ctSelected=[];ctTarget=null;ctDeclared=false;ctColorChoice=ctGame?.color||"berry"}
 const CT_MARKS={skip:"Ⅱ",reverse:"↶",draw2:"+2",share:"+1",wild:"✿",burst:"+3"};
 const CT_ART={skip:"dafa",reverse:"bajin",draw2:"tianlu",share:"sibuxiang",wild:"panhu",burst:"taotao"};
 function ctCardHTML(c,button=false,selected=false,can=false,disabled=false){
- const mark=c.kind==="number"?c.num:CT_MARKS[c.kind],flavor=c.color?CT_COLORS[c.color]:{name:"自由",mark:"◇"},tag=button?"button":"div";return '<'+tag+' class="ct-card '+(c.color||"wild")+(selected?" selected":"")+(can?" can-play":"")+'" '+(button?'type="button" data-card="'+c.id+'" aria-pressed="'+selected+'" '+(disabled?"disabled":""):"")+' aria-label="'+ctEsc(ctLabel(c))+'"><small>'+flavor.name+' '+flavor.mark+'</small>'+(c.kind==="number"?'<i class="ct-flavor-art" aria-hidden="true"></i>':'<img class="ct-action-art" alt="" src="assets/icons/'+CT_ART[c.kind]+'.webp">')+'<b>'+mark+'</b><span>'+(c.kind==="number"?flavor.mark:CT_ACTIONS[c.kind])+'</span></'+tag+'>'
+ const mark=c.kind==="number"?c.num:CT_MARKS[c.kind],flavor=c.color?CT_COLORS[c.color]:{name:"自由",mark:"◇"},tag=button?"button":"div";return '<'+tag+' class="ct-card '+(c.color||"wild")+(selected?" selected":"")+(can?" can-play":"")+'" '+(button?'type="button" data-card="'+c.id+'" aria-pressed="'+selected+'" '+(disabled?"disabled":""):"")+' aria-label="'+ctEsc(ctLabel(c))+'"><small>'+flavor.name+' '+flavor.mark+'</small>'+(c.kind==="number"?'<i class="ct-flavor-art" aria-hidden="true"></i>':'<img class="ct-action-art" alt="" src="'+(globalThis.DeerProgress?.sweetsArt(c.kind,"assets/icons/"+CT_ART[c.kind]+".webp")||"assets/icons/"+CT_ART[c.kind]+".webp")+'">')+'<b>'+mark+'</b><span>'+(c.kind==="number"?flavor.mark:CT_ACTIONS[c.kind])+'</span></'+tag+'>'
 }
 function ctCanAct(){return ctGame?.phase==="play"&&ctGame.player.human&&!ctCutOpen&&!gamePaused()&&(ctMode!=="local"||ctViewer===ctGame.turn)}
 function ctOtherOpts(p,value){return '<option value="">交換相手を選択</option>'+ctGame.players.filter(q=>q!==p).map(q=>'<option value="'+q.i+'" '+(q.i===value?"selected":"")+'>'+ctEsc(q.name)+'（'+q.hand.length+'枚）</option>').join("")}
@@ -84,12 +89,12 @@ function ctNextCut(){
  gameCutin(ct$("ctCutin"),{portrait:ct$("ctCutImg"),character:ct$("ctCutCharacter"),title:ct$("ctCutName"),messages:ct$("ctCutMessage"),label:ct$("ctCutLabel"),count:ct$("ctCutCount"),next:ct$("ctCutNext")},e.name,e.title,e.message,e.title.endsWith("に交代")?"担当交代":"固有スキル発動",ctTotal-ctQueue.length,ctTotal);
  globalThis.GameAudio?.se("skill");ctRender();ctCutTimer=gameTimeout(ctNextCut,1700/+ct$("ctSpeed").value)
 }
-function ctSchedule(){
+function ctSchedule(){if(globalThis.TutorialMode?.active)return;
  gameClearTimeout(ctTimer);ctTimer=null;if(!ctGame||ctCutOpen||gamePaused()||ctGame.finished)return;
  const g=ctGame,autoRound=g.phase==="result"&&ctMode==="watch";if(g.phase==="play"&&!g.player.human||autoRound)ctTimer=gameTimeout(()=>{if(g!==ctGame||ctCutOpen)return;if(autoRound)g.nextRound();else g.cpu();ctAfter()},(autoRound?2200:850)/+ct$("ctSpeed").value)
 }
-ct$("ctCharacters").onclick=e=>{const b=e.target.closest("[data-name]");if(!b)return;const n=b.dataset.name;ctPreviewName=n;if(ctPicked.includes(n))ctPicked=ctPicked.filter(x=>x!==n);else if(ctLimit()===1)ctPicked=[n];else if(ctPicked.length<ctLimit())ctPicked.push(n);ctRoster()};
-ct$("ctRandom").onclick=()=>{ctPicked=[];ctPreviewName=null;ctRoster()};ct$("ctSearch").oninput=ctRoster;for(const id of ["ctSize","ctMode","ctSkills","ctBonds","ctPriority"])ct$(id).onchange=ctRoster;
+ct$("ctCharacters").onclick=e=>{const b=e.target.closest("[data-name]");if(!b||!rosterAllowed(b.dataset.name))return;const n=b.dataset.name;ctPreviewName=n;if(ctPicked.includes(n))ctPicked=ctPicked.filter(x=>x!==n);else if(ctLimit()===1)ctPicked=[n];else if(ctPicked.length<ctLimit())ctPicked.push(n);ctRoster()};
+ct$("ctRandom").onclick=()=>{ctPreviewName=rosterPool()[Math.floor(Math.random()*rosterPool().length)];ctPicked=ct$("ctMode").value==="human"?[ctPreviewName]:[];ct$("ctSearch").value="";ctRoster()};ct$("ctSearch").oninput=ctRoster;for(const id of ["ctSize","ctMode","ctSkills","ctBonds","ctPriority"])ct$(id).onchange=ctRoster;
 ct$("ctStart").onclick=ctStart;ct$("ctSeats").onclick=e=>{const b=e.target.closest("[data-seat]");if(b&&ctGame&&!ctCutOpen)ctSeatInfo(+b.dataset.seat)};
 ct$("ctHand").onclick=e=>{const b=e.target.closest("[data-card]");if(!b||!ctCanAct())return;const id=+b.dataset.card;if(ctSelected.includes(id))ctSelected=ctSelected.filter(x=>x!==id);else if(ctGame.drawn!==null||ctSelected.length>=4)ctSelected=[id];else if(!ctGame.rules.multi&&!ctGame.rules.run&&!ctGame.rules.five&&CT_SKILLS[ctGame.player.name].effect!=="sequence"&&CT_SKILLS[ctGame.player.name].effect!=="comeback"&&CT_SKILLS[ctGame.player.name].effect!=="stealTrade")ctSelected=[id];else ctSelected.push(id);ctDeclared=false;ctRender()};
 function ctAction(e){const b=e.target.closest("[data-act]");if(!b||!ctGame||ctCutOpen||gamePaused())return;const a=b.dataset.act,g=ctGame;
@@ -106,3 +111,8 @@ ct$("ctSpeed").onchange=ctSchedule;ct$("ctQuit").onclick=()=>{if(!confirm("対�
 ct$("ctCutNext").onclick=ctNextCut;ct$("ctSkipAll").onclick=()=>{ctQueue=[];ctNextCut()};ct$("ctCutin").addEventListener("cancel",e=>{e.preventDefault();ctQueue=[];ctNextCut()});
 ct$("ctInfoClose").onclick=()=>ct$("ctInfo").close();ct$("ctInfo").addEventListener("close",()=>{ct$("ctInfoBody").innerHTML="";gameSetPaused("ct-info",false);ctRender();ctSchedule()});
 gameOnPause(()=>{if(ctGame&&!ctCutOpen){ctRender();ctSchedule()}});ctRoster();
+
+for(const [id,mode] of [["ctHumanMode","human"],["ctWatchMode","watch"],["ctLocalMode","local"]]){const b=ct$(id);if(b)b.onclick=()=>{ct$("ctMode").value=mode;ctRoster()}}if(ct$("ctRandomPlayer"))ct$("ctRandomPlayer").onchange=ctRoster;
+
+// キャラ解放ページから戻った時と別タブで進行を更新した時に選択画面を再描画。
+if(globalThis.DeerProgress&&globalThis.addEventListener){const refreshRoster=()=>{if(!ct$("ctSetup").classList.contains("hidden"))ctRoster()};globalThis.addEventListener("pageshow",refreshRoster);globalThis.addEventListener("storage",refreshRoster)}

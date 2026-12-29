@@ -8,7 +8,7 @@ let state=null;
 let cutinQueue=[],cutinTimer=null,cutinTotal=0,cutinIndex=0,phaseTimer=null;
 // 自動進行は現在の対戦とフェーズに紐付け、タイトル復帰・再戦時に無効化。
 function clearPhaseTimer(){if(phaseTimer!==null){gameClearTimeout(phaseTimer);phaseTimer=null}}
-function schedulePhase(expected,delay,next){
+function schedulePhase(expected,delay,next){if(globalThis.TutorialMode?.active)return;
  clearPhaseTimer();const match=state;
  function run(){phaseTimer=null;if(state!==match||state.phase!==expected)return;
   if((state.spectator&&state.paused)||$("cutinDialog").open||$("confirmExit").open||$("rules").open){phaseTimer=gameTimeout(run,200);return}
@@ -28,19 +28,18 @@ function toggleSpectatorSeat(name){
  spectatorPreview=name;const i=spectatorSeats.indexOf(name);
  if(i>=0)spectatorSeats.splice(i,1);else if(spectatorSeats.length<4)spectatorSeats.push(name)
 }
-function updateSelection(){setGamePortraitPlayers();
- const mode=$("skillMode").value==="on",spectator=isSpectatorSetup();
- $("selectionLabel").textContent=spectator?"観戦する神獣（0〜4組）":"使用する神獣（CPUは他の神獣からランダム選出）";
- $("spectatorSetup").classList.toggle("hidden",!spectator);
- $("spectatorCount").textContent=spectatorSeats.length+" / 4組 指定（空席は設定に従って抽選）";
- $("spectatorChosen").textContent=spectatorSeats.length?spectatorSeats.join(" ／ "):"全員ランダム";
+function updateSelection(){setGamePortraitPlayers();selectedCharacter=rosterOne(selectedCharacter);spectatorPreview=rosterOne(spectatorPreview);spectatorSeats=rosterSeats(spectatorSeats);
+ const mode=$("skillMode").value==="on",spectator=isSpectatorSetup();const randomLabel=$("pokerRandomPlayer")?.closest?.("label");if(randomLabel)randomLabel.hidden=spectator;
+ for(const [id,active] of [["pokerHumanMode",!spectator],["pokerWatchMode",spectator]]){const b=$(id);if(b){b.classList.toggle("mode-active",active);b.setAttribute?.("aria-pressed",String(active))}}
+ $("selectionLabel").textContent=spectator?"観戦する神獣 "+spectatorSeats.length+"/4組（空席は設定に従って抽選）":"使用する神獣を1組選んでください。";
+ const filter=$("pokerSearch")?.value?.trim().toLowerCase()||"";
  $("startBtn").innerHTML=spectator?"CPU対戦を観戦する <span>♠</span>":"ポーカーで遊ぶ <span>♠</span>";
  if(typeof takeSelectionPreview==="function")takeSelectionPreview("characterGrid","selectionSkill");
- $("characterGrid").innerHTML=CHARACTER_CONFIG.map(c=>{
+ $("characterGrid").innerHTML=rosterCharacters().filter(c=>c.name.toLowerCase().includes(filter)||c.icon.toLowerCase().includes(filter)).map(c=>{if(!rosterAllowed(c.name))return rosterLockedButton(c.name,"character");
   const seat=spectatorSeats.indexOf(c.name),selected=spectator?seat>=0:c.name===selectedCharacter,disabled=spectator&&seat<0&&spectatorSeats.length>=4;
   return '<button type="button" class="character-option'+(selected?' selected':'')+'" data-character="'+c.name+'" aria-pressed="'+selected+'" '+(disabled?'disabled':'')+' style="--accent:'+c.color+'">'+(spectator&&selected?'<span class="seat-number">'+(seat+1)+'</span>':'')+'<img src="'+iconPath(c.name)+'" alt=""><span>'+c.name+'</span></button>'
  }).join("");
- $("characterGrid").querySelectorAll("[data-character]").forEach(b=>b.onclick=()=>{if(spectator)toggleSpectatorSeat(b.dataset.character);else selectedCharacter=b.dataset.character;updateSelection();$("characterGrid").querySelector('[data-character="'+b.dataset.character+'"]')?.focus({preventScroll:true})});
+ $("characterGrid").querySelectorAll("[data-character]").forEach(b=>b.onclick=()=>{if(!rosterAllowed(b.dataset.character))return;if(spectator)toggleSpectatorSeat(b.dataset.character);else selectedCharacter=b.dataset.character;updateSelection();$("characterGrid").querySelector('[data-character="'+b.dataset.character+'"]')?.focus({preventScroll:true})});
  const preview=spectator?spectatorPreview:selectedCharacter,skill=SKILLS[preview];
  $("selectionSkill").className="selection-skill"+(mode?"":" off");
  $("selectionSkill").innerHTML='<div><strong>'+preview+' · '+skill.name+(mode?"":"（無効）")+'</strong><small>'+skill.desc+'</small></div>'+bondPreview(preview,"poker");if(typeof placeSelectionPreview==="function")placeSelectionPreview("characterGrid","selectionSkill",preview,0);renderBondSetup($("pokerBondSetup"),spectator?spectatorSeats:$("pokerRandomPlayer").checked?[]:[selectedCharacter],4,mode&&$("pokerBonds").checked,$("pokerPartner").checked);
@@ -49,12 +48,13 @@ function updateSelection(){setGamePortraitPlayers();
 function newGame(fixedNames=null){
  clearPhaseTimer();clearCutins();
  const spectator=isSpectatorSetup(),chosen=randomPlayerChoice("pokerRandomPlayer",selectedCharacter),skillsEnabled=$("skillMode").value==="on",cutinEnabled=$("cutinEnabled").checked!==false,jokerEnabled=$("jokerEnabled").checked!==false,sortMode=$("sortMode").value||"rank";
- const assigned=spectator?(Array.isArray(fixedNames)?fixedNames.slice(0,4):spectatorSeats.slice()):[chosen];if(!Array.isArray(fixedNames)&&skillsEnabled&&$("pokerBonds")?.checked&&$("pokerPartner")?.checked)includeBondPartner(assigned,4);
- const rest=NAMES.filter(n=>!assigned.includes(n));
+ // 練習専用の固定配役。通常の選出・解放状態は変更しない。
+ const assigned=globalThis.TutorialMode?.active&&Array.isArray(fixedNames)&&fixedNames.length===4&&new Set(fixedNames).size===4&&fixedNames.every(n=>NAMES.includes(n))?fixedNames.slice():rosterSeats(spectator?(Array.isArray(fixedNames)?fixedNames.slice(0,4):spectatorSeats.slice()):[chosen]);if(!Array.isArray(fixedNames)&&skillsEnabled&&$("pokerBonds")?.checked&&$("pokerPartner")?.checked)includeBondPartner(assigned,4);
+ const rest=rosterPool().filter(n=>!assigned.includes(n));
  for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
  const names=[...assigned,...rest.slice(0,4-assigned.length)];
  state={spectator,raiseEnabled:!!$("pokerRaiseEnabled")?.checked,multiplierEnabled:!!$("pokerMultiplierEnabled")?.checked,bonds:!!$("pokerBonds")?.checked,paused:false,speed:1,skillsEnabled,cutinEnabled,jokerEnabled,sortMode,players:names.map((name,i)=>({name,i,points:GAME_CONFIG.initialPoints,hand:[],active:true,uses:SKILLS[name].charges||0,drawCount:0,didExtra:false,didPeek:false,readSeen:new Set(),readyRound:1,initialRole:0,stars:0,lossStreak:0,winStreak:0,wasBehind:false,wasLast:false})),round:1,phase:"bet",stake:1,bettor:null,pot:0,lastPot:0,selected:new Set(),pile:[],peekCards:[],history:[],winners:[],winningRole:null,winningCategory:null,disqualified:[],skillEvents:[],shownSkillEvents:0,skillDelta:0,message:"今回のおやつの参加料を選ぼう。"};
- globalThis.GameStats?.start(state,"poker",state.players,GAME_CONFIG.rounds,{skills:state.skillsEnabled,bonds:state.bonds,joker:state.jokerEnabled,raise:state.raiseEnabled,multiplier:state.multiplierEnabled,mode:state.spectator?"cpu":"human"});setupBonds(state.players,state.skillsEnabled&&state.bonds,"poker");for(const p of state.players)bondBoost(p,"poker");$("spectatorSpeed").value="1";$("titleScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");dealRound()
+ globalThis.DeerProgress?.begin(state,"poker",!spectator);globalThis.GameStats?.start(state,"poker",state.players,GAME_CONFIG.rounds,{skills:state.skillsEnabled,bonds:state.bonds,joker:state.jokerEnabled,raise:state.raiseEnabled,multiplier:state.multiplierEnabled,mode:state.spectator?"cpu":"human"});setupBonds(state.players,state.skillsEnabled&&state.bonds,"poker");for(const p of state.players)bondBoost(p,"poker");$("spectatorSpeed").value="1";$("titleScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");dealRound()
 }
 function activePlayers(){return state.players.filter(p=>p.points>0)}
 function maxStake(){return Math.min(GAME_CONFIG.maxStake,...activePlayers().map(p=>p.points))}
@@ -95,7 +95,7 @@ function resetRoundEvents(){state.skillEvents=[];state.shownSkillEvents=0}
 // 先に配牌し、点数を動かさずに手札を表示する。賭け点の確定時だけ徴収。
 function dealRound(){
  globalThis.GameAudio?.se("draw");
- state.stake=1;state.raiseAmount=0;state.rankReverse=false;state.roleReverse=false;state.tacticsDone=false;state.roleBonus=0;state.basePot=0;state.multiplier=1;state.foldWin=false;state.pile=deck(state.jokerEnabled);state.discards=[];state.selected.clear();state.pot=0;state.lastPot=0;state.winners=[];state.winningRole=null;state.winningCategory=null;state.disqualified=[];state.peekCards=[];state.readIntel=null;resetRoundEvents();
+ state.stake=1;state.raiseAmount=0;state.rankReverse=false;state.roleReverse=false;state.tacticsDone=false;state.roleBonus=0;state.basePot=0;state.multiplier=1;state.foldWin=false;state.roleFlash=null;state.roleFlashClosed=false;state.pile=deck(state.jokerEnabled);state.discards=[];state.selected.clear();state.pot=0;state.lastPot=0;state.winners=[];state.winningRole=null;state.winningCategory=null;state.disqualified=[];state.peekCards=[];state.readIntel=null;resetRoundEvents();
  // 配牌時の順位を記録し、ラウンド中の得点変化に惑わされないようにする。
  const balances=state.players.filter(p=>p.points>0).map(p=>p.points);
  const top=Math.max(...balances),bottom=Math.min(...balances);
@@ -264,7 +264,12 @@ function enterShowdown(){
 function revealShowdown(){
  if(state.phase!=="showdown")return;
  state.phase="revealed";state.message="全員のカードが出そろいました。";
- render();schedulePhase("revealed",GAME_CONFIG.revealMs,awardRound)
+ // 反転中も実際に公開した役を知らせる。勝利宣言とは別。
+ const rows=state.foldWin||!$("pokerEffects")?.checked?[]:state.players.filter(p=>p.active&&!p.folded).map(p=>({p,e:handEvaluation(p)})).filter(x=>x.e?.score[0]>=4);
+ rows.sort((a,b)=>compare(b.e.score,a.e.score));
+ state.roleFlash=rows.length&&$("pokerEffects")?.checked?rows:null;
+ if(state.roleFlash)globalThis.GameAudio?.se("special");
+ render();schedulePhase("revealed",state.roleFlash?Math.max(GAME_CONFIG.revealMs,2600):GAME_CONFIG.revealMs,awardRound)
 }
 function awardRound(){
  if(state.phase!=="revealed")return;
@@ -339,7 +344,8 @@ function nextRound(){
  state.round++;dealRound()
 }
 function red(c){return c.s==="♥"||c.s==="♦"?"red":""}
-function facePicture(c){return '<span class="king-art face-portrait face-'+c.r+'" aria-hidden="true"></span>'}
+// 絵札はほかのゲームと同じ実画像として表示する。HTMLを基準に画像URLを解決するため、CSSファイルの場所に依存しない。
+function facePicture(c){const face=FACE[c.r];return face?'<img class="king-art" src="'+cardArtPath(face)+'" data-card-face="'+face+'" alt="" aria-hidden="true" draggable="false">':""}
 function cardMini(c,show){if(show&&isJoker(c))return '<div class="mini-card joker-mini" aria-label="ジョーカー・穷奇"><span class="joker-top">★</span>'+facePicture(c)+'<span class="joker-bottom">JOKER</span></div>';return show?'<div class="mini-card '+red(c)+(FACE[c.r]?' king-mini':'')+'" aria-label="'+(RANKS[c.r]||c.r)+c.s+'"><span class="mini-rank">'+(RANKS[c.r]||c.r)+'</span>'+(FACE[c.r]?facePicture(c):'')+'<span class="mini-suit">'+c.s+'</span></div>':'<div class="mini-card back" aria-label="伏せたカード">'+PAW+'</div>'}
 function isSelecting(){return !state.spectator&&(["draw","extraDraw"].includes(state.phase)||(state.phase==="tactic"&&["trade","recycle"].includes(SKILLS[state.players[0].name].tactic)))}
 function cardLarge(c,i){
@@ -369,7 +375,7 @@ function advanceCutin(){
  $("cutinMessages").innerHTML=g.messages.map(msg=>'<div>'+msg+'</div>').join("");
  $("cutinCount").textContent=cutinIndex+" / "+cutinTotal;
  $("cutinNext").textContent=cutinQueue.length?"次へ":"閉じる";
- if(!dialog.open)dialog.showModal();
+ if(dialog.open&&globalThis.TutorialMode?.active)dialog.close();if(!dialog.open)dialog.showModal();
  // 演出を更新する度にアニメーションをリスタートする。
  const content=dialog.querySelector(".cutin-content");if(content){content.classList.remove("cutin-play");void content.offsetWidth;content.classList.add("cutin-play")}
  cutinTimer=gameTimeout(advanceCutin,Math.max(300,GAME_CONFIG.cutinMs/(state.spectator?state.speed:1)))
@@ -397,6 +403,14 @@ function renderShowdown(){
  }).join("")+'</div>'
 }
 function render(){if(globalThis.POKER_BATCH)return;setGamePortraitPlayers(state.players,state.round);renderTableSkillStates($("pokerSkillStatus"),state.players,"poker",state.round,state.skillsEnabled);
+ const fx=$("pokerRoleFlash");if(fx){
+  const big=state.phase==="revealed"&&!state.roleFlashClosed&&state.roleFlash;
+  if(big){const lead=big[0];fx.className="rule-flash poker-role-flash flash-play theme-"+(lead.e.score[0]>=8?"gold":lead.e.score[0]>=6?"violet":"green");
+   $("pokerRoleActor").textContent=lead.p.name;$("pokerRoleTitle").textContent=lead.e.name+"！";
+   $("pokerRoleDetail").textContent=(big.length>1?big.slice(1).map(x=>x.p.name+"："+x.e.name).join(" ／ ")+" · ":"")+(state.roleReverse?"役順反転中・勝敗は別判定":state.multiplierEnabled?"勝利時の役倍率 ×"+pokerPayoutMultiplier(lead.e):"大役出現！");
+   $("pokerRoleClose").onclick=()=>{state.roleFlashClosed=true;fx.classList.add("hidden")}
+  }else fx.classList.add("hidden")
+ }
  const p=state.players[0],stage=isShowdown()||state.spectator,awarded=hasAward();
  $("playerName").textContent=p.name;$("playerAvatar").className="avatar portrait-avatar";$("playerAvatar").innerHTML='<img src="'+iconPath(p.name)+'" alt="" draggable="false">';
  $("roundLabel").textContent="第 "+state.round+" / "+GAME_CONFIG.rounds+" ラウンド";$("modeLabel").textContent=(state.spectator?"CPU観戦 · ":"")+(state.skillsEnabled?"神獣バトル":"クラシック")+(state.jokerEnabled?" · ジョーカーあり":" · 52枚");
@@ -461,7 +475,12 @@ function render(){if(globalThis.POKER_BATCH)return;setGamePortraitPlayers(state.
 }
 function goHome(){clearPhaseTimer();clearCutins();$("gameScreen").classList.add("hidden");$("titleScreen").classList.remove("hidden");state=null;updateSelection()}
 if(!globalThis.POKER_BATCH){$("skillMode").onchange=updateSelection;$("playMode").onchange=updateSelection;$("pokerPartner").onchange=updateSelection;$("pokerBonds").onchange=updateSelection;
- $("randomSeats").onclick=()=>{spectatorSeats=[];updateSelection()};updateSelection();
+ $("randomSeats").onclick=()=>{if(isSpectatorSetup()){spectatorSeats=[];spectatorPreview=selectedCharacter}else{const pool=rosterPool();selectedCharacter=pool[Math.floor(Math.random()*pool.length)]}if($("pokerSearch"))$("pokerSearch").value="";updateSelection()};
+ if($("pokerHumanMode"))$("pokerHumanMode").onclick=()=>{$("playMode").value="play";updateSelection()};
+ if($("pokerWatchMode"))$("pokerWatchMode").onclick=()=>{$("playMode").value="spectate";spectatorPreview=spectatorSeats.at(-1)||selectedCharacter;updateSelection()};
+ if($("pokerSearch"))$("pokerSearch").oninput=updateSelection;
+ if($("pokerRandomPlayer"))$("pokerRandomPlayer").onchange=updateSelection;
+ updateSelection();
  $("pauseBtn").onclick=()=>{if(!state?.spectator||state.phase==="finish")return;state.paused=!state.paused;render()};
  $("spectatorSpeed").onchange=()=>{if(state?.spectator){state.speed=[1,2,4].includes(+$("spectatorSpeed").value)?+$("spectatorSpeed").value:1}};
 $("cutinNext").onclick=advanceCutin;$("cutinSkip").onclick=clearCutins;
@@ -471,3 +490,6 @@ $("startBtn").onclick=()=>newGame();$("backBtn").onclick=()=>{if(state.phase==="
 $("cancelExit").onclick=()=>$("confirmExit").close();$("exitBtn").onclick=()=>{$("confirmExit").close();goHome()};
 
 }
+
+// キャラ解放ページから戻った時と別タブで進行を更新した時に選択画面を再描画。
+if(globalThis.DeerProgress&&globalThis.addEventListener){const refreshRoster=()=>{if(!$("titleScreen").classList.contains("hidden"))updateSelection()};globalThis.addEventListener("pageshow",refreshRoster);globalThis.addEventListener("storage",refreshRoster)}

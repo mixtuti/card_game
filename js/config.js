@@ -214,7 +214,7 @@ const BOND_PAIRS=[
 ];
 const BOND_RULES={
  poker:{brothers:"どちらかが勝利した局で双方+1点。試合中2回。",knight:"壮壮の再交換が試合中1回増え、荔枝の黒化が1局短縮。",dragons:"双方が交換し、どちらかが配牌より役を強くした局で双方+1点。試合中2回。",reunion:"双方敗北し、どちらかが2連敗以上または持ち点12点以下なら双方+2点。試合中1回。",friends:"核桃が上がれる条件を満たし、美美がワンペア以上なら双方+1点。試合中2回。",judge:"どちらかが勝者と同じ種類の役で惜敗すると双方+1点。試合中2回。"},
- df:{brothers:"それぞれ試合中1回、J以上の実物単体（J/Q/K/A/2）を出した後、手札が2枚以上なら弱い実物札を1枚追加で捨てる。",knight:"壮壮の4止めが第1局に1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、渡す札1枚または強制パス・数字指定を無効化。",reunion:"双方とも大富豪になれず、どちらかが下位2人なら双方+1点。試合中1回。",friends:"第1局に核桃の固有能力1回・美美の固有能力1回を追加。",judge:"同じ局に双方が固有スキルを使用すると双方+1点。試合中1回。"},
+ df:{brothers:"それぞれ試合中1回、J以上の実物単体（J/Q/K/A/2）を出した後、手札が2枚以上なら弱い実物札を1枚追加で捨てる。",knight:"壮壮の4切りが第1局に1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、渡す札1枚または強制パス・数字指定を無効化。",reunion:"双方とも大富豪になれず、どちらかが下位2人なら双方+1点。試合中1回。",friends:"第1局に核桃の固有能力1回・美美の固有能力1回を追加。",judge:"同じ局に双方が固有スキルを使用すると双方+1点。試合中1回。"},
  seven:{brothers:"それぞれ試合中1回、AかKを置いた時に消費済みパスを1回回復。",knight:"壮壮の無料パスが第1局に1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、パス上限を超えても無料パス。",reunion:"双方1位でなく、どちらかが下位2人なら双方+1点。試合中1回。",friends:"それぞれ試合中1回、残り4枚以下で合法札を置いた後、別の実物の合法札1枚を追加配置。",judge:"同じ局に双方が固有スキルを使用すると双方+1点。試合中1回。"},
  bridge:{brothers:"それぞれ試合中1回、引いた後に実物札1枚を山札の1枚と交換。",knight:"壮壮の補給が1回増え、荔枝の黒化が1自手番短縮。",dragons:"それぞれ試合中1回、妨害を無効化するか、付け札後に手札2枚以上なら弱い実物札を1枚追加で捨てる（回数共通）。",reunion:"それぞれ試合中1回、3自手番目以降で手札5枚以上なら2枚交換。",friends:"それぞれ試合中1回、山札の上2枚から選んで1枚引く。",judge:"谛听の看破と刍狗の数字指定が各1回増える。"},
  snack:{brothers:"どちらかが勝った局で双方+1点。試合中2回。",knight:"壮壮の衝突救済が1回増え、荔枝の黒化が1局短縮。",dragons:"それぞれ試合中1回、距離2以上の札を出すと判定距離を1縮める。",reunion:"双方敗北し、どちらかが2連敗以上なら双方+2点。試合中1回。",friends:"双方が取り合いせず、実物札と目標の距離が各2以内なら双方+1点。試合中2回。",judge:"どちらかが取り合いになった局で双方+1点。試合中2回。"}
@@ -366,10 +366,10 @@ function bondPriorityCandidates(selected){
 }
 // 手動指定は固定し、空席を重み付き・重複なしのランダム抽選で埋める。
 // 未指定の観戦では最初の1名を通常抽選し、その神獣だけを優遇の基準とする。
-function includeBondPartner(names,capacity,rng=Math.random){
- if(names.length===0&&capacity>0)names.push(NAMES[Math.floor(rng()*NAMES.length)]);
+function includeBondPartner(names,capacity,rng=Math.random,available=rosterPool()){
+ if(names.length===0&&capacity>0&&available.length)names.push(available[Math.floor(rng()*available.length)]);
  const preferred=bondPriorityCandidates(names); // 自動抽選後は更新しない（連鎖的な優遇を防ぐ）。
- const pool=NAMES.filter(n=>!names.includes(n));
+ const pool=available.filter(n=>!names.includes(n));
  while(names.length<capacity&&pool.length){
   const weights=pool.map(n=>preferred.has(n)?BOND_PARTNER_WEIGHT:1);
   let ticket=rng()*weights.reduce((a,b)=>a+b,0),index=0;
@@ -386,7 +386,7 @@ function bondSetupText(names,capacity,enabled,priority){
  else if(!priority)parts.push("空席は通常のランダム抽選");
  else if(!names.length)parts.push("全員ランダム（最初の1名の連携相手を抽選で優遇）");
  else{
-  const preferred=[...bondPriorityCandidates(names)];
+  const preferred=[...bondPriorityCandidates(names)].filter(n=>rosterAllowed(n));
   if(preferred.length)parts.push("抽選優遇："+preferred.join("・")+"（参加確定ではありません）");
   else parts.push("追加の連携相手なし");
   parts.push("空席はランダム・他の神獣も参加可能")
@@ -398,7 +398,15 @@ function renderBondSetup(el,names,capacity,enabled,priority){if(el)el.textConten
 function bondPreview(name,game){return bondInfos(name,game).filter(b=>b.desc).map(b=>'<div class="bond-preview"><b>連携：'+b.pair.names.find(n=>n!==name)+'</b><small>'+b.desc+'</small></div>').join("")}
 
 // ランダム選出は開始時に抽選。連携相手の抽選よりも先に決める。
-function randomPlayerChoice(id,chosen){return document.getElementById(id)?.checked?NAMES[Math.floor(Math.random()*NAMES.length)]:chosen}
+function rosterPool(){return globalThis.DeerProgress?.pool()||NAMES.slice()}
+function rosterAllowed(n){return globalThis.DeerProgress?globalThis.DeerProgress.allowed(n):NAMES.includes(n)}
+function rosterOne(n){return rosterAllowed(n)?n:rosterPool()[0]}
+function rosterSeats(a){return [...new Set(a.filter(rosterAllowed))]}
+function rosterCharacters(){return (globalThis.DeerProgress?.ORDER||NAMES).map(n=>CHARACTERS[n])}
+function randomPlayerChoice(id,chosen){const a=rosterPool();return document.getElementById(id)?.checked?a[Math.floor(Math.random()*a.length)]:rosterOne(chosen)}
+function rosterLockedButton(n,attr="name"){return '<button type="button" class="character-option locked-character" data-'+attr+'="'+n+'" disabled aria-label="'+n+' 未解放"><img src="assets/icons/'+CHARACTERS[n].icon+'.webp" alt=""><span>'+n+'</span><small>🔒 未解放</small></button>'}
+function rosterMatchSeats(a,n,priority=false){const seats=rosterSeats(a).slice(0,n);if(priority)includeBondPartner(seats,n);const pool=rosterPool().filter(x=>!seats.includes(x));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return seats.concat(pool.slice(0,n-seats.length))}
+
 
 // 卓上の能力状態は公開情報のみを使用し、ゲームごとに実際の発動条件と一致させる。
 // 同じキャラクターでも能力の局交代がないゲームでは、担当を捏造しない。
@@ -431,11 +439,15 @@ function tableSkillStates(players,game,round,enabled){
    if(game==="snack"&&p.name==="盘湖"&&p.uses>0&&suits)add(p,"盘湖 マーク "+suits.size+"/4","4種類で +4点","normal");
   }
   if(game==="df"){
+   if(p.name==="吐宝鼠"&&Number.isFinite(p.gems))add(p,"吐宝鼠 ◆ "+p.gems+"/3",p.gems===3?"場流し可能":"1個で♦回収・3個で場流し","gold");
+   if(p.name==="大发"&&Number.isFinite(p.secondaryUsed))add(p,"大发 規則改定","残り "+(p.secondaryBudget-p.secondaryUsed)+"回","normal");
+   if(p.name==="壮壮"&&Number.isFinite(p.secondaryUsed))add(p,"壮壮 4切り","残り "+(p.secondaryBudget-p.secondaryUsed)+"回 · 4止めは条件ごと","normal");
    if(p.name==="兔爷"&&p.flip)add(p,"兔爷 強弱反転","次の出札・パスまで","dark");
    if(p.name==="盘湖"&&suits)add(p,"盘湖 マーク "+suits.size+"/4","4種類で場を流す","normal");
    if(p.name==="狻猊"&&Number.isFinite(p.passes))add(p,"狻猊 パス "+Math.min(p.passes,2)+"/2","条件達成後の出札で場を流す","normal");
   }
   if(game==="seven"){
+   if(p.name==="巴陵君"&&Number.isFinite(p.secondaryUsed))add(p,"巴陵君 環蛇の道","残り "+(1-p.secondaryUsed)+"回","normal");
    if(p.name==="流星"&&p.uses>0&&suits)add(p,"流星 マーク "+suits.size+"/3","3種類で跳躍解禁","gold");
    if(p.name==="盘湖"&&p.uses>0&&suits)add(p,"盘湖 マーク "+suits.size+"/4","4種類で封鎖","normal");
    if(p.name==="永夜"&&p.uses>0&&suits)add(p,"永夜 色の記録",(suits.has("♥")||suits.has("♦")?"赤✓":"赤—")+" · "+(suits.has("♠")||suits.has("♣")?"黒✓":"黒—"),"normal");
@@ -468,3 +480,6 @@ const COMEBACK_NAMES={poker:["猫猫泪","流星","夹竹桃"],df:["猫猫泪","
 function comebackSkill(game,name){return COMEBACK_NAMES[game]?.includes(name)||false}
 function abilityScope(game,sk){return game==="poker"?pokerSkillScope(sk):sk.scope}
 function abilityScopeName(game,sk){return ({repeat:"常時・条件発動型",round:"各局発動型",recharge:"休息・回復型",match:"回数制限型"})[abilityScope(game,sk)]}
+
+// 絵柄は表示専用。未解放／未設定・練習・デバッグでは通常素材を使う。
+function cardArtPath(face){return globalThis.DeerProgress?.cardArt(face)||"assets/cards/"+face+".webp"}

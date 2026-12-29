@@ -2,8 +2,8 @@
 // 大富豪専用。回数制限は scope と charges で指定（局、試合、無制限）。active は自分の手番で選択して発動、reaction は相手の効果への任意反応。他は条件成立時に自動発動。
 const DF_SKILLS={
  "天禄":{scope:"round",charges:2,name:"招財のひとくち",desc:"任意発動。Kを実物で出し、出した後の手札が2枚以上なら追加で1枚捨てる。",when:"active",trigger:"play",effect:"discard",check:c=>c.rank===13},
- "吐宝鼠":{scope:"round",charges:1,name:"摩尼宝珠",desc:"手札が5枚以上、出せる札がない状態でパスすると場を流して自分の番に。",when:"pass",effect:"lead",check:c=>c.left>=5&&!c.canPlay},
- "壮壮":{scope:"round",charges:1,name:"騎士の盾・4止め",desc:"相手の8切り直後、実物の4を1〜2枚出して切りを止める。出した4を新しい場札にし、パス・縛り・数字指定を解除。任意発動、1局1回。",when:"reaction",effect:"stop8"},
+ "吐宝鼠":{scope:"round",charges:1,name:"摩尼宝珠",desc:"手札が5枚以上、出せる札がない状態でパスすると場を流して自分の番に。副能力：♦を出すたび宝珠1（最大3）、1個で捨て札の♦交換、3個で場を流す。各自手番1回。",when:"pass",effect:"lead",check:c=>c.left>=5&&!c.canPlay},
+ "壮壮":{scope:"repeat",charges:0,name:"騎士の盾・4止め",desc:"相手の8切り直後、実物の4を1〜2枚出して切りを止める。出した4を新しい場札にし、パス・縛り・数字指定を解除。実物の4がある限り何度でも反応できる。副能力：合法な実物4の単体で4切り（各局1回）。",when:"reaction",effect:"stop8"},
  "辟邪":{scope:"repeat",charges:0,name:"邪祟の一掃",desc:"単体のジョーカーに対し、任意の実物スペード1枚で場を流し自分から再開する。ジョーカーOFF設定では単体の2にも使用可能。数字の特殊効果は発動しない。",when:"active",effect:"counter"},
  "四不像":{scope:"round",charges:2,name:"鹿人店の取引",desc:"手札1枚を選び、次の相手のランダムな札1枚と交換する。",when:"active",effect:"swap"},
  "核桃":{scope:"round",charges:2,name:"双尾の連携",desc:"単体の場に、より強い同数字の実物2枚で対抗できる。実物の2のペアなら強弱を無視して場を流せる（ジョーカー、縛り中を除く）。",when:"active",effect:"pair"},
@@ -33,7 +33,7 @@ const DF_SKILLS={
  "梼杌":{scope:"round",charges:2,name:"猛獣の連撃",desc:"任意発動。2枚以上の組を出したあと、次の相手をこの場でパスさせる（自分の残り5枚以下）。",when:"active",trigger:"play",effect:"skip",check:c=>c.count>=2&&c.left<=5},
  "骷髅猫":{scope:"match",charges:1,name:"骨のおまもり",desc:"残り5枚以下で単体の場札を元の相手の手札に戻し、場を流して自分から再開する（上がった相手は対象外）。",when:"active",effect:"undo",limit:5},
  "翔太":{scope:"repeat",charges:0,name:"おそろいのしるし",desc:"同数字のハート・ダイヤを一度に出したら場を流す。",when:"play",effect:"clear",check:c=>c.suits.has("♥")&&c.suits.has("♦")},
- "大发":{scope:"round",charges:2,name:"厳格な数字指定",desc:"任意発動。実物の5〜10の単体を出し、場が流れるまで全員を直前より1段強い数字に縛る。パス可、ジョーカー不可。指定中および8での発動時は8切り無効。",when:"active",trigger:"play",effect:"demand",check:c=>c.count===1&&c.rank>=5&&c.rank<=10&&!c.joker},
+ "大发":{scope:"round",charges:2,name:"厳格な数字指定",desc:"任意発動。実物の5〜10の単体を出し、場が流れるまで全員を直前より1段強い数字に縛る。パス可、ジョーカー不可。指定中および8での発動時は8切り無効。副能力：8切り・7渡し・10捨て・11バック・階段出しの1つを局終了までON/OFF（各局1回）。",when:"active",trigger:"play",effect:"demand",check:c=>c.count===1&&c.rank>=5&&c.rank<=10&&!c.joker},
  "黄四":{scope:"round",charges:2,name:"人心のすり替え",desc:"残り4枚以下で手札1枚を選び、次の相手のランダム2枚のうち強い方と交換（相手2枚以上）。",when:"active",effect:"trick",limit:4},
  "黄五":{scope:"round",charges:2,name:"六の修練",desc:"任意発動。実物の6のペアを出して場を流す。",when:"active",trigger:"play",effect:"clear",check:c=>c.rank===6&&c.count===2&&!c.joker},
  "穷大长":{scope:"round",charges:1,name:"隊長の突破",desc:"任意発動。通常出せる実物の3枚組を出し、場を流す。",when:"active",trigger:"play",effect:"clear",check:c=>c.count===3&&!c.joker},

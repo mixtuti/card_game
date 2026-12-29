@@ -2,9 +2,10 @@
 // UIに依存しない大富豪エンジン。物理カードは52枚＋任意のジョーカー1枚。
 // r: 2〜14（A）/15（JOKER）、s: マーク、id: 一意な札の識別子。
 const DF_SUITS=["♠","♥","♦","♣"];
+const DF_RULE_LABEL={eight:"8切り",seven:"7渡し",ten:"10捨て",back:"11バック",run:"階段出し"};
 const DF_LABEL={11:"J",12:"Q",13:"K",14:"A",15:"JOKER"};
 const DF_RANK_NAMES=["大富豪","富豪","貧民","大貧民"];
-const DF_DEFAULT={rounds:3,joker:true,eight:true,revolution:true,seven:true,ten:true,back:true,spade:true,exchange:true,fall:true,skills:true};
+const DF_DEFAULT={rounds:3,joker:true,eight:true,revolution:true,seven:true,ten:true,back:true,spade:true,exchange:true,fall:true,run:false,skills:true};
 const dfLabel=c=>c.r===15?"JOKER":(DF_LABEL[c.r]||c.r)+c.s;
 const dfValue=c=>c.r===15?99:c.r===2?15:c.r;
 const dfSort=(a,b)=>dfValue(a)-dfValue(b)||DF_SUITS.indexOf(a.s)-DF_SUITS.indexOf(b.s);
@@ -15,23 +16,36 @@ function dfDeck(joker=true,rng=Math.random){
  return cards
 }
 // 同数字1〜4枚。JOKERを組に混ぜる場合、その組の自然札と同じ数字になる。
-function dfGroup(cards){
- if(!cards.length||cards.length>4||new Set(cards.map(c=>c.id)).size!==cards.length)return null;
+function dfGroup(cards,allowRun=false){
+ if(!cards.length||new Set(cards.map(c=>c.id)).size!==cards.length)return null;
+ if(allowRun&&cards.length>=3){
+  const real=cards.filter(c=>c.r!==15),wild=cards.length-real.length;
+  if(wild<=1&&real.length>=2&&real.every(c=>c.s===real[0].s)){
+   const values=real.map(dfValue),unique=new Set(values);
+   // 曖昧な端の代用は最も弱い開始数字に統一する。
+   for(let start=3;start+cards.length-1<=15;start++)if(unique.size===real.length&&values.every(v=>v>=start&&v<start+cards.length)){
+    const missing=Array.from({length:cards.length},(_,i)=>start+i).find(v=>!unique.has(v));
+    const ordered=Array.from({length:cards.length},(_,i)=>real.find(c=>dfValue(c)===start+i)||cards.find(c=>c.r===15));
+    return {cards:ordered,rank:start===15?2:start,count:cards.length,jokerSingle:false,joker:!!wild,jokerRank:missing===15?2:missing,kind:"run"};
+   }
+  }
+ }
+ if(cards.length>4)return null;
  const natural=cards.filter(c=>c.r!==15),j=cards.length-natural.length;
  if(j>1||!natural.every(c=>c.r===natural[0].r))return null;
  return {cards:cards.slice(),rank:natural.length?natural[0].r:null,count:cards.length,jokerSingle:!natural.length,joker:j>0}
 }
 function dfStrength(rank,reversed){return (reversed?-1:1)*(rank===2?15:rank)}
-function dfLegal(cards,field,reversed,spade=true,lock=null){
- const g=dfGroup(cards);if(!g)return false;if(!field)return true;
- if(g.count!==field.count)return false;
+function dfLegal(cards,field,reversed,spade=true,lock=null,run=false){
+ const g=dfGroup(cards,run||field?.kind==="run");if(!g)return false;if(!field)return true;
+ if(g.count!==field.count||(g.kind||"set")!==(field.kind||"set"))return false;
  if(field.jokerSingle)return !!(spade&&g.count===1&&cards[0].r===3&&cards[0].s==="♠");
  if(g.jokerSingle)return true;
  if(lock&&g.cards.some(c=>c.r!==15&&c.s!==lock))return false;
  return dfStrength(g.rank,reversed)>dfStrength(field.rank,reversed)
 }
 // 同数字の部分集合を全列挙（ジョーカーを加える組も含める）。CPUの候補とヒントで共用。
-function dfMoves(hand,field,reversed,spade,lock=null){
+function dfMoves(hand,field,reversed,spade,lock=null,run=false){
  const groups=new Map(),joker=hand.find(c=>c.r===15),out=[];
  for(const c of hand)if(c.r!==15){if(!groups.has(c.r))groups.set(c.r,[]);groups.get(c.r).push(c)}
  for(const cs of groups.values())for(let mask=1;mask<(1<<cs.length);mask++){
@@ -39,12 +53,23 @@ function dfMoves(hand,field,reversed,spade,lock=null){
   if(dfLegal(a,field,reversed,spade,lock))out.push(a);
   if(joker&&a.length<4&&dfLegal([...a,joker],field,reversed,spade,lock))out.push([...a,joker])
  }
- if(joker&&dfLegal([joker],field,reversed,spade,lock))out.push([joker]);return out
+ if(joker&&dfLegal([joker],field,reversed,spade,lock))out.push([joker]);
+ if(run||field?.kind==="run")for(const s of DF_SUITS){
+  const cs=hand.filter(c=>c.r!==15&&c.s===s),seen=new Set();
+  for(let start=3;start<=13;start++)for(let end=start+2;end<=15;end++){
+   const a=[];let gaps=0;
+   for(let v=start;v<=end;v++){const c=cs.find(x=>dfValue(x)===v);if(c)a.push(c);else gaps++}
+   const add=cards=>{const key=cards.map(c=>c.id).sort().join("|");if(!seen.has(key)&&dfLegal(cards,field,reversed,spade,lock,run)){seen.add(key);out.push(cards)}};
+   if(!gaps){add(a);if(joker)for(let i=0;i<a.length;i++)add([...a.filter((_,j)=>i!==j),joker])}
+   else if(gaps===1&&joker)add([...a,joker]);
+  }
+ }
+ return out
 }
 class Daifugo{
  constructor(names,options={},rng=Math.random){
   if(![4,5].includes(names.length)||new Set(names).size!==names.length||names.some(n=>!DF_SKILLS[n]))throw Error("4 or 5 different characters required");
-  this.options={...DF_DEFAULT,...options};this.size=names.length;this.rankNames=this.size===5?["大富豪","富豪","平民","貧民","大貧民"]:DF_RANK_NAMES;this.rng=rng;this.players=names.map((name,i)=>({name,i,hand:[],points:0,uses:1}));
+  this.options={...DF_DEFAULT,...options};this.baseRules=Object.fromEntries(["eight","seven","ten","back","run"].map(k=>[k,this.options[k]]));this.size=names.length;this.rankNames=this.size===5?["大富豪","富豪","平民","貧民","大貧民"]:DF_RANK_NAMES;this.rng=rng;this.players=names.map((name,i)=>({name,i,hand:[],points:0,uses:1}));
   setupBonds(this.players,this.options.skills&&this.options.bonds,"df");this.round=0;this.results=[];this.log=[];this.events=[];globalThis.GameStats?.start(this,"df",this.players,this.options.rounds,this.options);this.nextRound()
  }
  get reversed(){return this.revolution!==this.back}
@@ -60,10 +85,11 @@ class Daifugo{
  nextRound(){
   if(this.round&&this.phase!=="result")return false;
   if(this.round>=this.options.rounds)return false;
+  Object.assign(this.options,this.baseRules);
   const last=this.results.at(-1)?.order;
   this.round++;this.phase="play";this.finish=[];this.fallen=[];this.previousOrder=last?.slice()||null;this.exchangeQueue=[];this.exchangeHistory=[];this.field=null;this.passed=new Set();this.spent=[];this.revolution=false;this.back=false;this.lock=null;this.direction=1;this.demand=null;this.pending=null;this.pendingStop=null;this.tasks=[];this.events=[];this.action=null;
-  for(const p of this.players)Object.assign(p,{hand:[],uses:skillRoundUses(this.skill(p),p,this.round,this.options.skills),activeUsed:false,plays:0,passes:0,suits:new Set(),previous:null,previousCount:0,flip:false,intel:null,peeked:new Set(),bonusPoints:0,turnSerial:0,darkUntilTurn:0});
-  for(const p of this.players){p.bondSkillUsed=false;p.bondDiamond=false;p.bondPassed=false;const id=bondBoost(p,"df",this.round);if(id)this.bondNote(p,"固有スキル+1回",id)}
+  for(const p of this.players)Object.assign(p,{hand:[],uses:skillRoundUses(this.skill(p),p,this.round,this.options.skills),activeUsed:false,plays:0,passes:0,suits:new Set(),previous:null,previousCount:0,flip:false,intel:null,peeked:new Set(),bonusPoints:0,turnSerial:0,darkUntilTurn:0,secondaryUsed:0,secondaryBudget:p.name==="壮壮"&&this.round===1&&hasBond(p,"knight")?2:1,gems:0,gemTurn:-1});
+  for(const p of this.players){p.bondSkillUsed=false;p.bondDiamond=false;p.bondPassed=false;const id=bondBoost(p,"df",this.round);if(id)this.bondNote(p,"固有スキル+1回",id);if(p.name==="壮壮"&&p.secondaryBudget===2&&bondSpend(p,"knight"))this.bondNote(p,"4切りの使用枠+1回","knight")}
   globalThis.GameStats?.begin(this,this.round,this.players);
   for(const p of this.players)if(skillReportRecovery(this,p,this.skill(p)))this.note(p.name+" · "+this.skill(p).name+" が1回復");
   const deck=dfDeck(this.options.joker,this.rng);
@@ -100,11 +126,11 @@ class Daifugo{
  rankName(i){if(this.fallen.includes(i))return "大貧民・都落ち";const r=this.finish.indexOf(i);return r<0?null:this.rankNames[r]}
 
  effective(p=this.player){return this.reversed!==!!p.flip}
- canPlay(cards){return this.phase==="play"&&cards.every(c=>this.player.hand.includes(c))&&dfLegal(cards,this.field,this.effective(),this.options.spade,this.lock)&&this.matchesDemand(cards,this.player)}
+ canPlay(cards){return this.phase==="play"&&cards.every(c=>this.player.hand.includes(c))&&dfLegal(cards,this.field,this.effective(),this.options.spade,this.lock,this.options.run)&&this.matchesDemand(cards,this.player)}
  // 連続数字縛りの次の実物ランクを、その手番の強弱順から求める。
  demandRank(p=this.player){if(!this.demand)return null;if(!this.demand.global)return this.demand.rank;const order=[3,4,5,6,7,8,9,10,11,12,13,14,2];if(this.effective(p))order.reverse();const index=order.indexOf(this.field?.rank);return index<0?null:order[index+1]??null}
  matchesDemand(cards,p){if(this.demand?.global){const rank=this.demandRank(p);return rank!==null&&cards.length===1&&cards[0].r===rank}return this.demand?.seat!==p.i||cards.every(c=>c.r===this.demand.rank)}
- moves(p=this.player){return dfMoves(p.hand,this.field,this.effective(p),this.options.spade,this.lock).filter(cs=>this.matchesDemand(cs,p))}
+ moves(p=this.player){return dfMoves(p.hand,this.field,this.effective(p),this.options.spade,this.lock,this.options.run).filter(cs=>this.matchesDemand(cs,p))}
  // 任意発動: 手札の実物札を使用し、53枚/52枚の保存則を崩さない。
  recycleCards(){return this.spent.filter(c=>c.r!==15&&!this.field?.cards.includes(c)).sort((a,b)=>dfStrength(b.r,this.effective())-dfStrength(a.r,this.effective()))}
  skillCards(p=this.player){
@@ -125,7 +151,8 @@ class Daifugo{
  }
  canManualPlay(cards,p=this.player){
   if(p!==this.player||!this.canPlay(cards)||cards.length>=p.hand.length)return false;
-  const g=dfGroup(cards),sk=this.skill(p),left=p.hand.length-cards.length,suits=new Set(cards.filter(c=>c.r!==15).map(c=>c.s)),allSuits=new Set([...p.suits,...suits]).size===4;
+  const g=dfGroup(cards,this.options.run||this.field?.kind==="run"),sk=this.skill(p),left=p.hand.length-cards.length,suits=new Set(cards.filter(c=>c.r!==15).map(c=>c.s)),allSuits=new Set([...p.suits,...suits]).size===4;
+  if(g.kind==="run")return false;
   const ctx={rank:g.rank,count:g.count,joker:g.joker,left,suits,allSuits,previous:p.previous,previousCount:p.previousCount,plays:p.plays+1,passes:p.passes,round:this.round,most:this.active.every(q=>q===p||q.hand.length<=left),opponentNear:this.active.some(q=>q!==p&&q.hand.length<=3)};
   if(["lock","demand","skip"].includes(sk.effect)&&this.options.eight&&cards.some(c=>c.r===8)&&!(sk.effect==="demand"&&p.name==="大发"))return false;
   if(sk.effect==="lock"&&this.lock||["discard","send"].includes(sk.effect)&&left<2)return false;
@@ -138,7 +165,7 @@ class Daifugo{
   if(this.demand?.global&&cards.length&&!this.matchesDemand(cards,p))return false;
   if(this.demand?.global&&["wild","pair","split","step","counter","sandstorm"].includes(e))return false;
   if(this.phase!=="play"||!this.options.skills||(this.demand?.seat===p.i&&e!=="sandstorm"&&!s.trigger&&e!=="skip5"&&e!=="bomb")||!p.uses||p.activeUsed||s.when!=="active"||s.limit&&p.hand.length>s.limit)return false;
-  if(["flip","reverse"].includes(e))return !!f&&!f.jokerSingle&&(e!=="flip"||f.count===1)&&dfMoves(p.hand,f,!this.effective(p),this.options.spade,this.lock).length>0;
+  if(["flip","reverse"].includes(e))return !!f&&!f.jokerSingle&&(e!=="flip"||f.count===1)&&dfMoves(p.hand,f,!this.effective(p),this.options.spade,this.lock,this.options.run).length>0;
   if(e==="peek")return target===null?this.peekTargets(p).length>0:this.peekTargets(p).some(q=>q.i===target);
   if(e==="undo")return !!(f?.count===1&&this.players[f.player].hand.length&&f.player!==p.i);
   return this.skillCards().some(cs=>cs.length===cards.length&&cs.every(c=>cards.includes(c)))
@@ -163,8 +190,41 @@ class Daifugo{
   return true
  }
  // CPUも人間と同じ発動条件・カード選択を利用。
+ // 副能力は主能力と独立。ルール改定は次局開始時に設定値へ戻す。
+ secondaryChoices(p=this.player){
+  if(p.name==="大发")return Object.keys(this.baseRules).map(k=>({id:k,label:DF_RULE_LABEL[k]+"を"+(this.options[k]?"無効":"有効")+"（この局）"}));
+  if(p.name==="壮壮")return [{id:"shield",label:"4切り（実物4を1枚出す）"}];
+  if(p.name==="吐宝鼠")return [{id:"gem-swap",label:"宝珠1：捨て札の♦と交換"+(this.gemCard()?"（"+dfLabel(this.gemCard())+"）":"")},{id:"gem-clear",label:"宝珠3：場を流す"}];
+  return []
+ }
+ gemCard(){return this.recycleCards().find(c=>c.s==="♦")}
+ canSecondary(id,cards=[]){
+  const p=this.player;if(this.phase!=="play"||!this.options.skills||!this.secondaryChoices().some(x=>x.id===id))return false;
+  if(p.name==="吐宝鼠")return p.gemTurn!==p.turnSerial&&(id==="gem-clear"?p.gems>=3&&!!this.field&&p.hand.length>=2:p.gems>=1&&cards.length===1&&cards[0].r!==15&&p.hand.includes(cards[0])&&!!this.gemCard());
+  if(p.secondaryUsed>=p.secondaryBudget)return false;
+  if(p.name==="大发")return id!=="run"||this.field?.kind!=="run";
+  return id==="shield"&&cards.length===1&&cards[0].r===4&&this.canPlay(cards)
+ }
+ activateSecondary(id,cards=[]){
+  if(!this.canSecondary(id,cards))return false;
+  const p=this.player;
+  if(p.name==="吐宝鼠"){
+   p.bondSkillUsed=true;p.gemTurn=p.turnSerial;p.gems-=id==="gem-clear"?3:1;
+   if(id==="gem-clear"){this.note(p.name+" · 宝珠の選択：宝珠3個で場を流す！",p.i,"宝珠の選択");this.clearField(p.i);return true}
+   const c=cards[0],x=this.gemCard();this.spent=this.spent.filter(a=>a!==x).concat(c);p.hand=p.hand.filter(a=>a!==c).concat(x).sort(dfSort);for(const q of this.players)if(q.intel?.seat===p.i)q.intel=null;this.note(p.name+" · 宝珠の選択："+dfLabel(x)+" を回収！",p.i,"宝珠の選択");return true
+  }
+  p.secondaryUsed++;p.bondSkillUsed=true;
+  if(id==="shield"){this.note(p.name+" · 騎士の盾：4切り発動！",p.i,"騎士の盾・4切り");return this.play(cards,"shield")}
+  this.options[id]=!this.options[id];this.note(p.name+" · 規則改定："+DF_RULE_LABEL[id]+"を"+(this.options[id]?"有効":"無効")+"に変更（この局終了まで）！",p.i,"規則改定","rule-change");return true
+ }
  tryCpuSkill(){
   const p=this.player,s=this.skill(p),e=s.effect,m=this.moves();
+  if(p.name==="壮壮"&&this.field&&p.hand.length<=5){const c=m.find(cs=>cs.length===1&&cs[0].r===4);if(c&&this.activateSecondary("shield",c))return true}
+  if(p.name==="大发"&&this.canSecondary("run")&&!this.field&&!this.options.run){this.options.run=true;const has=this.moves().some(cs=>cs.length>=3&&dfGroup(cs,true)?.kind==="run");this.options.run=false;if(has&&this.activateSecondary("run"))return true}
+  if(p.name==="大发"&&this.options.eight&&this.canSecondary("eight")&&!p.hand.some(c=>c.r===8)&&this.active.some(q=>q!==p&&q.hand.length<=3)&&this.activateSecondary("eight"))return true;
+  if(p.name==="大发"&&this.canSecondary("eight")&&!this.options.eight&&m.some(cs=>cs.some(c=>c.r===8))&&p.hand.length<=5&&this.activateSecondary("eight"))return true;
+  if(p.name==="吐宝鼠"&&this.canSecondary("gem-clear")&&!m.length&&this.activateSecondary("gem-clear"))return true;
+  if(p.name==="吐宝鼠"&&p.gems&&p.hand.length>2){const c=p.hand.filter(x=>x.r!==15).sort((a,b)=>dfStrength(a.r,this.effective())-dfStrength(b.r,this.effective()))[0],x=this.gemCard();if(c&&x&&dfStrength(x.r,this.effective())>dfStrength(c.r,this.effective())+4&&this.activateSecondary("gem-swap",[c]))return true}
   if(s.when!=="active"||!p.uses||p.activeUsed)return false;
   if(s.scope==="match"&&p.uses===1&&this.round<this.options.rounds&&p.hand.length>5&&m.length)return false;
   if(["flip","reverse"].includes(e))return !m.length&&this.activate();
@@ -198,7 +258,7 @@ class Daifugo{
  chooseMove(){
   const choices=this.moves(),p=this.player;if(!choices.length)return null;
   const score=cs=>{
-   const g=dfGroup(cs);if(cs.length===p.hand.length)return -10000;
+   const g=dfGroup(cs,this.options.run||this.field?.kind==="run");if(cs.length===p.hand.length)return -10000;
    const strength=g.jokerSingle?30:dfStrength(g.rank,this.effective())+(this.effective()?16:0);
    // 看破で得た公開直後の手札情報は判断材料にする（他の隠れ札は見ない）。
    const known=p.intel?.cards||[],unanswerable=known.length&&g.count===1&&!g.jokerSingle&&known.every(x=>x!=="JOKER"&&dfStrength(({A:14,K:13,Q:12,J:11}[x.slice(0,-1)]||+x.slice(0,-1)),this.reversed)<=dfStrength(g.rank,this.reversed));
@@ -213,23 +273,26 @@ class Daifugo{
  }
  play(cards,mode=null,targetRank=null){
   if(this.demand?.global&&!this.matchesDemand(cards,this.player))return false;
-  if(!mode&&!this.canPlay(cards))return false;
-  const p=this.player,raw=dfGroup(cards);
+  if((!mode||mode==="shield")&&!this.canPlay(cards))return false;
+  const p=this.player,raw=dfGroup(cards,this.options.run||this.field?.kind==="run");
   if(!raw||!cards.every(c=>p.hand.includes(c)))return false;
   const g=mode==="wild"?{...raw,rank:null,jokerSingle:true,joker:true}:raw,counter=mode==="counter"||mode!=="sandstorm"&&this.field?.jokerSingle&&g.count===1&&g.rank===3&&cards[0].s==="♠";
   p.flip=false;if(this.demand?.seat===p.i)this.demand=null;
   for(const q of this.players)if(q.intel?.seat===p.i)q.intel=null;
   p.hand=p.hand.filter(c=>!cards.includes(c));this.spent.push(...cards);p.plays++;if(cards.some(c=>c.s==="♦"))p.bondDiamond=true;
-  this.field={...g,player:p.i};this.action={actor:p.i,clear:!!counter||mode==="pair"&&g.rank===2||mode==="sandstorm",skip:false,skipCount:mode==="skip5"?cards.length:0,eightCut:false};
+  this.field={...g,player:p.i};this.action={actor:p.i,clear:mode==="shield"||!!counter||mode==="pair"&&g.rank===2||mode==="sandstorm",skip:false,skipCount:mode==="skip5"?cards.length:0,eightCut:false};
   this.note(p.name+"： "+cards.map(dfLabel).join(" "));
+  if(g.kind==="run")this.note("同じマークの"+g.count+"枚を階段出し！",p.i,null,"rule-run");
+  if(mode==="shield")this.note("4切り！ 場を流します。",p.i,null,"rule-four");
+  if(this.options.skills&&p.name==="吐宝鼠"&&cards.some(c=>c.s==="♦"))p.gems=Math.min(3,p.gems+1);
   if(mode==="sandstorm")this.note("砂嵐！ "+cards.length+"枚で場を流します。",p.i,null,"rule-sandstorm");
   if(mode==="direction"){this.direction*=-1;this.note("手番の順番が変わりました。",p.i,null,this.direction<0?"rule-reverse":"rule-reverse-back")}
   if(mode==="skip5")this.note("5スキップ！ "+cards.length+"人分の手番を飛ばします。",p.i,null,"rule-skip5");
   if(mode==="bomb")this.bombRank(targetRank,p);
   if(mode==="pair"&&g.rank===2)this.note("双尾の大逆転！ 2のペアで場を流します。",p.i,null,"rule-combo");
   if(counter)this.note((mode==="counter"?"スペード返し":"♠3返し")+"！ 場を流します。",p.i,null,"rule-counter");
-  if(this.options.revolution&&g.count===4){this.revolution=!this.revolution;this.note(this.revolution?"革命！ 強さが逆転します。":"革命返し！ 革命が解除されました。",p.i,null,this.revolution?"rule-revolution":"rule-revolution-back")}
-  const count=r=>["wild","counter"].includes(mode)?0:cards.filter(c=>c.r===r).length;
+  if(this.options.revolution&&(g.kind==="run"?g.count>=4:g.count===4)){this.revolution=!this.revolution;this.note(this.revolution?"革命！ 強さが逆転します。":"革命返し！ 革命が解除されました。",p.i,null,this.revolution?"rule-revolution":"rule-revolution-back")}
+  const count=r=>g.kind==="run"||["wild","counter"].includes(mode)?0:cards.filter(c=>c.r===r).length;
   if(this.options.back&&count(11)){this.back=!this.back;this.note(this.back?"11バック！ 場が流れるまで強さが逆転。":"11バック解除！",p.i,null,this.back?"rule-eleven":"rule-eleven-back")}
   if(this.options.eight&&count(8)&&(this.demand?.global||mode==="manual"&&p.name==="大发"&&this.skill(p).effect==="demand")){this.note("厳格な数字指定：8切り無効。",p.i,null,"rule-demand")}else if(this.options.eight&&count(8)){this.action.clear=true;this.action.eightCut=true;this.note("8切り！ 場を流します。",p.i,null,"rule-eight")}
   // 7/10の追加操作を先に処理し、その後に固有スキルを処理する。
@@ -237,7 +300,7 @@ class Daifugo{
   if(this.options.seven&&count(7))this.tasks.push({kind:"send",count:count(7),skill:false});
   if(this.options.ten&&count(10))this.tasks.push({kind:"discard",count:count(10),skill:false});
   const ctx=this.skillContext(p,g),skill=this.skill(p);
-  if(this.options.skills&&p.uses>0&&p.hand.length&&(skill.when==="play"||mode==="manual"&&skill.trigger==="play")&&skill.check(ctx)){
+  if(this.options.skills&&p.uses>0&&p.hand.length&&g.kind!=="run"&&(skill.when==="play"||mode==="manual"&&skill.trigger==="play")&&skill.check(ctx)){
    if(skill.effect==="lock"&&!this.action.clear&&!this.lock){this.lock=[...ctx.suits][0];this.use(p,this.lock+" 縛り！");this.note(this.lock+" 以外の実物札を出せません。",p.i,null,"rule-lock")}
    else if(skill.effect==="direction"&&this.active.length>2){this.direction*=-1;this.use(p,this.direction<0?"反時計回り！":"時計回り！");this.note("手番の順番が変わりました。",p.i,null,this.direction<0?"rule-reverse":"rule-reverse-back")}
    else if(skill.effect==="demand"&&!this.action.clear){const order=[3,4,5,6,7,8,9,10,11,12,13,14,2];if(this.reversed)order.reverse();const rank=order[order.indexOf(g.rank)+1];if(rank!==undefined){this.action.demandRank=rank;this.action.globalDemand=p.name==="大发";this.use(p,this.action.globalDemand?"場が流れるまで数字指定！":"次の相手に "+(DF_LABEL[rank]||rank)+" を指定！")}}
@@ -347,7 +410,7 @@ class Daifugo{
  }
  offerStop8(actor){
   if(!this.options.skills)return false;
-  const p=this.active.find(q=>q.i!==actor&&this.skill(q).effect==="stop8"&&q.uses>0&&q.hand.length>=1);
+  const p=this.active.find(q=>q.i!==actor&&this.skill(q).effect==="stop8"&&q.uses>0&&q.hand.some(c=>c.r===4));
   if(!p)return false;
   this.pendingStop={actor,seat:p.i};this.turn=p.i;this.phase="stop8";return true
  }

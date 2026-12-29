@@ -34,6 +34,9 @@ function skillProgress(p,s){
 }
 // 固有スキルとは別の短いルール演出。ルールイベントのみ、カード卓の上で表示。
 const RULE_EFFECTS={
+ "rule-run":{title:"階段出し！",theme:"green"},
+ "rule-four":{title:"4切り！",theme:"back",major:true},
+ "rule-change":{title:"ルール変更！",theme:"violet",major:true},
  "rule-revolution":{title:"革命！",theme:"revolution",major:true},
  "rule-revolution-back":{title:"革命返し！",theme:"revolution",major:true},
  "rule-eleven":{title:"11バック！",theme:"back",major:true},

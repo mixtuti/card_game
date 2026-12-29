@@ -2,7 +2,7 @@
 // 統計記録はゲームのロジックから分離。確定局のみ集計し、対戦中の手札・山札は保存しない。
 // JSONを正本とし、sessionStorageは同じタブでページを移動する間だけの作業領域。
 (function(root){
- const SCHEMA=1,BUILD="2.5.0",KEY="deer-shop.stats.v1",PREF="deer-shop.stats.prefs.v1";
+ const SCHEMA=1,BUILD="2.8.1",KEY="deer-shop.stats.v1",PREF="deer-shop.stats.prefs.v1";
  const GAMES={poker:"5枚ポーカー",df:"大富豪",seven:"7並べ",bridge:"セブンブリッジ",snack:"おやつ取り合い",sweets:"彩菓つなぎ"};
  const records=new Map(),trackers=new WeakMap(),listeners=new Set();
  let context=null,sequence=0,dirty=0,storageOK=true,lastError="",prefs={interval:10,auto:false},batch=false;
@@ -16,10 +16,11 @@
  const budget=(game,p,enabled)=>!enabled?null:game==="poker"&&!SKILLS[p.name].charges?null:Number.isFinite(p.uses)?p.uses:null;
  const settingsOf=(x)=>Object.fromEntries(Object.entries(x||{}).filter(([k,v])=>/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(k)&&["number","boolean","string"].includes(typeof v)&&safeText(String(v),120)&&!(typeof v==="number"&&!Number.isFinite(v))).sort(([a],[b])=>a.localeCompare(b)));
  function start(engine,game,players,plannedRounds,settings={}){
+  if(globalThis.TutorialMode?.active)return;
   if(!own(GAMES,game))return;
   if(records.size>=10000){lastError="10,000試合に達しました。JSON出力後に記録を消去してください。";notify();return;}
   const meta={...settings,...context?.settings};
-  const record={id:uid(),build:BUILD,game,source:context?.source||"play",seed:context?.seed??null,created:new Date().toISOString(),plannedRounds,settings:settingsOf(meta),players:players.map(p=>p.name),rounds:[],completed:false};
+  const record={id:uid(),build:BUILD,game,source:context?.source||(globalThis.DeerProgress?.devUnlock?"debug":"play"),seed:context?.seed??null,created:new Date().toISOString(),plannedRounds,settings:settingsOf(meta),players:players.map(p=>p.name),rounds:[],completed:false};
   trackers.set(engine,{record,current:null,pending:[]});return record.id;
  }
  function classify(title,kind){
@@ -40,6 +41,8 @@
   t.current={round,players:players.map(p=>({name:p.name,active:p.active!==false,startPoints:points(p),startUses:budget(t.record.game,p,t.record.settings.skills!==false)})),events:t.pending.splice(0)};
  }
  function end(engine,round,players,winners,completed,detail={}){
+  if(globalThis.TutorialMode?.active)return;
+  globalThis.DeerProgress?.finish(engine,players,winners,completed);
   const t=trackers.get(engine);if(!t||t.record.rounds.some(r=>r.round===round))return;
   if(!t.current||t.current.round!==round)begin(engine,round,players);
   const r=t.current;const winNames=(winners||[]).map(i=>players[i]?.name).filter(Boolean);
