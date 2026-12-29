@@ -1,164 +1,1918 @@
 /* Shared touch layout; desktop styles remain unchanged. */
-#s7PeekTargets{display:grid;gap:8px;margin:12px 0}.peek-target{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px}.peek-target img{width:40px;height:40px;border-radius:50%;object-fit:cover}#s7PeekCancel{width:100%;min-height:44px}
-@media(max-width:870px){
- .main,.gamegrid,.df-gamegrid,.table,.df-table,.side,.panel,.player-zone,.df-hand,.s7-board-scroll{min-width:0;max-width:100%}
- .gamegrid,.df-gamegrid,.df-setup-grid{grid-template-columns:minmax(0,1fr)}
- .gamehead,.df-game-tools,.player-info{flex-wrap:wrap}
- dialog{max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto}
- button,select,input{touch-action:manipulation} .play-controls button,.df-controls button,.df-game-tools button,.ghost,.primary,.secondary{min-height:44px}
- input,select{font-size:16px} .df-hand .df-card{flex-shrink:0}
- .s7-board-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+#s7PeekTargets {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0
 }
-@media(max-width:540px){
- .main{padding-left:8px;padding-right:8px;padding-bottom:max(16px,env(safe-area-inset-bottom))}.topbar{gap:8px;padding:10px 8px}.brand{letter-spacing:0;min-width:0}.gamehead{gap:8px;margin-bottom:10px}.gamehead h1{font-size:20px}
- .table,.df-table{padding:8px;border-width:4px;min-height:0;gap:9px}.side,.df-gamegrid .side{display:grid;grid-template-columns:minmax(0,1fr)}.panel{padding:12px}
- .df-hand{flex-wrap:wrap;gap:5px;padding:12px 0 5px}.df-hand .df-card{width:44px;height:64px}.watch-mode .df-watch-hand .df-card{width:27px;height:39px}
- .df-field{min-height:135px}.df-field-cards{flex-wrap:wrap}.df-seat{padding:5px 2px}.df-seat .personrow{overflow-wrap:anywhere}.df-seat-count{font-size:16px}.s7-status{font-size:10px;overflow-wrap:anywhere}
- .s7-board{min-width:0;grid-template-columns:14px repeat(13,minmax(0,1fr));gap:2px}.s7-board-scroll{padding:4px}.s7-slot{min-height:24px;border-radius:3px}.s7-slot .s7-num,.s7-slot .s7-mark{font-size:10px}.s7-slot.face .s7-num,.s7-slot.face .s7-mark{font-size:8px;left:auto;right:auto}.s7-slot.face .s7-num{left:1px}.s7-slot.face .s7-mark{right:1px}.s7-axis{font-size:9px}.s7-suit{font-size:12px}
- .play-controls,.df-controls{gap:6px;flex-wrap:wrap}.play-controls button,.df-controls button{padding:8px 10px}.hand{gap:4px;min-height:0}.playing{min-width:0}.playing .corner{left:3px;top:3px}.mini-hand{gap:1px}.mini-card{min-width:0;flex-shrink:1}.pot{min-height:80px}
- .catalog-filter-row{grid-template-columns:minmax(0,1fr)}.catalog-tabs{flex-wrap:wrap}.catalog-card{padding:10px}.hub-catalog{flex-wrap:wrap}
+
+.peek-target {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    min-height: 52px
+}
+
+.peek-target img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover
+}
+
+#s7PeekCancel {
+    width: 100%;
+    min-height: 44px
+}
+
+@media(max-width:870px) {
+
+    .main,
+    .gamegrid,
+    .df-gamegrid,
+    .table,
+    .df-table,
+    .side,
+    .panel,
+    .player-zone,
+    .df-hand,
+    .s7-board-scroll {
+        min-width: 0;
+        max-width: 100%
+    }
+
+    .gamegrid,
+    .df-gamegrid,
+    .df-setup-grid {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .gamehead,
+    .df-game-tools,
+    .player-info {
+        flex-wrap: wrap
+    }
+
+    dialog {
+        max-width: calc(100% - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow: auto
+    }
+
+    button,
+    select,
+    input {
+        touch-action: manipulation
+    }
+
+    .play-controls button,
+    .df-controls button,
+    .df-game-tools button,
+    .ghost,
+    .primary,
+    .secondary {
+        min-height: 44px
+    }
+
+    input,
+    select {
+        font-size: 16px
+    }
+
+    .df-hand .df-card {
+        flex-shrink: 0
+    }
+
+    .s7-board-scroll {
+        overflow-x: auto;
+        overscroll-behavior-x: contain
+    }
+}
+
+@media(max-width:540px) {
+    .main {
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-bottom: max(16px, env(safe-area-inset-bottom))
+    }
+
+    .topbar {
+        gap: 8px;
+        padding: 10px 8px
+    }
+
+    .brand {
+        letter-spacing: 0;
+        min-width: 0
+    }
+
+    .gamehead {
+        gap: 8px;
+        margin-bottom: 10px
+    }
+
+    .gamehead h1 {
+        font-size: 20px
+    }
+
+    .table,
+    .df-table {
+        padding: 8px;
+        border-width: 4px;
+        min-height: 0;
+        gap: 9px
+    }
+
+    .side,
+    .df-gamegrid .side {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .panel {
+        padding: 12px
+    }
+
+    .df-hand {
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 12px 0 5px
+    }
+
+    .df-hand .df-card {
+        width: 44px;
+        height: 64px
+    }
+
+    .watch-mode .df-watch-hand .df-card {
+        width: 27px;
+        height: 39px
+    }
+
+    .df-field {
+        min-height: 135px
+    }
+
+    .df-field-cards {
+        flex-wrap: wrap
+    }
+
+    .df-seat {
+        padding: 5px 2px
+    }
+
+    .df-seat .personrow {
+        overflow-wrap: anywhere
+    }
+
+    .df-seat-count {
+        font-size: 16px
+    }
+
+    .s7-status {
+        font-size: 10px;
+        overflow-wrap: anywhere
+    }
+
+    .s7-board {
+        min-width: 0;
+        grid-template-columns: 14px repeat(13, minmax(0, 1fr));
+        gap: 2px
+    }
+
+    .s7-board-scroll {
+        padding: 4px
+    }
+
+    .s7-slot {
+        min-height: 24px;
+        border-radius: 3px
+    }
+
+    .s7-slot .s7-num,
+    .s7-slot .s7-mark {
+        font-size: 10px
+    }
+
+    .s7-slot.face .s7-num,
+    .s7-slot.face .s7-mark {
+        font-size: 8px;
+        left: auto;
+        right: auto
+    }
+
+    .s7-slot.face .s7-num {
+        left: 1px
+    }
+
+    .s7-slot.face .s7-mark {
+        right: 1px
+    }
+
+    .s7-axis {
+        font-size: 9px
+    }
+
+    .s7-suit {
+        font-size: 12px
+    }
+
+    .play-controls,
+    .df-controls {
+        gap: 6px;
+        flex-wrap: wrap
+    }
+
+    .play-controls button,
+    .df-controls button {
+        padding: 8px 10px
+    }
+
+    .hand {
+        gap: 4px;
+        min-height: 0
+    }
+
+    .playing {
+        min-width: 0
+    }
+
+    .playing .corner {
+        left: 3px;
+        top: 3px
+    }
+
+    .mini-hand {
+        gap: 1px
+    }
+
+    .mini-card {
+        min-width: 0;
+        flex-shrink: 1
+    }
+
+    .pot {
+        min-height: 80px
+    }
+
+    .catalog-filter-row {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .catalog-tabs {
+        flex-wrap: wrap
+    }
+
+    .catalog-card {
+        padding: 10px
+    }
+
+    .hub-catalog {
+        flex-wrap: wrap
+    }
 }
 
 /* v1.5: 選択中の能力を直下に、勝利・順位を卓の中に。 */
-.inline-preview{grid-column:1/-1;margin:0!important;min-width:0;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;position:relative}
-.inline-preview>div{flex:1;min-width:0}.inline-preview small{line-height:1.55;display:block}.preview-guide{font-size:12px;white-space:nowrap;text-decoration:underline;color:var(--green)}
-.mode-toggle{flex-wrap:wrap}.mode-toggle button{flex:1;white-space:normal}
-.handoff-cover{width:100%;min-height:65px;display:grid;place-items:center;background:#203d32a0;border:1px dashed #e3cb8b70;border-radius:10px;color:#f5dfa8;font-weight:bold;text-align:center;padding:10px}
-.turn-portrait{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;vertical-align:middle}
-.turn-portrait img{width:29px;height:29px;object-fit:cover;border:1px solid #e8d3a3;border-radius:50%;flex:none}
-.turn-portrait b{font-size:inherit}.turn-portrait>span{font-weight:normal;font-size:.9em}
-.victory-portraits{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:100%;padding:5px 8px;color:#ffe7a6;border:1px solid #edcb7b75;border-radius:12px;background:radial-gradient(ellipse,#d8b76635,#234738a0)}
-.victory-person{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
-.victory-avatar{position:relative}.victory-avatar img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #f6d58c;box-shadow:0 0 15px #f6d58c75;animation:cheer-bounce .7s ease-out}
-.victory-avatar span{position:absolute;right:-5px;top:-5px;color:#ffea9e;text-shadow:0 0 4px #be7b22;font-size:17px}.victory-portraits>strong{font-size:17px}
-@keyframes cheer-bounce{0%{transform:scale(.7) translateY(6px)}40%{transform:translateY(-7px) scale(1.08)}100%{transform:none}}
-.round-ranking{width:100%;padding:7px 6px;border:1px solid #d8c48b4d;background:#203e35b0;border-radius:10px;color:#fff5da;font-size:12px}.round-ranking>b{display:block;text-align:center;margin-bottom:5px}.round-rank-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:4px}.round-rank{background:#ffffff0c;border:1px solid #ffffff17;border-radius:7px;display:flex;flex-direction:column;align-items:center;min-width:0;gap:2px;padding:4px;text-align:center;font-size:11px}.round-rank:first-child{border-color:#f4cd71;color:#ffe7a8}.round-rank img{width:28px;height:28px;object-fit:cover;border-radius:50%}.round-rank strong{overflow-wrap:anywhere;line-height:1.15}
-.mobile-info-button,.mobile-info-close{display:none}
-#dfPeekTargets{display:grid;gap:8px;margin:12px 0}
-#dfPeekCancel{width:100%;min-height:44px}
-@media(max-width:870px){
- .gamegrid>.side,.watch-mode .gamegrid>.side{display:none}
- .gamegrid.mobile-info-open>.side{display:flex;position:fixed;inset:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));z-index:100;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:10px;border-radius:16px;background:#ede5cc;box-shadow:0 0 0 200vmax #172820b8;gap:10px;flex-direction:column}
- .mobile-info-button,.mobile-info-close{display:inline-flex;align-items:center;justify-content:center;font-size:12px}
- .mobile-info-close{z-index:1;position:sticky;top:0;flex:none;align-self:flex-end}
- .topbar{padding:7px 10px;gap:5px;flex-wrap:wrap}.brand{font-size:13px;letter-spacing:0;gap:5px}.brand-mark{width:26px;height:26px}.topbar .ghost,.df-game-tools button,.gamehead-actions .ghost{min-height:36px;font-size:11px;padding:8px 9px}.topbar>.small{font-size:10px}
- .gamehead{margin:3px 0 6px;gap:4px;align-items:center}.gamehead h1{font-size:19px;line-height:1.2}.gamehead .small,.mode-label{font-size:10px}.gamehead .progress{height:4px;margin-top:3px}.df-game-tools,.gamehead-actions,.spectator-controls{gap:4px}.df-game-tools select,.spectator-controls select{height:36px;min-height:36px;font-size:12px!important}
- .main,.df-main{padding:0 max(7px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
- .table,.df-table,.watch-mode .df-table{min-height:0;min-width:0;border-width:4px;border-radius:15px;padding:7px;gap:6px;max-height:var(--table-available,calc(100dvh - 118px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
- .table>*{flex-shrink:0}.table .df-controls,.table .play-controls{position:sticky;bottom:0;z-index:5;margin:0;padding:4px 0;background:#345747;border-radius:7px;min-height:0}
- .df-seat,.opponent{padding:4px 2px;gap:2px}.df-opponents,.opponents{gap:3px}.df-seat .personrow,.watch-mode .df-seat .personrow,.opponent .personrow{flex-direction:column;font-size:10px;gap:2px;text-align:center;line-height:1.2;overflow-wrap:anywhere}.df-seat .personrow img,.opponent .avatar,.watch-mode .df-seat .personrow img{width:24px;height:24px;flex-basis:24px}.df-seat-count{font-size:15px;line-height:1.2}.df-back-row{display:none}.seattitle,.s7-status{font-size:10px}
- .df-field,.watch-mode .df-field{min-height:0;padding:3px 0;gap:3px}.df-field-cards,.watch-mode .df-field-cards{min-height:48px;gap:4px;flex-wrap:wrap}.df-turn{font-size:13px;margin:0}.df-field-note{font-size:10px;margin:2px}.df-field-cards .df-card,.watch-mode .df-field-cards .df-card{width:40px;height:56px}.field-empty,.watch-mode .field-empty{height:45px}
- .rule-state{padding:4px 6px;gap:2px;flex-wrap:wrap}.rule-state strong{font-size:11px}.rule-state span{font-size:10px}
- .df-my-zone{margin-top:0;padding-top:5px}.df-my-header{margin-bottom:2px;font-size:12px;gap:3px}.df-my-header .personrow img{width:25px;height:25px}.df-hand{gap:4px;padding:6px 0 3px;min-height:0;flex-wrap:wrap}.df-my-zone .df-card{width:clamp(36px,9.8vw,52px);height:clamp(52px,13.8vw,73px);flex:0 0 auto}.df-card.selected{transform:translateY(-4px)}.df-prompt,.helper{font-size:11px;line-height:1.4;margin:0}
- .df-controls,.play-controls{gap:4px;flex-wrap:wrap}.df-controls button,.play-controls button{padding:7px 9px;font-size:12px;min-height:40px;flex:1 0 auto}.df-controls .primary,.play-controls .primary{flex:1 1 100%;min-height:40px}.df-controls .skill-action{flex:1 1 auto;white-space:normal}
- .s7-board-scroll,.watch-mode .s7-board-scroll{padding:3px}.s7-board,.watch-mode .s7-board{min-width:0;grid-template-columns:13px repeat(13,minmax(0,1fr));gap:2px}.s7-slot,.watch-mode .s7-slot{min-height:19px;max-height:none;border-radius:3px}.s7-slot .s7-num,.s7-slot .s7-mark{font-size:10px}.s7-slot.open.seven{border-width:1px}.s7-suit{font-size:13px}.s7-axis{font-size:9px}
- .df-cpu-hands,.watch-mode .df-cpu-hands{grid-template-columns:minmax(0,1fr);gap:3px}.watch-mode .df-watch-hand{grid-template-columns:67px minmax(0,1fr);gap:3px;padding:3px;min-height:34px}.watch-mode .df-watch-hand .df-hand{gap:2px;min-height:0}.watch-mode .df-watch-hand .df-card{width:21px;height:30px}.watch-mode .df-watch-hand .personrow img{width:21px!important;height:21px!important;flex-basis:21px}
- .pot{min-height:45px;gap:2px}.pot .num{font-size:25px;line-height:1.1}.pot .msg{font-size:12px;min-height:0}.player-zone{margin-top:0;padding-top:6px}.player-info{margin-bottom:4px}.hand{gap:4px;padding:4px 0 3px;min-height:0}.playing{width:min(18%,75px)}.playing.selected{transform:translateY(-5px)}
- .table.is-showdown .player-info{display:none}.showdown-panel{padding:6px;gap:4px}.showdown-grid{gap:4px}.showdown-seat{padding:5px 3px}.showdown-steps{gap:2px}.showdown-steps span{font-size:9px;padding:4px 2px}.showdown-heading{font-size:12px}.seat-head .avatar{width:23px;height:23px}.seat-role{font-size:10px}.seat-cards{min-height:30px}.seat-cards .mini-card{width:clamp(19px,6vw,34px);height:clamp(28px,8.4vw,47px)}
- .victory-portraits{gap:7px;padding:3px 5px}.victory-avatar img{width:38px;height:38px;border-width:2px}.victory-portraits>strong{font-size:13px}.victory-person{font-size:10px}.round-ranking{padding:4px;font-size:10px}.round-rank-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.round-rank{padding:2px;font-size:10px}.round-rank img{width:19px;height:19px}.round-rank strong{font-size:9px}
- .df-result{width:100%;padding:4px 9px}.df-result-row{padding:2px 0;font-size:11px}.df-result-row img{width:21px;height:21px}.df-champion{font-size:15px}.s7-result{padding:5px}.s7-result .df-result-row{padding:2px 4px}
- #s7Table:has(#s7Result:not(.hidden)) .s7-board-area,#s7Table:has(#s7Result:not(.hidden)) #s7RuleState,#s7Table:has(#s7Result:not(.hidden)) #s7MyZone,#s7Table:has(#s7Result:not(.hidden)) #s7CpuHands{display:none}
- #dfTable:has(.df-result) .df-my-zone,#dfTable:has(.df-result) .df-cpu-hands,#dfTable:has(.df-result) #dfRuleState{display:none}
- .character-grid,.df-characters{grid-template-columns:repeat(5,minmax(0,1fr));max-height:340px;overflow-y:auto;gap:5px}.character-option{min-height:58px;padding:4px 2px;min-width:0}.character-option img{width:36px;height:36px}.character-option span{font-size:11px}.inline-preview{padding:8px;font-size:12px}.mode-toggle button{font-size:12px;min-height:40px;padding:7px 4px}.df-setup-head{gap:5px}.df-setup-head h1{font-size:26px}
- .cutin-dialog{max-width:calc(100vw - 18px);max-height:calc(100dvh - 20px);overflow:auto}.cutin-dialog .cutin-content{max-height:none;gap:8px;padding:10px}.cutin-dialog .cutin-portrait img{max-width:100%;max-height:26dvh;object-fit:contain}.cutin-actions{flex-wrap:wrap}.cutin-actions button{min-height:40px;padding:8px 10px}
- body:has(#gameScreen:not(.hidden),#dfGame:not(.hidden),#s7Game:not(.hidden),#brGame:not(.hidden),#lanGame:not(.hidden),#snGame:not(.hidden)) .footer{display:none}
- .hub-games.hub-three{grid-template-columns:1fr}.hub-three .hub-art{height:130px}.hub-three .hub-fan img,.hub-three .hub-paper{width:57px;height:80px}
+.inline-preview {
+    grid-column: 1/-1;
+    margin: 0 !important;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    position: relative
 }
-@media(max-width:370px){.character-grid,.df-characters{grid-template-columns:repeat(4,minmax(0,1fr))}.df-my-zone .df-card{width:36px;height:50px}.topbar>.small{display:none}.df-seat .personrow,.opponent .personrow{font-size:9px}.df-controls button,.play-controls button{font-size:11px}.s7-slot.face .s7-num,.s7-slot.face .s7-mark{font-size:7px}}
-@media(prefers-reduced-motion:reduce){.victory-avatar img{animation:none}}
-@media(max-width:870px) and (max-height:730px){
- .table,.df-table,.watch-mode .df-table{gap:4px;padding:5px}.topbar .ghost{min-height:32px;padding:5px 7px}.df-seat .personrow img,.watch-mode .df-seat .personrow img{width:21px;height:21px}.df-seat-count{font-size:13px}.df-seat,.opponent{padding:3px 1px}.df-my-zone .df-card{width:36px;height:51px}.df-controls button,.play-controls button{min-height:37px;padding:6px 8px}.turn-portrait img{width:23px;height:23px}.df-field-cards .df-card{width:36px;height:50px}.rule-state span{font-size:9px}.s7-slot,.watch-mode .s7-slot{aspect-ratio:1/1.16}.victory-avatar img{width:31px;height:31px}.round-rank img{width:17px;height:17px}
+
+.inline-preview>div {
+    flex: 1;
+    min-width: 0
 }
-@media(max-width:870px){
- .title-frame{min-height:0}.title-copy{padding:16px 12px 18px;gap:3px}.title-copy h1{font-size:28px;margin:5px 0}.title-copy h1 br{display:none}.title-copy p{font-size:12px;line-height:1.5;margin:0 0 8px}.title-copy .kicker{font-size:11px}.title-frame .scene{display:none}.title-copy .character-label{margin-top:7px}.title-copy .character-grid{margin-bottom:3px;max-height:300px}.inline-preview{max-width:none;width:100%}
+
+.inline-preview small {
+    line-height: 1.55;
+    display: block
+}
+
+.preview-guide {
+    font-size: 12px;
+    white-space: nowrap;
+    text-decoration: underline;
+    color: var(--green)
+}
+
+.mode-toggle {
+    flex-wrap: wrap
+}
+
+.mode-toggle button {
+    flex: 1;
+    white-space: normal
+}
+
+.handoff-cover {
+    width: 100%;
+    min-height: 65px;
+    display: grid;
+    place-items: center;
+    background: #203d32a0;
+    border: 1px dashed #e3cb8b70;
+    border-radius: 10px;
+    color: #f5dfa8;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px
+}
+
+.turn-portrait {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1.2;
+    vertical-align: middle
+}
+
+.turn-portrait img {
+    width: 29px;
+    height: 29px;
+    object-fit: cover;
+    border: 1px solid #e8d3a3;
+    border-radius: 50%;
+    flex: none
+}
+
+.turn-portrait b {
+    font-size: inherit
+}
+
+.turn-portrait>span {
+    font-weight: normal;
+    font-size: .9em
+}
+
+.victory-portraits {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 5px 8px;
+    color: #ffe7a6;
+    border: 1px solid #edcb7b75;
+    border-radius: 12px;
+    background: radial-gradient(ellipse, #d8b76635, #234738a0)
+}
+
+.victory-person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px
+}
+
+.victory-avatar {
+    position: relative
+}
+
+.victory-avatar img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #f6d58c;
+    box-shadow: 0 0 15px #f6d58c75;
+    animation: cheer-bounce .7s ease-out
+}
+
+.victory-avatar span {
+    position: absolute;
+    right: -5px;
+    top: -5px;
+    color: #ffea9e;
+    text-shadow: 0 0 4px #be7b22;
+    font-size: 17px
+}
+
+.victory-portraits>strong {
+    font-size: 17px
+}
+
+@keyframes cheer-bounce {
+    0% {
+        transform: scale(.7) translateY(6px)
+    }
+
+    40% {
+        transform: translateY(-7px) scale(1.08)
+    }
+
+    100% {
+        transform: none
+    }
+}
+
+.round-ranking {
+    width: 100%;
+    padding: 7px 6px;
+    border: 1px solid #d8c48b4d;
+    background: #203e35b0;
+    border-radius: 10px;
+    color: #fff5da;
+    font-size: 12px
+}
+
+.round-ranking>b {
+    display: block;
+    text-align: center;
+    margin-bottom: 5px
+}
+
+.round-rank-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+    gap: 4px
+}
+
+.round-rank {
+    background: #ffffff0c;
+    border: 1px solid #ffffff17;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    gap: 2px;
+    padding: 4px;
+    text-align: center;
+    font-size: 11px
+}
+
+.round-rank:first-child {
+    border-color: #f4cd71;
+    color: #ffe7a8
+}
+
+.round-rank img {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    border-radius: 50%
+}
+
+.round-rank strong {
+    overflow-wrap: anywhere;
+    line-height: 1.15
+}
+
+.mobile-info-button,
+.mobile-info-close {
+    display: none
+}
+
+#dfPeekTargets {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0
+}
+
+#dfPeekCancel {
+    width: 100%;
+    min-height: 44px
+}
+
+@media(max-width:870px) {
+
+    .gamegrid>.side,
+    .watch-mode .gamegrid>.side {
+        display: none
+    }
+
+    .gamegrid.mobile-info-open>.side {
+        display: flex;
+        position: fixed;
+        inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+        z-index: 100;
+        max-height: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 10px;
+        border-radius: 16px;
+        background: #ede5cc;
+        box-shadow: 0 0 0 200vmax #172820b8;
+        gap: 10px;
+        flex-direction: column
+    }
+
+    .mobile-info-button,
+    .mobile-info-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px
+    }
+
+    .mobile-info-close {
+        z-index: 1;
+        position: sticky;
+        top: 0;
+        flex: none;
+        align-self: flex-end
+    }
+
+    .topbar {
+        padding: 7px 10px;
+        gap: 5px;
+        flex-wrap: wrap
+    }
+
+    .brand {
+        font-size: 13px;
+        letter-spacing: 0;
+        gap: 5px
+    }
+
+    .brand-mark {
+        width: 26px;
+        height: 26px
+    }
+
+    .topbar .ghost,
+    .df-game-tools button,
+    .gamehead-actions .ghost {
+        min-height: 36px;
+        font-size: 11px;
+        padding: 8px 9px
+    }
+
+    .topbar>.small {
+        font-size: 10px
+    }
+
+    .gamehead {
+        margin: 3px 0 6px;
+        gap: 4px;
+        align-items: center
+    }
+
+    .gamehead h1 {
+        font-size: 19px;
+        line-height: 1.2
+    }
+
+    .gamehead .small,
+    .mode-label {
+        font-size: 10px
+    }
+
+    .gamehead .progress {
+        height: 4px;
+        margin-top: 3px
+    }
+
+    .df-game-tools,
+    .gamehead-actions,
+    .spectator-controls {
+        gap: 4px
+    }
+
+    .df-game-tools select,
+    .spectator-controls select {
+        height: 36px;
+        min-height: 36px;
+        font-size: 12px !important
+    }
+
+    .main,
+    .df-main {
+        padding: 0 max(7px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left))
+    }
+
+    .table,
+    .df-table,
+    .watch-mode .df-table {
+        min-height: 0;
+        min-width: 0;
+        border-width: 4px;
+        border-radius: 15px;
+        padding: 7px;
+        gap: 6px;
+        max-height: var(--table-available, calc(100dvh - 118px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin
+    }
+
+    .table>* {
+        flex-shrink: 0
+    }
+
+    .table .df-controls,
+    .table .play-controls {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin: 0;
+        padding: 4px 0;
+        background: #345747;
+        border-radius: 7px;
+        min-height: 0
+    }
+
+    .df-seat,
+    .opponent {
+        padding: 4px 2px;
+        gap: 2px
+    }
+
+    .df-opponents,
+    .opponents {
+        gap: 3px
+    }
+
+    .df-seat .personrow,
+    .watch-mode .df-seat .personrow,
+    .opponent .personrow {
+        flex-direction: column;
+        font-size: 10px;
+        gap: 2px;
+        text-align: center;
+        line-height: 1.2;
+        overflow-wrap: anywhere
+    }
+
+    .df-seat .personrow img,
+    .opponent .avatar,
+    .watch-mode .df-seat .personrow img {
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px
+    }
+
+    .df-seat-count {
+        font-size: 15px;
+        line-height: 1.2
+    }
+
+    .df-back-row {
+        display: none
+    }
+
+    .seattitle,
+    .s7-status {
+        font-size: 10px
+    }
+
+    .df-field,
+    .watch-mode .df-field {
+        min-height: 0;
+        padding: 3px 0;
+        gap: 3px
+    }
+
+    .df-field-cards,
+    .watch-mode .df-field-cards {
+        min-height: 48px;
+        gap: 4px;
+        flex-wrap: wrap
+    }
+
+    .df-turn {
+        font-size: 13px;
+        margin: 0
+    }
+
+    .df-field-note {
+        font-size: 10px;
+        margin: 2px
+    }
+
+    .df-field-cards .df-card,
+    .watch-mode .df-field-cards .df-card {
+        width: 40px;
+        height: 56px
+    }
+
+    .field-empty,
+    .watch-mode .field-empty {
+        height: 45px
+    }
+
+    .rule-state {
+        padding: 4px 6px;
+        gap: 2px;
+        flex-wrap: wrap
+    }
+
+    .rule-state strong {
+        font-size: 11px
+    }
+
+    .rule-state span {
+        font-size: 10px
+    }
+
+    .df-my-zone {
+        margin-top: 0;
+        padding-top: 5px
+    }
+
+    .df-my-header {
+        margin-bottom: 2px;
+        font-size: 12px;
+        gap: 3px
+    }
+
+    .df-my-header .personrow img {
+        width: 25px;
+        height: 25px
+    }
+
+    .df-hand {
+        gap: 4px;
+        padding: 6px 0 3px;
+        min-height: 0;
+        flex-wrap: wrap
+    }
+
+    .df-my-zone .df-card {
+        width: clamp(36px, 9.8vw, 52px);
+        height: clamp(52px, 13.8vw, 73px);
+        flex: 0 0 auto
+    }
+
+    .df-card.selected {
+        transform: translateY(-4px)
+    }
+
+    .df-prompt,
+    .helper {
+        font-size: 11px;
+        line-height: 1.4;
+        margin: 0
+    }
+
+    .df-controls,
+    .play-controls {
+        gap: 4px;
+        flex-wrap: wrap
+    }
+
+    .df-controls button,
+    .play-controls button {
+        padding: 7px 9px;
+        font-size: 12px;
+        min-height: 40px;
+        flex: 1 0 auto
+    }
+
+    .df-controls .primary,
+    .play-controls .primary {
+        flex: 1 1 100%;
+        min-height: 40px
+    }
+
+    .df-controls .skill-action {
+        flex: 1 1 auto;
+        white-space: normal
+    }
+
+    .s7-board-scroll,
+    .watch-mode .s7-board-scroll {
+        padding: 3px
+    }
+
+    .s7-board,
+    .watch-mode .s7-board {
+        min-width: 0;
+        grid-template-columns: 13px repeat(13, minmax(0, 1fr));
+        gap: 2px
+    }
+
+    .s7-slot,
+    .watch-mode .s7-slot {
+        min-height: 19px;
+        max-height: none;
+        border-radius: 3px
+    }
+
+    .s7-slot .s7-num,
+    .s7-slot .s7-mark {
+        font-size: 10px
+    }
+
+    .s7-slot.open.seven {
+        border-width: 1px
+    }
+
+    .s7-suit {
+        font-size: 13px
+    }
+
+    .s7-axis {
+        font-size: 9px
+    }
+
+    .df-cpu-hands,
+    .watch-mode .df-cpu-hands {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px
+    }
+
+    .watch-mode .df-watch-hand {
+        grid-template-columns: 67px minmax(0, 1fr);
+        gap: 3px;
+        padding: 3px;
+        min-height: 34px
+    }
+
+    .watch-mode .df-watch-hand .df-hand {
+        gap: 2px;
+        min-height: 0
+    }
+
+    .watch-mode .df-watch-hand .df-card {
+        width: 21px;
+        height: 30px
+    }
+
+    .watch-mode .df-watch-hand .personrow img {
+        width: 21px !important;
+        height: 21px !important;
+        flex-basis: 21px
+    }
+
+    .pot {
+        min-height: 45px;
+        gap: 2px
+    }
+
+    .pot .num {
+        font-size: 25px;
+        line-height: 1.1
+    }
+
+    .pot .msg {
+        font-size: 12px;
+        min-height: 0
+    }
+
+    .player-zone {
+        margin-top: 0;
+        padding-top: 6px
+    }
+
+    .player-info {
+        margin-bottom: 4px
+    }
+
+    .hand {
+        gap: 4px;
+        padding: 4px 0 3px;
+        min-height: 0
+    }
+
+    .playing {
+        width: min(18%, 75px)
+    }
+
+    .playing.selected {
+        transform: translateY(-5px)
+    }
+
+    .table.is-showdown .player-info {
+        display: none
+    }
+
+    .showdown-panel {
+        padding: 6px;
+        gap: 4px
+    }
+
+    .showdown-grid {
+        gap: 4px
+    }
+
+    .showdown-seat {
+        padding: 5px 3px
+    }
+
+    .showdown-steps {
+        gap: 2px
+    }
+
+    .showdown-steps span {
+        font-size: 9px;
+        padding: 4px 2px
+    }
+
+    .showdown-heading {
+        font-size: 12px
+    }
+
+    .seat-head .avatar {
+        width: 23px;
+        height: 23px
+    }
+
+    .seat-role {
+        font-size: 10px
+    }
+
+    .seat-cards {
+        min-height: 30px
+    }
+
+    .seat-cards .mini-card {
+        width: clamp(19px, 6vw, 34px);
+        height: clamp(28px, 8.4vw, 47px)
+    }
+
+    .victory-portraits {
+        gap: 7px;
+        padding: 3px 5px
+    }
+
+    .victory-avatar img {
+        width: 38px;
+        height: 38px;
+        border-width: 2px
+    }
+
+    .victory-portraits>strong {
+        font-size: 13px
+    }
+
+    .victory-person {
+        font-size: 10px
+    }
+
+    .round-ranking {
+        padding: 4px;
+        font-size: 10px
+    }
+
+    .round-rank-list {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 3px
+    }
+
+    .round-rank {
+        padding: 2px;
+        font-size: 10px
+    }
+
+    .round-rank img {
+        width: 19px;
+        height: 19px
+    }
+
+    .round-rank strong {
+        font-size: 9px
+    }
+
+    .df-result {
+        width: 100%;
+        padding: 4px 9px
+    }
+
+    .df-result-row {
+        padding: 2px 0;
+        font-size: 11px
+    }
+
+    .df-result-row img {
+        width: 21px;
+        height: 21px
+    }
+
+    .df-champion {
+        font-size: 15px
+    }
+
+    .s7-result {
+        padding: 5px
+    }
+
+    .s7-result .df-result-row {
+        padding: 2px 4px
+    }
+
+    #s7Table:has(#s7Result:not(.hidden)) .s7-board-area,
+    #s7Table:has(#s7Result:not(.hidden)) #s7RuleState,
+    #s7Table:has(#s7Result:not(.hidden)) #s7MyZone,
+    #s7Table:has(#s7Result:not(.hidden)) #s7CpuHands {
+        display: none
+    }
+
+    #dfTable:has(.df-result) .df-my-zone,
+    #dfTable:has(.df-result) .df-cpu-hands,
+    #dfTable:has(.df-result) #dfRuleState {
+        display: none
+    }
+
+    .character-grid,
+    .df-characters {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        max-height: 340px;
+        overflow-y: auto;
+        gap: 5px
+    }
+
+    .character-option {
+        min-height: 58px;
+        padding: 4px 2px;
+        min-width: 0
+    }
+
+    .character-option img {
+        width: 36px;
+        height: 36px
+    }
+
+    .character-option span {
+        font-size: 11px
+    }
+
+    .inline-preview {
+        padding: 8px;
+        font-size: 12px
+    }
+
+    .mode-toggle button {
+        font-size: 12px;
+        min-height: 40px;
+        padding: 7px 4px
+    }
+
+    .df-setup-head {
+        gap: 5px
+    }
+
+    .df-setup-head h1 {
+        font-size: 26px
+    }
+
+    .cutin-dialog {
+        max-width: calc(100vw - 18px);
+        max-height: calc(100dvh - 20px);
+        overflow: auto
+    }
+
+    .cutin-dialog .cutin-content {
+        max-height: none;
+        gap: 8px;
+        padding: 10px
+    }
+
+    .cutin-dialog .cutin-portrait img {
+        max-width: 100%;
+        max-height: 26dvh;
+        object-fit: contain
+    }
+
+    .cutin-actions {
+        flex-wrap: wrap
+    }
+
+    .cutin-actions button {
+        min-height: 40px;
+        padding: 8px 10px
+    }
+
+    body:has(#gameScreen:not(.hidden), #dfGame:not(.hidden), #s7Game:not(.hidden), #brGame:not(.hidden), #lanGame:not(.hidden), #snGame:not(.hidden)) .footer {
+        display: none
+    }
+
+    .hub-games.hub-three {
+        grid-template-columns: 1fr
+    }
+
+    .hub-three .hub-art {
+        height: 130px
+    }
+
+    .hub-three .hub-fan img,
+    .hub-three .hub-paper {
+        width: 57px;
+        height: 80px
+    }
+}
+
+@media(max-width:370px) {
+
+    .character-grid,
+    .df-characters {
+        grid-template-columns: repeat(4, minmax(0, 1fr))
+    }
+
+    .df-my-zone .df-card {
+        width: 36px;
+        height: 50px
+    }
+
+    .topbar>.small {
+        display: none
+    }
+
+    .df-seat .personrow,
+    .opponent .personrow {
+        font-size: 9px
+    }
+
+    .df-controls button,
+    .play-controls button {
+        font-size: 11px
+    }
+
+    .s7-slot.face .s7-num,
+    .s7-slot.face .s7-mark {
+        font-size: 7px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .victory-avatar img {
+        animation: none
+    }
+}
+
+@media(max-width:870px) and (max-height:730px) {
+
+    .table,
+    .df-table,
+    .watch-mode .df-table {
+        gap: 4px;
+        padding: 5px
+    }
+
+    .topbar .ghost {
+        min-height: 32px;
+        padding: 5px 7px
+    }
+
+    .df-seat .personrow img,
+    .watch-mode .df-seat .personrow img {
+        width: 21px;
+        height: 21px
+    }
+
+    .df-seat-count {
+        font-size: 13px
+    }
+
+    .df-seat,
+    .opponent {
+        padding: 3px 1px
+    }
+
+    .df-my-zone .df-card {
+        width: 36px;
+        height: 51px
+    }
+
+    .df-controls button,
+    .play-controls button {
+        min-height: 37px;
+        padding: 6px 8px
+    }
+
+    .turn-portrait img {
+        width: 23px;
+        height: 23px
+    }
+
+    .df-field-cards .df-card {
+        width: 36px;
+        height: 50px
+    }
+
+    .rule-state span {
+        font-size: 9px
+    }
+
+    .s7-slot,
+    .watch-mode .s7-slot {
+        aspect-ratio: 1/1.16
+    }
+
+    .victory-avatar img {
+        width: 31px;
+        height: 31px
+    }
+
+    .round-rank img {
+        width: 17px;
+        height: 17px
+    }
+}
+
+@media(max-width:870px) {
+    .title-frame {
+        min-height: 0
+    }
+
+    .title-copy {
+        padding: 16px 12px 18px;
+        gap: 3px
+    }
+
+    .title-copy h1 {
+        font-size: 28px;
+        margin: 5px 0
+    }
+
+    .title-copy h1 br {
+        display: none
+    }
+
+    .title-copy p {
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 0 0 8px
+    }
+
+    .title-copy .kicker {
+        font-size: 11px
+    }
+
+    .title-frame .scene {
+        display: none
+    }
+
+    .title-copy .character-label {
+        margin-top: 7px
+    }
+
+    .title-copy .character-grid {
+        margin-bottom: 3px;
+        max-height: 300px
+    }
+
+    .inline-preview {
+        max-width: none;
+        width: 100%
+    }
 }
 
 /* 選択グリッドの説明がカードの上に埋もれないよう独立した行として表示。 */
-.character-grid .inline-preview{position:relative;z-index:3;isolation:isolate;align-self:start;min-height:max-content;overflow:visible;background:#fff8e8;box-shadow:0 3px 8px #392a211a}
-.character-grid .character-option{position:relative;z-index:0}.character-grid .character-option.selected{z-index:1}
-.df-setup .roster-panel .character-grid{max-width:none}.df-setup .df-settings .play-options{max-width:none}
-.mobile-info-open>.side::before{content:"情報閲覧中 · 対戦一時停止";display:block;background:#365648;color:#fff5db;font-size:12px;font-weight:bold;padding:9px;border-radius:8px;text-align:center}
+.character-grid .inline-preview {
+    position: relative;
+    z-index: 3;
+    isolation: isolate;
+    align-self: start;
+    min-height: max-content;
+    overflow: visible;
+    background: #fff8e8;
+    box-shadow: 0 3px 8px #392a211a
+}
+
+.character-grid .character-option {
+    position: relative;
+    z-index: 0
+}
+
+.character-grid .character-option.selected {
+    z-index: 1
+}
+
+.df-setup .roster-panel .character-grid {
+    max-width: none
+}
+
+.df-setup .df-settings .play-options {
+    max-width: none
+}
+
+.mobile-info-open>.side::before {
+    content: "情報閲覧中 · 対戦一時停止";
+    display: block;
+    background: #365648;
+    color: #fff5db;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 9px;
+    border-radius: 8px;
+    text-align: center
+}
+
 /* v1.7: ペア説明と成立中の連携。 */
-.bond-preview{grid-column:1/-1;flex-basis:100%;padding:6px 8px;background:#eadfca;border-radius:6px;color:#5e4a35;font-size:11px}.bond-preview small{display:block;color:#594a3c;margin-top:3px}.selection-skill:has(.bond-preview){flex-wrap:wrap}
-.bond-section{border-top:1px solid var(--line,#d9cbb1);margin-top:10px;padding-top:7px}.bond-section h3{font-size:13px;margin:5px 0 8px}.bond-summary{border-radius:8px;padding:8px;background:#eee5d0;margin:5px 0}.bond-summary p,.bond-summary small{font-size:11px;line-height:1.5;margin:3px 0}.bond-pair-icons{display:flex;align-items:center;gap:4px}.bond-pair-icons .avatar{width:25px;height:25px;flex:0 0 25px}.bond-pair-icons b{font-size:12px}
-.cutin-portrait.bond-duo{display:flex;align-items:center;justify-content:center;gap:0}.cutin-portrait.bond-duo img{width:49%;height:auto;max-height:90%;object-fit:contain;border-radius:50%}
+.bond-preview {
+    grid-column: 1/-1;
+    flex-basis: 100%;
+    padding: 6px 8px;
+    background: #eadfca;
+    border-radius: 6px;
+    color: #5e4a35;
+    font-size: 11px
+}
+
+.bond-preview small {
+    display: block;
+    color: #594a3c;
+    margin-top: 3px
+}
+
+.selection-skill:has(.bond-preview) {
+    flex-wrap: wrap
+}
+
+.bond-section {
+    border-top: 1px solid var(--line, #d9cbb1);
+    margin-top: 10px;
+    padding-top: 7px
+}
+
+.bond-section h3 {
+    font-size: 13px;
+    margin: 5px 0 8px
+}
+
+.bond-summary {
+    border-radius: 8px;
+    padding: 8px;
+    background: #eee5d0;
+    margin: 5px 0
+}
+
+.bond-summary p,
+.bond-summary small {
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 3px 0
+}
+
+.bond-pair-icons {
+    display: flex;
+    align-items: center;
+    gap: 4px
+}
+
+.bond-pair-icons .avatar {
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px
+}
+
+.bond-pair-icons b {
+    font-size: 12px
+}
+
+.cutin-portrait.bond-duo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0
+}
+
+.cutin-portrait.bond-duo img {
+    width: 49%;
+    height: auto;
+    max-height: 90%;
+    object-fit: contain;
+    border-radius: 50%
+}
 
 /* 連携が複数あっても説明を横方向へ押し込まない。 */
-.character-grid .inline-preview,.df-characters .inline-preview,.inline-preview.selection-skill {
- display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px;grid-column:1/-1;width:100%!important;max-width:none!important;min-width:0;min-height:0;height:auto;box-sizing:border-box;white-space:normal;
+.character-grid .inline-preview,
+.df-characters .inline-preview,
+.inline-preview.selection-skill {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 6px;
+    grid-column: 1/-1;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    box-sizing: border-box;
+    white-space: normal;
 }
-.inline-preview>div,.inline-preview .bond-preview{width:100%;max-width:none!important;min-width:0;flex:0 0 auto!important;box-sizing:border-box;display:block}
-.inline-preview .bond-preview small{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.55}
-.inline-preview .preview-guide{align-self:flex-start}
-.round-result-label{text-align:center;color:#f5dfab;padding:8px;font-weight:600}
+
+.inline-preview>div,
+.inline-preview .bond-preview {
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    flex: 0 0 auto !important;
+    box-sizing: border-box;
+    display: block
+}
+
+.inline-preview .bond-preview small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.55
+}
+
+.inline-preview .preview-guide {
+    align-self: flex-start
+}
+
+.round-result-label {
+    text-align: center;
+    color: #f5dfab;
+    padding: 8px;
+    font-weight: 600
+}
 
 /* 連携の成立と発動済みを卓上で確認できる。横スクロールで卓の高さを維持。 */
-.bond-setup-info{font-size:11px;line-height:1.5;color:#5c4d37;background:#eee5d0;padding:8px;border-radius:7px;margin:3px 0 8px;overflow-wrap:anywhere}
-.bond-table-status{display:flex;gap:5px;overflow-x:auto;max-width:100%;min-width:0;align-items:center;padding:3px 0;flex-shrink:0}
-.bond-table-chip{display:flex;align-items:center;gap:3px;flex:0 0 auto;border:1px solid #b8bc91;border-radius:7px;background:#2e4d3d;color:#f4ecd6;padding:4px 6px;white-space:nowrap}
-.bond-table-chip.triggered{background:#ebd49d;color:#423923;border-color:#ffe2a6}
-.bond-table-chip img{width:25px;height:25px;object-fit:contain;border-radius:50%;background:#f9f0df}
-.bond-table-chip b,.bond-table-chip small{display:block;font-size:10px;line-height:1.15}
-.bond-table-chip small{font-size:9px}
-.bond-table-empty{font-size:11px;color:#e3dcc2}
-@media(max-width:600px){.bond-table-chip img{width:21px;height:21px}.bond-table-chip{padding:3px 5px}.bond-table-chip b{font-size:9px}.bond-table-chip small{font-size:8px}}
+.bond-setup-info {
+    font-size: 11px;
+    line-height: 1.5;
+    color: #5c4d37;
+    background: #eee5d0;
+    padding: 8px;
+    border-radius: 7px;
+    margin: 3px 0 8px;
+    overflow-wrap: anywhere
+}
+
+.bond-table-status {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    max-width: 100%;
+    min-width: 0;
+    align-items: center;
+    padding: 3px 0;
+    flex-shrink: 0
+}
+
+.bond-table-chip {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+    border: 1px solid #b8bc91;
+    border-radius: 7px;
+    background: #2e4d3d;
+    color: #f4ecd6;
+    padding: 4px 6px;
+    white-space: nowrap
+}
+
+.bond-table-chip.triggered {
+    background: #ebd49d;
+    color: #423923;
+    border-color: #ffe2a6
+}
+
+.bond-table-chip img {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #f9f0df
+}
+
+.bond-table-chip b,
+.bond-table-chip small {
+    display: block;
+    font-size: 10px;
+    line-height: 1.15
+}
+
+.bond-table-chip small {
+    font-size: 9px
+}
+
+.bond-table-empty {
+    font-size: 11px;
+    color: #e3dcc2
+}
+
+@media(max-width:600px) {
+    .bond-table-chip img {
+        width: 21px;
+        height: 21px
+    }
+
+    .bond-table-chip {
+        padding: 3px 5px
+    }
+
+    .bond-table-chip b {
+        font-size: 9px
+    }
+
+    .bond-table-chip small {
+        font-size: 8px
+    }
+}
 
 /* v1.9: 説明欄とキャラ一覧を分離。タップで次の行を押し隠したり、一覧を勝手にスクロールさせない。 */
-.random-player-choice{display:flex;align-items:center;gap:7px;margin:8px 0;color:#375545;font-size:13px;cursor:pointer}
-.random-player-choice[hidden]{display:none!important}.random-player-choice input{accent-color:#426b56;width:18px;height:18px}
-.random-player-active .character-option.selected{border-color:var(--line,#d9cbb1)!important;background:transparent!important;box-shadow:none!important}
-.random-player-active.selection-skill::before{content:"ランダム選出：試合開始までキャラ未確定";display:block;font-size:12px;font-weight:700;color:#426b56;margin:2px 0 5px}
-.poker-snacks{display:flex}.snack-tokens{display:block;font-size:14px;letter-spacing:2px;line-height:1.3}
-#pokerSnacks small{font-size:11px;color:#f5dfa1;display:block}
-#pokerRuleStatus{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
-#pokerRuleStatus.state-revolution{width:100%;box-sizing:border-box;margin:3px 0;gap:5px}#pokerRuleStatus.state-revolution span{padding:2px 6px;border:1px solid #f7b66d80;border-radius:10px;color:#fff1d7;font-size:11px;font-weight:700;background:#5f293b}
-.seat-points{margin-left:auto;font-size:11px;white-space:nowrap;color:#f5e6b8}.seat-points small{font-size:10px;font-weight:700}.delta-up{color:#f9de8b}.delta-down{color:#ffb7aa}
-@media(max-width:870px){
- .mobile-selection-preview{margin:4px 0 7px!important;padding:7px 9px!important;display:block!important;min-height:0!important;max-width:100%!important;height:110px;max-height:110px;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;font-size:12px;background:#fff8e8;border:1px solid #ded1b5;border-radius:8px}
- .mobile-selection-preview>div,.mobile-selection-preview .bond-preview{width:100%;box-sizing:border-box;display:block}.mobile-selection-preview small{display:block;line-height:1.35}.mobile-selection-preview .bond-preview{margin:4px 0;padding:4px 6px}.mobile-selection-preview .preview-guide{font-size:11px}
- .random-player-choice{font-size:12px;margin:4px 0}
- #gameTable.is-showdown{display:flex;flex-direction:column;min-height:0!important;height:auto!important;gap:5px;padding:8px}
- #gameTable.is-showdown .pot{flex:0 0 auto;min-height:0;margin:0;padding:3px 0;gap:2px}
- #gameTable.is-showdown #showdownPanel{order:1;margin:0;flex:0 0 auto}
- #gameTable.is-showdown #pokerVictory{order:2;margin:0}
- #gameTable.is-showdown #pokerRoundRanking{order:3;margin:0}
- #gameTable.is-showdown .player-zone{order:4;flex:0 0 auto;margin:0;padding:3px 0 0;border-top:0}
- #gameTable .showdown-seat{padding:4px 2px;min-width:0}
- #gameTable .seat-head{gap:3px;flex-wrap:wrap;justify-content:flex-start}
- #gameTable .seat-head strong{font-size:11px}.seat-points{font-size:10px}.seat-points small{font-size:9px}
- #gameTable .victory-portraits{min-height:0;padding:4px 6px;gap:5px}
- #gameTable .victory-avatar{width:32px;height:32px}
- #gameTable .victory-person{gap:0}
- #gameTable .round-ranking{margin:0;padding:4px}
- #gameTable .round-rank{padding:3px;gap:2px}
- #gameTable .round-rank img{width:22px;height:22px}
- #gameTable .round-rank strong,#gameTable .round-rank b,#gameTable .round-rank span{font-size:10px}
- #pokerRuleStatus.state-revolution span{font-size:10px;padding:2px 5px}#pokerRuleStatus.state-revolution{padding:4px;gap:3px}.snack-tokens{font-size:12px;letter-spacing:1px}
+.random-player-choice {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 8px 0;
+    color: #375545;
+    font-size: 13px;
+    cursor: pointer
 }
-.selection-skill.random-player-active > *{display:none!important}
-.selection-skill.random-player-active:before{margin:0}
 
-.random-preview-active > *{display:none!important}.random-preview-active::before{content:"試合開始時に神獣を抽選します。";display:block;color:#426b56;font-size:12px;font-weight:700}.mobile-selection-preview.random-preview-active{height:auto;min-height:34px!important}
+.random-player-choice[hidden] {
+    display: none !important
+}
+
+.random-player-choice input {
+    accent-color: #426b56;
+    width: 18px;
+    height: 18px
+}
+
+.random-player-active .character-option.selected {
+    border-color: var(--line, #d9cbb1) !important;
+    background: transparent !important;
+    box-shadow: none !important
+}
+
+.random-player-active.selection-skill::before {
+    content: "ランダム選出：試合開始までキャラ未確定";
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #426b56;
+    margin: 2px 0 5px
+}
+
+.poker-snacks {
+    display: flex
+}
+
+.snack-tokens {
+    display: block;
+    font-size: 14px;
+    letter-spacing: 2px;
+    line-height: 1.3
+}
+
+#pokerSnacks small {
+    font-size: 11px;
+    color: #f5dfa1;
+    display: block
+}
+
+#pokerRuleStatus {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    flex-wrap: wrap
+}
+
+#pokerRuleStatus.state-revolution {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 3px 0;
+    gap: 5px
+}
+
+#pokerRuleStatus.state-revolution span {
+    padding: 2px 6px;
+    border: 1px solid #f7b66d80;
+    border-radius: 10px;
+    color: #fff1d7;
+    font-size: 11px;
+    font-weight: 700;
+    background: #5f293b
+}
+
+.seat-points {
+    margin-left: auto;
+    font-size: 11px;
+    white-space: nowrap;
+    color: #f5e6b8
+}
+
+.seat-points small {
+    font-size: 10px;
+    font-weight: 700
+}
+
+.delta-up {
+    color: #f9de8b
+}
+
+.delta-down {
+    color: #ffb7aa
+}
+
+@media(max-width:870px) {
+    .mobile-selection-preview {
+        margin: 4px 0 7px !important;
+        padding: 7px 9px !important;
+        display: block !important;
+        min-height: 0 !important;
+        max-width: 100% !important;
+        height: 110px;
+        max-height: 110px;
+        overflow: auto;
+        overscroll-behavior: contain;
+        box-sizing: border-box;
+        font-size: 12px;
+        background: #fff8e8;
+        border: 1px solid #ded1b5;
+        border-radius: 8px
+    }
+
+    .mobile-selection-preview>div,
+    .mobile-selection-preview .bond-preview {
+        width: 100%;
+        box-sizing: border-box;
+        display: block
+    }
+
+    .mobile-selection-preview small {
+        display: block;
+        line-height: 1.35
+    }
+
+    .mobile-selection-preview .bond-preview {
+        margin: 4px 0;
+        padding: 4px 6px
+    }
+
+    .mobile-selection-preview .preview-guide {
+        font-size: 11px
+    }
+
+    .random-player-choice {
+        font-size: 12px;
+        margin: 4px 0
+    }
+
+    #gameTable.is-showdown {
+        display: flex;
+        flex-direction: column;
+        min-height: 0 !important;
+        height: auto !important;
+        gap: 5px;
+        padding: 8px
+    }
+
+    #gameTable.is-showdown .pot {
+        flex: 0 0 auto;
+        min-height: 0;
+        margin: 0;
+        padding: 3px 0;
+        gap: 2px
+    }
+
+    #gameTable.is-showdown #showdownPanel {
+        order: 1;
+        margin: 0;
+        flex: 0 0 auto
+    }
+
+    #gameTable.is-showdown #pokerVictory {
+        order: 2;
+        margin: 0
+    }
+
+    #gameTable.is-showdown #pokerRoundRanking {
+        order: 3;
+        margin: 0
+    }
+
+    #gameTable.is-showdown .player-zone {
+        order: 4;
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 3px 0 0;
+        border-top: 0
+    }
+
+    #gameTable .showdown-seat {
+        padding: 4px 2px;
+        min-width: 0
+    }
+
+    #gameTable .seat-head {
+        gap: 3px;
+        flex-wrap: wrap;
+        justify-content: flex-start
+    }
+
+    #gameTable .seat-head strong {
+        font-size: 11px
+    }
+
+    .seat-points {
+        font-size: 10px
+    }
+
+    .seat-points small {
+        font-size: 9px
+    }
+
+    #gameTable .victory-portraits {
+        min-height: 0;
+        padding: 4px 6px;
+        gap: 5px
+    }
+
+    #gameTable .victory-avatar {
+        width: 32px;
+        height: 32px
+    }
+
+    #gameTable .victory-person {
+        gap: 0
+    }
+
+    #gameTable .round-ranking {
+        margin: 0;
+        padding: 4px
+    }
+
+    #gameTable .round-rank {
+        padding: 3px;
+        gap: 2px
+    }
+
+    #gameTable .round-rank img {
+        width: 22px;
+        height: 22px
+    }
+
+    #gameTable .round-rank strong,
+    #gameTable .round-rank b,
+    #gameTable .round-rank span {
+        font-size: 10px
+    }
+
+    #pokerRuleStatus.state-revolution span {
+        font-size: 10px;
+        padding: 2px 5px
+    }
+
+    #pokerRuleStatus.state-revolution {
+        padding: 4px;
+        gap: 3px
+    }
+
+    .snack-tokens {
+        font-size: 12px;
+        letter-spacing: 1px
+    }
+}
+
+.selection-skill.random-player-active>* {
+    display: none !important
+}
+
+.selection-skill.random-player-active:before {
+    margin: 0
+}
+
+.random-preview-active>* {
+    display: none !important
+}
+
+.random-preview-active::before {
+    content: "試合開始時に神獣を抽選します。";
+    display: block;
+    color: #426b56;
+    font-size: 12px;
+    font-weight: 700
+}
+
+.mobile-selection-preview.random-preview-active {
+    height: auto;
+    min-height: 34px !important
+}
 
 /* 現在の能力状態。スマホでも画像や情報ドロワーを開かずに確認可能。 */
-.table-skill-status{display:flex;align-items:stretch;gap:5px;flex-wrap:wrap;min-width:0;flex-shrink:0}
-.table-skill-chip{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;padding:4px 7px;border-radius:7px;border:1px solid #d2dbc070;background:#24483b;color:#fff4dd;box-sizing:border-box}
-.table-skill-chip img{width:27px;height:27px;flex:0 0 27px;border-radius:50%;object-fit:contain;background:#fcf3df}
-.table-skill-chip>div{min-width:0;display:flex;flex-direction:column;gap:1px}
-.table-skill-chip strong{font-size:12px;line-height:1.15;overflow-wrap:anywhere}
-.table-skill-chip small{font-size:10px;line-height:1.2;overflow-wrap:anywhere;color:inherit;opacity:.92}
-.table-skill-chip.state-gold{background:#e6bc72;border-color:#ffe3a5;color:#4e351d}
-.table-skill-chip.state-silver{background:#d8e5ec;border-color:#f1f7fd;color:#304859}
-.table-skill-chip.state-siblings{background:#f0e0ba;border-color:#f9e9c4;color:#58442c}
-.table-skill-chip.state-dark{background:#493754;border-color:#c5a5d7;color:#f2dbff}
-@media(max-width:870px){
- .table-skill-status{gap:4px;flex-wrap:wrap}
- .table-skill-chip{gap:4px;padding:4px 5px;flex:0 1 auto}
- .table-skill-chip img{width:24px;height:24px;flex-basis:24px}
- .table-skill-chip strong{font-size:11px}.table-skill-chip small{font-size:10px}
+.table-skill-status {
+    display: flex;
+    align-items: stretch;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-width: 0;
+    flex-shrink: 0
+}
+
+.table-skill-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 7px;
+    border-radius: 7px;
+    border: 1px solid #d2dbc070;
+    background: #24483b;
+    color: #fff4dd;
+    box-sizing: border-box
+}
+
+.table-skill-chip img {
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: #fcf3df
+}
+
+.table-skill-chip>div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px
+}
+
+.table-skill-chip strong {
+    font-size: 12px;
+    line-height: 1.15;
+    overflow-wrap: anywhere
+}
+
+.table-skill-chip small {
+    font-size: 10px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    color: inherit;
+    opacity: .92
+}
+
+.table-skill-chip.state-gold {
+    background: #e6bc72;
+    border-color: #ffe3a5;
+    color: #4e351d
+}
+
+.table-skill-chip.state-silver {
+    background: #d8e5ec;
+    border-color: #f1f7fd;
+    color: #304859
+}
+
+.table-skill-chip.state-siblings {
+    background: #f0e0ba;
+    border-color: #f9e9c4;
+    color: #58442c
+}
+
+.table-skill-chip.state-dark {
+    background: #493754;
+    border-color: #c5a5d7;
+    color: #f2dbff
+}
+
+@media(max-width:870px) {
+    .table-skill-status {
+        gap: 4px;
+        flex-wrap: wrap
+    }
+
+    .table-skill-chip {
+        gap: 4px;
+        padding: 4px 5px;
+        flex: 0 1 auto
+    }
+
+    .table-skill-chip img {
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px
+    }
+
+    .table-skill-chip strong {
+        font-size: 11px
+    }
+
+    .table-skill-chip small {
+        font-size: 10px
+    }
 }
 
 /* 指定数字の選択はスマホでも押せる小さなグリッドにする。 */
-.df-bomb-ranks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;min-width:0}
-.df-bomb-ranks button{min-width:0;padding:8px 3px;font-size:14px;min-height:37px}
-@media(max-width:380px){.df-bomb-ranks{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.df-bomb-ranks {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    min-width: 0
+}
+
+.df-bomb-ranks button {
+    min-width: 0;
+    padding: 8px 3px;
+    font-size: 14px;
+    min-height: 37px
+}
+
+@media(max-width:380px) {
+    .df-bomb-ranks {
+        grid-template-columns: repeat(5, minmax(0, 1fr))
+    }
+}

@@ -1,0 +1,771 @@
+.bj-table {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0
+}
+
+.bj-phase {
+    padding: 13px 10px;
+    border-radius: 12px;
+    text-align: center;
+    background: #24483c;
+    color: #ffe5a9;
+    font-weight: bold
+}
+
+.bj-seat {
+    border: 1px solid #adc7b448;
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 0;
+    background: #24483b36
+}
+
+.bj-seat.bj-current {
+    border: 2px solid #f7d58c;
+    background: #ffffff12;
+    padding: 11px
+}
+
+.bj-seat.bj-dealer {
+    background: #284a40;
+    text-align: center
+}
+
+.bj-seat-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    font-size: 13px
+}
+
+.bj-seat-header .avatar {
+    width: 30px;
+    height: 30px
+}
+
+.bj-seat-header strong {
+    flex: 1;
+    text-align: left
+}
+
+.bj-seat-header .bj-tag {
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #f2d597;
+    color: #3a3629;
+    font-size: 11px
+}
+
+.bj-players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px
+}
+
+.bj-cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 60px;
+    align-items: center
+}
+
+.bj-card {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 60px;
+    background: #fff9eb;
+    color: #302b25;
+    border: 1px solid #cabea5;
+    border-radius: 5px;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 19px;
+    box-shadow: 0 2px 0 #25362c44;
+    overflow: hidden
+}
+
+.bj-card.red {
+    color: #b34c4b
+}
+
+.bj-card img {
+    width: 82%;
+    height: 75%;
+    object-fit: contain
+}
+
+.bj-card .bj-corner {
+    position: absolute;
+    left: 3px;
+    top: 2px;
+    font-size: 10px;
+    line-height: 1;
+    z-index: 1
+}
+
+.bj-card.bj-back {
+    background: repeating-linear-gradient(45deg, #365b4c 0 4px, #49735f 4px 8px);
+    border: 2px solid #e8d7b4;
+    color: #fff0c8;
+    font-size: 23px
+}
+
+.bj-hand .bj-card {
+    width: 68px;
+    height: 96px;
+    font-size: 29px
+}
+
+.bj-seat-foot {
+    text-align: center;
+    font-size: 12px;
+    color: #f4ecd7;
+    margin-top: 8px
+}
+
+.bj-result {
+    background: #eee2c8;
+    color: #352f25;
+    border-radius: 12px;
+    padding: 14px;
+    line-height: 1.8
+}
+
+.bj-result h2 {
+    margin: 0
+}
+
+.bj-result-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid #d2c2a5;
+    padding: 5px 0
+}
+
+.bj-positive {
+    color: #357a56;
+    font-weight: bold
+}
+
+.bj-negative {
+    color: #b44444;
+    font-weight: bold
+}
+
+.bj-private {
+    font-size: 13px;
+    text-align: center;
+    color: #f6deac
+}
+
+.bj-catalog {
+    margin-top: 16px
+}
+
+.bj-catalog summary {
+    cursor: pointer;
+    font-weight: bold
+}
+
+.bj-catalog #bjCatalog {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 10px;
+    margin-top: 12px
+}
+
+.bj-catalog-item {
+    border: 1px solid #d7ccb4;
+    border-radius: 9px;
+    padding: 10px;
+    background: #fbf6e9
+}
+
+.bj-catalog-item p {
+    margin: 6px 0;
+    font-size: 12px;
+    line-height: 1.6
+}
+
+.bj-catalog-item .avatar {
+    vertical-align: middle;
+    width: 28px;
+    height: 28px;
+    margin-right: 5px
+}
+
+.bj-role-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 8px
+}
+
+@media(max-width:600px) {
+    .bj-players {
+        gap: 6px
+    }
+
+    .bj-seat {
+        padding: 7px
+    }
+
+    .bj-seat.bj-current {
+        padding: 6px
+    }
+
+    .bj-card {
+        width: 32px;
+        height: 46px;
+        font-size: 15px
+    }
+
+    .bj-hand .bj-card {
+        width: 53px;
+        height: 75px;
+        font-size: 23px
+    }
+
+    .bj-seat-header {
+        font-size: 11px
+    }
+
+    .bj-seat-header .avatar {
+        width: 24px;
+        height: 24px
+    }
+
+    .bj-seat-header .bj-tag {
+        font-size: 10px;
+        padding: 2px 4px
+    }
+}
+
+.bj-board-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    min-width: 0
+}
+
+.bj-board-area .rule-flash {
+    min-height: 140px
+}
+
+.bj-hand-groups {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap
+}
+
+.bj-hand-group {
+    flex: 1;
+    min-width: 0
+}
+
+.bj-hand-groups:has(.bj-hand-label) .bj-hand-group {
+    border: 1px solid #aec0ad4d;
+    border-radius: 8px;
+    padding: 5px;
+    min-width: 85px
+}
+
+.bj-hand-groups:has(.bj-hand-label) .bj-active-hand {
+    border-color: #f5d79a;
+    background: #f5d79a17
+}
+
+.bj-hand-label {
+    color: #ffe3a8;
+    font-size: 11px;
+    text-align: center;
+    margin-bottom: 4px;
+    font-weight: bold
+}
+
+.bj-double-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #ffedc9;
+    font-size: 12px
+}
+
+.bj-double-choice select {
+    padding: 7px;
+    border-radius: 6px;
+    background: #fff9ed;
+    color: #302b25;
+    border: 1px solid #c9b99e
+}
+
+.bj-result-row small {
+    display: block;
+    font-size: 11px
+}
+
+.bj-result-row .avatar {
+    width: 26px;
+    height: 26px;
+    vertical-align: middle
+}
+
+.bj-result-detail {
+    font-size: 12px;
+    color: #5c5544;
+    padding: 0 0 4px 32px
+}
+
+.bj-result-summary {
+    text-align: center;
+    margin: 8px 0;
+    font-weight: bold
+}
+
+.bj-rules-options {
+    margin: 6px 0 14px
+}
+
+.bj-rules-options summary {
+    cursor: pointer;
+    font-weight: bold
+}
+
+.bj-table .df-my-zone {
+    min-width: 0
+}
+
+.bj-table .df-controls {
+    flex-wrap: wrap
+}
+
+@media(max-width:600px) {
+    .bj-hand-group {
+        min-width: 85px
+    }
+
+    .bj-hand-groups {
+        gap: 4px
+    }
+
+    .bj-hand-groups:has(.bj-hand-label) .bj-hand-group {
+        border-radius: 6px;
+        padding: 3px
+    }
+
+    .bj-result-detail {
+        padding-left: 15px
+    }
+
+    .bj-result-summary {
+        font-size: 12px
+    }
+}
+
+.bj-target-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 100%;
+    color: #ffedc9;
+    font-size: 12px;
+    min-width: 0;
+    text-align: left
+}
+
+.bj-target-choice select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 9px;
+    border-radius: 7px;
+    background: #fff9ed;
+    color: #302b25;
+    border: 1px solid #c9b99e;
+    font: inherit;
+    font-size: 14px
+}
+
+.bj-risk-tag {
+    display: inline-block;
+    margin-left: 3px;
+    padding: 2px 5px;
+    border: 1px solid #efc179;
+    border-radius: 5px;
+    background: #704431;
+    color: #ffe7b5;
+    font-weight: bold;
+    white-space: nowrap
+}
+
+.bj-change-tag {
+    display: inline-block;
+    margin-left: 3px;
+    padding: 2px 5px;
+    border: 1px solid #c2b4e3;
+    border-radius: 5px;
+    background: #51446c;
+    color: #f4e9ff;
+    font-size: 11px;
+    white-space: nowrap
+}
+
+/* 状態はカード・ハンド・席の3箇所で表現し、スプリットは各ハンドを独立して強調する。 */
+.bj-hand-group {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 5px;
+    box-sizing: border-box
+}
+
+.bj-seat.bj-seat-bust {
+    background: #4a5050;
+    border-color: #858d8b;
+    box-shadow: inset 0 0 0 1px #b2b7b52c
+}
+
+.bj-seat-bust .bj-seat-header .avatar {
+    filter: grayscale(1);
+    opacity: .78
+}
+
+.bj-seat-bust .bj-seat-header .bj-tag {
+    background: #c3c8c5;
+    color: #343a38
+}
+
+.bj-hand-groups .bj-hand-group.bj-hand-bust {
+    background: #4d5352;
+    border-color: #8a918f
+}
+
+.bj-hand-bust .bj-card {
+    filter: grayscale(1);
+    background: #d0d3d0;
+    color: #444b49;
+    border-color: #8a908d;
+    box-shadow: none
+}
+
+.bj-hand-bust .bj-card img {
+    opacity: .65
+}
+
+.bj-hand-bust .bj-seat-foot {
+    color: #f0f0ed
+}
+
+.bj-seat.bj-seat-natural {
+    background: linear-gradient(140deg, #5a5330, #294939 75%);
+    border-color: #ffd788;
+    box-shadow: 0 0 13px #f7c87060, inset 0 0 0 1px #ffe2a16b
+}
+
+.bj-hand-groups .bj-hand-group.bj-hand-natural {
+    background: linear-gradient(145deg, #65572f, #38503e);
+    border-color: #fbd88a;
+    box-shadow: inset 0 0 12px #ffe3a23b
+}
+
+.bj-hand-natural .bj-card {
+    border: 2px solid #f8ce79;
+    background: #fff8e5;
+    box-shadow: 0 0 9px #ffdf927a
+}
+
+.bj-hand-groups .bj-hand-group.bj-hand-twentyone {
+    border-color: #91c8ae;
+    background: #49765e36
+}
+
+.bj-hand-groups .bj-hand-group.bj-hand-surrender {
+    background: #786e5480;
+    border: 1px dashed #d4c4a4
+}
+
+.bj-state-banner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    margin: 0 0 6px;
+    padding: 3px 5px;
+    border-radius: 5px;
+    font-size: 12px;
+    line-height: 1.25;
+    letter-spacing: .04em;
+    text-align: center
+}
+
+.bj-state-bust {
+    background: #343a3a;
+    color: #f3f4f2;
+    border: 1px solid #979e9c
+}
+
+.bj-state-natural {
+    background: linear-gradient(105deg, #e6b956, #fff0b8, #e6b956);
+    color: #4f3513;
+    border: 1px solid #ffe8a5;
+    box-shadow: 0 0 9px #f8cd6e70;
+    text-shadow: 0 1px #fff8dd;
+    font-weight: 900
+}
+
+.bj-state-twentyone {
+    background: #c0e4c9;
+    color: #244d3c
+}
+
+.bj-state-surrender {
+    background: #d4c6aa;
+    color: #514735
+}
+
+.bj-own-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 100%;
+    color: #ffedc9;
+    font-size: 12px;
+    min-width: 0;
+    text-align: left
+}
+
+.bj-own-choice select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 9px;
+    border-radius: 7px;
+    background: #fff9ed;
+    color: #302b25;
+    border: 1px solid #c9b99e;
+    font: inherit;
+    font-size: 14px
+}
+
+.bj-own-choice select:disabled,
+.bj-target-choice select:disabled {
+    opacity: .55
+}
+
+.bj-skill-tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 5px 0
+}
+
+.bj-skill-tag {
+    font-size: 10px;
+    padding: 2px 5px;
+    border: 1px solid #c9c1aa;
+    border-radius: 4px;
+    background: #eae3d0;
+    color: #554a38;
+    line-height: 1.3
+}
+
+@media(max-width:600px) {
+    .bj-hand-group {
+        padding: 4px
+    }
+
+    .bj-state-banner {
+        font-size: 10px;
+        gap: 3px;
+        padding: 4px 3px;
+        letter-spacing: 0
+    }
+
+    .bj-hand-natural .bj-card {
+        border-width: 1px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .bj-state-banner,
+    .bj-hand-group {
+        animation: none
+    }
+}
+
+.bj-card.bj-exchange-selectable {
+    cursor: pointer;
+    outline: 2px dashed #edcd83;
+    outline-offset: 1px;
+    touch-action: manipulation
+}
+
+.bj-card.bj-exchange-selectable:focus-visible {
+    outline: 3px solid #aeead0
+}
+
+.bj-card.bj-exchange-selected {
+    outline: 3px solid #f4d36d;
+    outline-offset: 2px;
+    box-shadow: 0 0 10px #ffc75a
+}
+
+/* 発動方式と効果の色は独立。文字・枠・背景を十分に区別する。 */
+.bj-skill-tags .bj-skill-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 650;
+    padding: 3px 5px;
+    border-width: 1px;
+    border-style: solid;
+    line-height: 1.25;
+    white-space: normal
+}
+
+.bj-skill-tag.bj-tag-active {
+    background: #dce9fa;
+    border-color: #84a8dc;
+    color: #214a81
+}
+
+.bj-skill-tag.bj-tag-auto {
+    background: #e4e1f8;
+    border-color: #a99cdb;
+    color: #4c3a83
+}
+
+.bj-skill-tag.bj-tag-attack {
+    background: #f7dbdb;
+    border-color: #d38c8b;
+    color: #852d32
+}
+
+.bj-skill-tag.bj-tag-risk {
+    background: #ffe3ca;
+    border-color: #e4a366;
+    color: #864917
+}
+
+.bj-skill-tag.bj-tag-rescue {
+    background: #d9eee1;
+    border-color: #8ab99c;
+    color: #245f3f
+}
+
+.bj-skill-tag.bj-tag-exchange {
+    background: #d3edf0;
+    border-color: #79b7bc;
+    color: #20595f
+}
+
+.bj-skill-tag.bj-tag-info {
+    background: #e5ddf4;
+    border-color: #b39bd7;
+    color: #5c3e83
+}
+
+.bj-skill-tag.bj-tag-boost {
+    background: #fbe8b7;
+    border-color: #dab65d;
+    color: #705015
+}
+
+.bj-skill-tag.bj-tag-control {
+    background: #e0e8f2;
+    border-color: #9facc2;
+    color: #3f526b
+}
+
+.bj-skill-tag.bj-tag-position {
+    background: #ede8f6;
+    border-color: #bdb0d4;
+    color: #584774
+}
+
+.bj-skill-tag.bj-tag-limit {
+    background: #eee8d8;
+    border-color: #baac8b;
+    color: #655333
+}
+
+.bj-score-tag {
+    display: inline-block;
+    margin-left: 3px;
+    padding: 2px 5px;
+    border: 1px solid #f2cd7d;
+    border-radius: 5px;
+    background: #79591d;
+    color: #fff1c9;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap
+}
+
+.bj-own-choice select.bj-fixed-card:disabled {
+    opacity: 1;
+    background: #f8edcc;
+    color: #654b20;
+    border-color: #c69a44
+}
+
+/* ルールの破壊・代償・復活を盤面でも区別する。 */
+.bj-skill-tag.bj-tag-chaos {
+    background: #e9d4f3;
+    border-color: #a977bc;
+    color: #63347a
+}
+
+.bj-forced-tag,
+.bj-change-tag.bj-broken-tag,
+.bj-change-tag.bj-revive-tag {
+    display: inline-block;
+    border-radius: 5px;
+    padding: 3px 5px;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.25
+}
+
+.bj-forced-tag,
+.bj-change-tag.bj-broken-tag {
+    background: #f9d8d3;
+    color: #812b31;
+    border: 1px solid #e19994
+}
+
+.bj-change-tag.bj-revive-tag {
+    background: #d1f2d4;
+    color: #245737;
+    border: 1px solid #90d2a0
+}
+
+.bj-hand-groups .bj-hand-group.bj-hand-failed {
+    background: #583b46;
+    border-color: #c78c9d
+}
+
+.bj-hand-failed .bj-card {
+    filter: saturate(.35);
+    opacity: .75
+}
+
+.bj-state-failed {
+    background: #f4d1d8;
+    color: #762d46;
+    border: 1px solid #c98a9b
+}

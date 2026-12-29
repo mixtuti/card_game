@@ -1,4 +1,153 @@
-.sn-target{display:flex;align-items:center;justify-content:center;gap:25px;padding:7px;border:1px solid #d8c48b40;border-radius:10px;background:#244f3d80}.sn-target>div{display:flex;flex-direction:column;align-items:center;gap:4px;color:#f4e1af;font-size:12px}.sn-target strong{font-size:33px;color:#ffdd83}.sn-target small{font-size:10px}.sn-target .df-card{width:50px;height:70px}.sn-shown{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:4px}.sn-reveal{display:flex;flex-direction:column;align-items:center;border:1px solid #b6c2a94d;border-radius:9px;padding:5px;gap:4px;font-size:11px;text-align:center}.sn-reveal .df-card{width:42px;height:59px}.sn-reveal .turn-portrait img{width:25px;height:25px}.sn-reveal .turn-portrait{flex-direction:column;gap:2px}.sn-reveal.collide{background:#7a454333;color:#ffd0b7}.sn-reveal.winner{border-color:#f2d584;background:#e8bc3c24}.sn-reveal small{font-size:10px}.sn-game-art{background:radial-gradient(ellipse,#e6b980,#996b42)}@media(max-width:870px){.sn-target{gap:15px;padding:4px}.sn-target .df-card{width:40px;height:56px}.sn-target strong{font-size:25px}.sn-reveal{padding:3px;font-size:10px}.sn-reveal .df-card{width:35px;height:50px}.sn-reveal .turn-portrait img{width:21px;height:21px}.sn-shown{grid-template-columns:repeat(5,minmax(0,1fr))}.sn-reveal small{font-size:9px}.sn-reveal .turn-portrait{font-size:10px}}
-#snLog li small{display:block;margin-top:3px;color:#665b48;font-size:11px}#snHand button:disabled{opacity:.45;cursor:not-allowed}#snIntel{color:#f0d48e}#snPeekTargets{display:grid;gap:6px}
+.sn-target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    padding: 7px;
+    border: 1px solid #d8c48b40;
+    border-radius: 10px;
+    background: #244f3d80
+}
 
-.sn-target strong.sn-pot-high{color:#ffe294;text-shadow:0 0 14px #f8cb6780}
+.sn-target>div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: #f4e1af;
+    font-size: 12px
+}
+
+.sn-target strong {
+    font-size: 33px;
+    color: #ffdd83
+}
+
+.sn-target small {
+    font-size: 10px
+}
+
+.sn-target .df-card {
+    width: 50px;
+    height: 70px
+}
+
+.sn-shown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 4px
+}
+
+.sn-reveal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid #b6c2a94d;
+    border-radius: 9px;
+    padding: 5px;
+    gap: 4px;
+    font-size: 11px;
+    text-align: center
+}
+
+.sn-reveal .df-card {
+    width: 42px;
+    height: 59px
+}
+
+.sn-reveal .turn-portrait img {
+    width: 25px;
+    height: 25px
+}
+
+.sn-reveal .turn-portrait {
+    flex-direction: column;
+    gap: 2px
+}
+
+.sn-reveal.collide {
+    background: #7a454333;
+    color: #ffd0b7
+}
+
+.sn-reveal.winner {
+    border-color: #f2d584;
+    background: #e8bc3c24
+}
+
+.sn-reveal small {
+    font-size: 10px
+}
+
+.sn-game-art {
+    background: radial-gradient(ellipse, #e6b980, #996b42)
+}
+
+@media(max-width:870px) {
+    .sn-target {
+        gap: 15px;
+        padding: 4px
+    }
+
+    .sn-target .df-card {
+        width: 40px;
+        height: 56px
+    }
+
+    .sn-target strong {
+        font-size: 25px
+    }
+
+    .sn-reveal {
+        padding: 3px;
+        font-size: 10px
+    }
+
+    .sn-reveal .df-card {
+        width: 35px;
+        height: 50px
+    }
+
+    .sn-reveal .turn-portrait img {
+        width: 21px;
+        height: 21px
+    }
+
+    .sn-shown {
+        grid-template-columns: repeat(5, minmax(0, 1fr))
+    }
+
+    .sn-reveal small {
+        font-size: 9px
+    }
+
+    .sn-reveal .turn-portrait {
+        font-size: 10px
+    }
+}
+
+#snLog li small {
+    display: block;
+    margin-top: 3px;
+    color: #665b48;
+    font-size: 11px
+}
+
+#snHand button:disabled {
+    opacity: .45;
+    cursor: not-allowed
+}
+
+#snIntel {
+    color: #f0d48e
+}
+
+#snPeekTargets {
+    display: grid;
+    gap: 6px
+}
+
+.sn-target strong.sn-pot-high {
+    color: #ffe294;
+    text-shadow: 0 0 14px #f8cb6780
+}

@@ -1,0 +1,41 @@
+ .ps-config,
+ .ps-panel {
+     margin: 10px 0;
+     padding: 12px;
+     border: 1px solid #b8a16d;
+     border-radius: 10px;
+     background: var(--panel, #fff8e8);
+     color: #343326
+ }
+
+ .ps-config select {
+     max-width: 100%;
+     margin: 5px
+ }
+
+ .ps-panel[hidden] {
+     display: none !important
+ }
+
+ .ps-panel p {
+     margin: 5px 0
+ }
+
+ .ps-panel button {
+     margin: 4px
+ }
+
+ .ps-legal {
+     outline: 2px solid #71a98a;
+     outline-offset: 1px
+ }
+
+ .ps-best {
+     outline: 3px solid #e4ad35 !important;
+     outline-offset: 2px;
+     box-shadow: 0 0 8px #e4ad35
+ }
+
+ .ps-panel small {
+     display: block
+ }

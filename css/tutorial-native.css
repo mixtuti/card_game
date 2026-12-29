@@ -1,44 +1,442 @@
 /* 本番の盤面・手札・操作部品のCSSは変更しない。進行ガイドだけを追加する。 */
-.native-tutorial-guide{margin:0 0 14px;padding:12px 16px;border:1px solid #bcaa80;background:#fff9e8;color:#38362d}
-.native-tutorial-top,.native-tutorial-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.native-tutorial-top{justify-content:space-between;color:#416253}
-.native-tutorial-message{color:#38362d;font-weight:600;line-height:1.55;margin:8px 0}
-.native-tutorial-error{margin:4px 0;color:#a14b43;font-size:.85rem}
-.native-tutorial-error:empty{display:none}
-.native-tutorial-actions a{display:inline-flex;align-items:center;text-decoration:none}
-.native-tutorial-custom{margin-top:9px;font-size:.8rem}
-.native-tutorial-custom label{display:block;margin-top:6px}
-.native-tutorial-custom input{max-width:100%}
-.native-tutorial-guide[data-stage=feedback]{border-color:#77947b;background:#f2f5e7}
-.native-tutorial-guide[data-stage=opponent]{border-color:#b89561;background:#fff1cf}
-.native-tutorial-guide[data-stage=done]{border-color:#cfac69;background:#fff1cf}
-.native-tutorial-guide [hidden]{display:none!important}
-@media(max-width:600px){.native-tutorial-guide{padding:9px 11px;margin-bottom:10px}.native-tutorial-message{font-size:.9rem}.native-tutorial-actions button,.native-tutorial-actions a{min-height:34px;font-size:.8rem}}
+.native-tutorial-guide {
+    margin: 0 0 14px;
+    padding: 12px 16px;
+    border: 1px solid #bcaa80;
+    background: #fff9e8;
+    color: #38362d
+}
 
-.native-tutorial-guide .small,.native-tutorial-guide summary,.native-tutorial-guide label{color:#526553}.native-tutorial-guide .ghost{color:#385749;border-color:#c9bea5;background:#faf4e4}
+.native-tutorial-top,
+.native-tutorial-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+.native-tutorial-top {
+    justify-content: space-between;
+    color: #416253
+}
+
+.native-tutorial-message {
+    color: #38362d;
+    font-weight: 600;
+    line-height: 1.55;
+    margin: 8px 0
+}
+
+.native-tutorial-error {
+    margin: 4px 0;
+    color: #a14b43;
+    font-size: .85rem
+}
+
+.native-tutorial-error:empty {
+    display: none
+}
+
+.native-tutorial-actions a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none
+}
+
+.native-tutorial-custom {
+    margin-top: 9px;
+    font-size: .8rem
+}
+
+.native-tutorial-custom label {
+    display: block;
+    margin-top: 6px
+}
+
+.native-tutorial-custom input {
+    max-width: 100%
+}
+
+.native-tutorial-guide[data-stage=feedback] {
+    border-color: #77947b;
+    background: #f2f5e7
+}
+
+.native-tutorial-guide[data-stage=opponent] {
+    border-color: #b89561;
+    background: #fff1cf
+}
+
+.native-tutorial-guide[data-stage=done] {
+    border-color: #cfac69;
+    background: #fff1cf
+}
+
+.native-tutorial-guide [hidden] {
+    display: none !important
+}
+
+@media(max-width:600px) {
+    .native-tutorial-guide {
+        padding: 9px 11px;
+        margin-bottom: 10px
+    }
+
+    .native-tutorial-message {
+        font-size: .9rem
+    }
+
+    .native-tutorial-actions button,
+    .native-tutorial-actions a {
+        min-height: 34px;
+        font-size: .8rem
+    }
+}
+
+.native-tutorial-guide .small,
+.native-tutorial-guide summary,
+.native-tutorial-guide label {
+    color: #526553
+}
+
+.native-tutorial-guide .ghost {
+    color: #385749;
+    border-color: #c9bea5;
+    background: #faf4e4
+}
 
 /* チュートリアル入口だけのカードレイアウト。収集用の小さなアイコングリッドは使用しない。 */
-.tutorial-menu{max-width:1160px;margin:0 auto;padding-top:18px}
-.tutorial-menu-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:12px 0 20px}
-.tutorial-menu-head h1{font-size:clamp(30px,4vw,48px);line-height:1.2;margin:6px 0 12px;color:#423b2c}
-.tutorial-menu-head p{margin:0;color:#766b58;line-height:1.65}.tutorial-menu-head .kicker{font-size:12px}
-.tutorial-menu-portraits{display:flex;flex-shrink:0;align-items:center;padding-right:8px}
-.tutorial-menu-portraits img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:4px solid #fff7e4;box-shadow:0 2px 5px #6e5b3220;margin-left:-10px}
-.tutorial-menu-note{border-radius:11px;padding:12px 15px;background:#f5edd8;border:1px solid #d9c9a8;color:#6e624d;line-height:1.6;font-size:13px;margin-bottom:18px}
-.tutorial-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
-.tutorial-game-card{min-width:0;display:flex;flex-direction:column;border:1px solid #d6c6a7;border-radius:16px;overflow:hidden;background:#fff9ea;box-shadow:0 4px 14px #5b4b2610}
-.tutorial-game-art{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 16px;min-height:96px;color:#fff8e6;background:linear-gradient(125deg,#315746,#4c7862)}
-.tutorial-game-art h2{font-size:clamp(18px,2vw,23px);margin:0;text-align:left;line-height:1.25;word-break:normal;color:inherit}
-.art-df{background:linear-gradient(120deg,#805146,#aa765c)}.art-seven{background:linear-gradient(120deg,#42676d,#689193)}.art-bridge{background:linear-gradient(120deg,#6e6e4c,#939065)}.art-snack{background:linear-gradient(120deg,#8e6946,#b9905e)}.art-sweets{background:linear-gradient(120deg,#745b80,#a78ca5)}
-.tutorial-card-fan{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:93px;min-height:66px;padding:5px;isolation:isolate}
-.tutorial-card-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #e4cdab;background:#fdf8e8;border-radius:5px;width:35px;height:52px;box-shadow:0 2px 5px #142e2950;color:#393b30;font-weight:700;font-size:16px;transform:rotate(-12deg);margin-right:-10px}
-.tutorial-card-tile:nth-child(2){transform:translateY(-6px)}.tutorial-card-tile:nth-child(3){transform:rotate(12deg);margin-right:0}.tutorial-card-tile.red{color:#ac5752}.tutorial-card-tile small{font-size:11px;font-weight:600}
-.tutorial-card-body{display:flex;flex:1;flex-direction:column;padding:15px;gap:14px}
-.tutorial-learning-row{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}.tutorial-learning-row p{margin:0;line-height:1.65;font-size:13px;color:#61594a;overflow-wrap:anywhere;flex:1}
-.skill-learning-row{border-top:1px solid #e1d3ba;padding-top:13px}
-.tutorial-skill-person{display:flex;align-items:center;gap:8px;min-height:48px}.tutorial-skill-person img{width:44px;height:44px;object-fit:cover;flex-shrink:0;border-radius:50%;border:1px solid #d4b985;background:#fff5e1}.tutorial-skill-person strong{font-size:13px;line-height:1.4;color:#3f5d4d;display:block}.tutorial-skill-person small{font-size:11px;color:#7b6c55;display:block;margin-top:3px}
-.tutorial-menu-button{border:1px solid #416753;background:#416753;color:#fff9e9;text-decoration:none!important;display:block;text-align:center;border-radius:8px;padding:11px 8px;line-height:1.4;font-size:13px;font-weight:700;box-sizing:border-box;margin-top:auto}.tutorial-menu-button:visited{color:#fff9e9}.tutorial-menu-button.secondary{border:1px solid #d5bf98;background:#f0e5ce;color:#5b4e38}.tutorial-menu-button.secondary:visited{color:#5b4e38}.tutorial-menu-button:hover{filter:brightness(1.06)}.tutorial-menu-button:focus-visible{outline:3px solid #d4ac62;outline-offset:2px}
-@media(max-width:900px){.tutorial-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:570px){.tutorial-menu-grid{grid-template-columns:minmax(0,1fr);gap:12px}.tutorial-menu{padding:12px 10px}.tutorial-menu-head{gap:5px;align-items:flex-start;margin:8px 0 15px}.tutorial-menu-portraits img{width:37px;height:37px;border-width:2px;margin-left:-7px}.tutorial-game-art{min-height:76px;padding:10px 16px;justify-content:flex-start}.tutorial-menu-note{font-size:12px}.tutorial-card-body{padding:12px;gap:12px}.tutorial-learning-row p{font-size:13px}}
+.tutorial-menu {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding-top: 18px
+}
 
-.native-tutorial-guide .native-tutorial-actions a.primary{color:#fff9e9;background:#416753;border:1px solid #416753;border-radius:8px;padding:8px 12px}.native-tutorial-guide .native-tutorial-actions a.primary:visited{color:#fff9e9}
+.tutorial-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 12px 0 20px
+}
+
+.tutorial-menu-head h1 {
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.2;
+    margin: 6px 0 12px;
+    color: #423b2c
+}
+
+.tutorial-menu-head p {
+    margin: 0;
+    color: #766b58;
+    line-height: 1.65
+}
+
+.tutorial-menu-head .kicker {
+    font-size: 12px
+}
+
+.tutorial-menu-portraits {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding-right: 8px
+}
+
+.tutorial-menu-portraits img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #fff7e4;
+    box-shadow: 0 2px 5px #6e5b3220;
+    margin-left: -10px
+}
+
+.tutorial-menu-note {
+    border-radius: 11px;
+    padding: 12px 15px;
+    background: #f5edd8;
+    border: 1px solid #d9c9a8;
+    color: #6e624d;
+    line-height: 1.6;
+    font-size: 13px;
+    margin-bottom: 18px
+}
+
+.tutorial-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch
+}
+
+.tutorial-game-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #d6c6a7;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff9ea;
+    box-shadow: 0 4px 14px #5b4b2610
+}
+
+.tutorial-game-art {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px;
+    min-height: 96px;
+    color: #fff8e6;
+    background: linear-gradient(125deg, #315746, #4c7862)
+}
+
+.tutorial-game-art h2 {
+    font-size: clamp(18px, 2vw, 23px);
+    margin: 0;
+    text-align: left;
+    line-height: 1.25;
+    word-break: normal;
+    color: inherit
+}
+
+.art-df {
+    background: linear-gradient(120deg, #805146, #aa765c)
+}
+
+.art-seven {
+    background: linear-gradient(120deg, #42676d, #689193)
+}
+
+.art-bridge {
+    background: linear-gradient(120deg, #6e6e4c, #939065)
+}
+
+.art-snack {
+    background: linear-gradient(120deg, #8e6946, #b9905e)
+}
+
+.art-sweets {
+    background: linear-gradient(120deg, #745b80, #a78ca5)
+}
+
+.tutorial-card-fan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 93px;
+    min-height: 66px;
+    padding: 5px;
+    isolation: isolate
+}
+
+.tutorial-card-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e4cdab;
+    background: #fdf8e8;
+    border-radius: 5px;
+    width: 35px;
+    height: 52px;
+    box-shadow: 0 2px 5px #142e2950;
+    color: #393b30;
+    font-weight: 700;
+    font-size: 16px;
+    transform: rotate(-12deg);
+    margin-right: -10px
+}
+
+.tutorial-card-tile:nth-child(2) {
+    transform: translateY(-6px)
+}
+
+.tutorial-card-tile:nth-child(3) {
+    transform: rotate(12deg);
+    margin-right: 0
+}
+
+.tutorial-card-tile.red {
+    color: #ac5752
+}
+
+.tutorial-card-tile small {
+    font-size: 11px;
+    font-weight: 600
+}
+
+.tutorial-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 15px;
+    gap: 14px
+}
+
+.tutorial-learning-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-width: 0
+}
+
+.tutorial-learning-row p {
+    margin: 0;
+    line-height: 1.65;
+    font-size: 13px;
+    color: #61594a;
+    overflow-wrap: anywhere;
+    flex: 1
+}
+
+.skill-learning-row {
+    border-top: 1px solid #e1d3ba;
+    padding-top: 13px
+}
+
+.tutorial-skill-person {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px
+}
+
+.tutorial-skill-person img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid #d4b985;
+    background: #fff5e1
+}
+
+.tutorial-skill-person strong {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #3f5d4d;
+    display: block
+}
+
+.tutorial-skill-person small {
+    font-size: 11px;
+    color: #7b6c55;
+    display: block;
+    margin-top: 3px
+}
+
+.tutorial-menu-button {
+    border: 1px solid #416753;
+    background: #416753;
+    color: #fff9e9;
+    text-decoration: none !important;
+    display: block;
+    text-align: center;
+    border-radius: 8px;
+    padding: 11px 8px;
+    line-height: 1.4;
+    font-size: 13px;
+    font-weight: 700;
+    box-sizing: border-box;
+    margin-top: auto
+}
+
+.tutorial-menu-button:visited {
+    color: #fff9e9
+}
+
+.tutorial-menu-button.secondary {
+    border: 1px solid #d5bf98;
+    background: #f0e5ce;
+    color: #5b4e38
+}
+
+.tutorial-menu-button.secondary:visited {
+    color: #5b4e38
+}
+
+.tutorial-menu-button:hover {
+    filter: brightness(1.06)
+}
+
+.tutorial-menu-button:focus-visible {
+    outline: 3px solid #d4ac62;
+    outline-offset: 2px
+}
+
+@media(max-width:900px) {
+    .tutorial-menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:570px) {
+    .tutorial-menu-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px
+    }
+
+    .tutorial-menu {
+        padding: 12px 10px
+    }
+
+    .tutorial-menu-head {
+        gap: 5px;
+        align-items: flex-start;
+        margin: 8px 0 15px
+    }
+
+    .tutorial-menu-portraits img {
+        width: 37px;
+        height: 37px;
+        border-width: 2px;
+        margin-left: -7px
+    }
+
+    .tutorial-game-art {
+        min-height: 76px;
+        padding: 10px 16px;
+        justify-content: flex-start
+    }
+
+    .tutorial-menu-note {
+        font-size: 12px
+    }
+
+    .tutorial-card-body {
+        padding: 12px;
+        gap: 12px
+    }
+
+    .tutorial-learning-row p {
+        font-size: 13px
+    }
+}
+
+.native-tutorial-guide .native-tutorial-actions a.primary {
+    color: #fff9e9;
+    background: #416753;
+    border: 1px solid #416753;
+    border-radius: 8px;
+    padding: 8px 12px
+}
+
+.native-tutorial-guide .native-tutorial-actions a.primary:visited {
+    color: #fff9e9
+}
+
+.bj-tutorial-action {
+    outline: 3px solid #e6bd68 !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 14px #f3d38c80 !important
+}
+
+.art-blackjack {
+    background: linear-gradient(125deg, #3c5142, #a5874c)
+}

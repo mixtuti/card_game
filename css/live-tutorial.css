@@ -1,16 +1,373 @@
 /* 固定練習局は本編の緑の卓・カードを使う。スマホでも手札と指示を近づける。 */
-.live-intro{font-size:13px;color:#dae4cf;margin:5px 0 15px}
-.live-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:8px 0 12px}
-.live-seat{background:#2b4c3d;border:1px solid #7d9380;border-radius:9px;padding:10px;display:flex;align-items:center;gap:9px;color:#f9f3dc;min-width:0}
-.live-seat img{width:37px;height:37px;border-radius:50%;object-fit:cover}.live-seat div{min-width:0}.live-seat b{display:block;font-size:14px;overflow-wrap:anywhere}.live-seat small{font-size:12px}.live-seat.active{outline:2px solid #efd08a;background:#496b52}.live-seat.winner{border:2px solid #f2d18b}
-.live-guide{display:grid;grid-template-columns:52px minmax(0,1fr);gap:13px;align-items:start;background:#f5ecd3;color:#3d4536;border:2px solid #d3bc83;border-radius:11px;padding:13px;margin:9px 0 14px}
-.live-guide>img{width:50px;height:50px;object-fit:cover;border:1px solid #c4a87c;border-radius:50%}.live-guide b{font-size:13px;color:#52725d}.live-guide p{font-size:16px;line-height:1.55;margin:5px 0 0}.live-guide .tutorial-feedback{margin:8px 0 0;padding:9px 11px;font-weight:500}
-.live-board{background:#29493b;border:1px solid #758e79;border-radius:11px;padding:14px;margin:12px 0;min-height:98px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.live-group{flex:1;min-width:135px;background:#304e40;border:1px solid #6d8273;border-radius:8px;padding:10px}.live-group>strong{display:block;color:#ede4c7;font-size:13px}.live-group p{margin:6px 0;font-size:13px}.live-group .tutorial-cards{justify-content:center}
-.live-hand-zone{background:#274638;border-radius:11px;padding:14px;border:1px solid #78917e}.live-hand-head{display:flex;justify-content:space-between;align-items:center}.live-hand-zone .tutorial-cards{justify-content:center;min-height:77px;align-items:center;gap:7px}.live-hand-zone .df-card{width:61px;height:86px}.live-hand-zone .ct-card{width:65px;height:91px}
-.live-hand-zone .tutorial-cards button{cursor:pointer}.live-hand-zone .guided-card{box-shadow:0 0 0 2px #d7b56d,0 3px 0 #29413288}.live-hand-zone .selected{outline:3px solid #ffd173;transform:translateY(-5px)}
-.live-history{margin:12px 2px 2px;font-size:12px;color:#d1dece}.live-history ol{max-height:150px;overflow-y:auto;padding-left:23px}.live-history li{padding:3px 0}.live-history summary{cursor:pointer}
-.live-seven-scroll{width:100%;overflow-x:auto}.live-seven-grid{display:grid;grid-template-columns:20px repeat(13,minmax(27px,1fr));gap:4px;min-width:475px;text-align:center;align-items:center}.live-seven-grid .axis{font-size:10px;color:#e4e5cc}.live-seven-grid .slot{height:43px;display:flex;flex-direction:column;justify-content:center;border-radius:5px;background:#ffffff0e;border:1px dashed #ffffff33;color:#b4c3ad;font:14px Georgia,serif}.live-seven-grid .slot.open{border:1px solid #d8ccb4;background:#fff9e9;color:#322f28;box-shadow:0 2px 0 #102c20}.live-seven-grid .slot.red.open{color:#b7514b}.live-seven-grid .slot.last{outline:2px solid #f6d17f}.live-seven-grid .slot.open b{font-size:16px}.live-seven-grid .slot.open small{font-size:14px}.live-seven-grid .slot.edge{border-width:2px}
-.tutorial-scene.live-reversed{background:#75545a;border-color:#a76f69}.live-reversed .live-board,.live-reversed .live-hand-zone{background:#513941}
-.live-result{width:100%;text-align:center;padding:13px;background:#f0e6bc;color:#465439;border-radius:10px;font-size:17px;font-weight:bold}.live-controls label{font-size:13px}
-#lessonExtra:empty{display:none}#lessonExtra{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#lessonExtra select{color:#3f4636;background:#fffbef;border-radius:8px;border:1px solid #baa786;padding:7px}
-@media(max-width:600px){.live-seats{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.live-seat{padding:6px;gap:5px}.live-seat img{width:29px;height:29px}.live-seat b{font-size:11px}.live-seat small{font-size:10px}.live-guide{grid-template-columns:39px 1fr;gap:7px;padding:9px}.live-guide>img{width:37px;height:37px}.live-guide p{font-size:14px}.live-board{padding:8px;gap:6px}.live-group{min-width:105px;padding:7px}.live-hand-zone{padding:9px}.live-hand-zone .df-card{width:45px;height:65px}.live-hand-zone .ct-card{width:50px;height:72px}.live-hand-zone .tutorial-cards{gap:5px;min-height:60px}.live-seven-grid{min-width:465px;gap:3px}.live-seven-grid .slot{height:34px}}
+.live-intro {
+    font-size: 13px;
+    color: #dae4cf;
+    margin: 5px 0 15px
+}
+
+.live-seats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 8px;
+    margin: 8px 0 12px
+}
+
+.live-seat {
+    background: #2b4c3d;
+    border: 1px solid #7d9380;
+    border-radius: 9px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #f9f3dc;
+    min-width: 0
+}
+
+.live-seat img {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    object-fit: cover
+}
+
+.live-seat div {
+    min-width: 0
+}
+
+.live-seat b {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere
+}
+
+.live-seat small {
+    font-size: 12px
+}
+
+.live-seat.active {
+    outline: 2px solid #efd08a;
+    background: #496b52
+}
+
+.live-seat.winner {
+    border: 2px solid #f2d18b
+}
+
+.live-guide {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 13px;
+    align-items: start;
+    background: #f5ecd3;
+    color: #3d4536;
+    border: 2px solid #d3bc83;
+    border-radius: 11px;
+    padding: 13px;
+    margin: 9px 0 14px
+}
+
+.live-guide>img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border: 1px solid #c4a87c;
+    border-radius: 50%
+}
+
+.live-guide b {
+    font-size: 13px;
+    color: #52725d
+}
+
+.live-guide p {
+    font-size: 16px;
+    line-height: 1.55;
+    margin: 5px 0 0
+}
+
+.live-guide .tutorial-feedback {
+    margin: 8px 0 0;
+    padding: 9px 11px;
+    font-weight: 500
+}
+
+.live-board {
+    background: #29493b;
+    border: 1px solid #758e79;
+    border-radius: 11px;
+    padding: 14px;
+    margin: 12px 0;
+    min-height: 98px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center
+}
+
+.live-group {
+    flex: 1;
+    min-width: 135px;
+    background: #304e40;
+    border: 1px solid #6d8273;
+    border-radius: 8px;
+    padding: 10px
+}
+
+.live-group>strong {
+    display: block;
+    color: #ede4c7;
+    font-size: 13px
+}
+
+.live-group p {
+    margin: 6px 0;
+    font-size: 13px
+}
+
+.live-group .tutorial-cards {
+    justify-content: center
+}
+
+.live-hand-zone {
+    background: #274638;
+    border-radius: 11px;
+    padding: 14px;
+    border: 1px solid #78917e
+}
+
+.live-hand-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+.live-hand-zone .tutorial-cards {
+    justify-content: center;
+    min-height: 77px;
+    align-items: center;
+    gap: 7px
+}
+
+.live-hand-zone .df-card {
+    width: 61px;
+    height: 86px
+}
+
+.live-hand-zone .ct-card {
+    width: 65px;
+    height: 91px
+}
+
+.live-hand-zone .tutorial-cards button {
+    cursor: pointer
+}
+
+.live-hand-zone .guided-card {
+    box-shadow: 0 0 0 2px #d7b56d, 0 3px 0 #29413288
+}
+
+.live-hand-zone .selected {
+    outline: 3px solid #ffd173;
+    transform: translateY(-5px)
+}
+
+.live-history {
+    margin: 12px 2px 2px;
+    font-size: 12px;
+    color: #d1dece
+}
+
+.live-history ol {
+    max-height: 150px;
+    overflow-y: auto;
+    padding-left: 23px
+}
+
+.live-history li {
+    padding: 3px 0
+}
+
+.live-history summary {
+    cursor: pointer
+}
+
+.live-seven-scroll {
+    width: 100%;
+    overflow-x: auto
+}
+
+.live-seven-grid {
+    display: grid;
+    grid-template-columns: 20px repeat(13, minmax(27px, 1fr));
+    gap: 4px;
+    min-width: 475px;
+    text-align: center;
+    align-items: center
+}
+
+.live-seven-grid .axis {
+    font-size: 10px;
+    color: #e4e5cc
+}
+
+.live-seven-grid .slot {
+    height: 43px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 5px;
+    background: #ffffff0e;
+    border: 1px dashed #ffffff33;
+    color: #b4c3ad;
+    font: 14px Georgia, serif
+}
+
+.live-seven-grid .slot.open {
+    border: 1px solid #d8ccb4;
+    background: #fff9e9;
+    color: #322f28;
+    box-shadow: 0 2px 0 #102c20
+}
+
+.live-seven-grid .slot.red.open {
+    color: #b7514b
+}
+
+.live-seven-grid .slot.last {
+    outline: 2px solid #f6d17f
+}
+
+.live-seven-grid .slot.open b {
+    font-size: 16px
+}
+
+.live-seven-grid .slot.open small {
+    font-size: 14px
+}
+
+.live-seven-grid .slot.edge {
+    border-width: 2px
+}
+
+.tutorial-scene.live-reversed {
+    background: #75545a;
+    border-color: #a76f69
+}
+
+.live-reversed .live-board,
+.live-reversed .live-hand-zone {
+    background: #513941
+}
+
+.live-result {
+    width: 100%;
+    text-align: center;
+    padding: 13px;
+    background: #f0e6bc;
+    color: #465439;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: bold
+}
+
+.live-controls label {
+    font-size: 13px
+}
+
+#lessonExtra:empty {
+    display: none
+}
+
+#lessonExtra {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap
+}
+
+#lessonExtra select {
+    color: #3f4636;
+    background: #fffbef;
+    border-radius: 8px;
+    border: 1px solid #baa786;
+    padding: 7px
+}
+
+@media(max-width:600px) {
+    .live-seats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px
+    }
+
+    .live-seat {
+        padding: 6px;
+        gap: 5px
+    }
+
+    .live-seat img {
+        width: 29px;
+        height: 29px
+    }
+
+    .live-seat b {
+        font-size: 11px
+    }
+
+    .live-seat small {
+        font-size: 10px
+    }
+
+    .live-guide {
+        grid-template-columns: 39px 1fr;
+        gap: 7px;
+        padding: 9px
+    }
+
+    .live-guide>img {
+        width: 37px;
+        height: 37px
+    }
+
+    .live-guide p {
+        font-size: 14px
+    }
+
+    .live-board {
+        padding: 8px;
+        gap: 6px
+    }
+
+    .live-group {
+        min-width: 105px;
+        padding: 7px
+    }
+
+    .live-hand-zone {
+        padding: 9px
+    }
+
+    .live-hand-zone .df-card {
+        width: 45px;
+        height: 65px
+    }
+
+    .live-hand-zone .ct-card {
+        width: 50px;
+        height: 72px
+    }
+
+    .live-hand-zone .tutorial-cards {
+        gap: 5px;
+        min-height: 60px
+    }
+
+    .live-seven-grid {
+        min-width: 465px;
+        gap: 3px
+    }
+
+    .live-seven-grid .slot {
+        height: 34px
+    }
+}

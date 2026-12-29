@@ -1,2 +1,152 @@
-.br-field{display:flex;align-items:center;gap:15px;justify-content:center;padding:8px;background:#203d3250;border-radius:10px}.br-field>div{display:flex;flex-direction:column;align-items:center;gap:4px}.br-field .small,.br-heading{color:#f4dfa5}.br-stock{position:relative;width:55px;height:78px;border-radius:7px;padding:0;background:transparent;color:#fff9e9;overflow:hidden}.br-stock img{width:100%;height:100%;object-fit:cover}.br-stock b{position:absolute;bottom:0;left:0;right:0;background:#253e33df;padding:3px}.br-field .df-card{width:55px;height:78px}.br-heading{font-size:14px;margin:0}.br-melds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:300px;overflow-y:auto}.br-meld{border:1px solid #dfdfbf40;border-radius:9px;background:#1d423450;padding:5px}.br-meld .df-hand{justify-content:start;gap:3px;padding:3px;min-height:0}.br-meld .df-card{width:28px;height:40px;flex:none}.br-meld .personrow{font-size:11px}.br-meld .personrow img{width:23px;height:23px}.br-meld small{font-size:10px;color:#e5d4a3}.br-meld button{padding:5px;font-size:11px}.br-result{font-size:23px;text-align:center;font-weight:bold;color:#f9d58c}.br-field #brTurn{font-weight:bold;color:#f5dea8;max-width:45%;overflow-wrap:anywhere}.br-field .small{line-height:1}
-@media(max-width:870px){.br-melds{max-height:155px}.br-field{padding:4px;gap:9px}.br-stock,.br-field .df-card{width:42px;height:59px}.br-field #brTurn{font-size:12px}.br-field .turn-portrait{flex-wrap:wrap}.br-field .turn-portrait img{width:22px;height:22px}}
+.br-field {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    justify-content: center;
+    padding: 8px;
+    background: #203d3250;
+    border-radius: 10px
+}
+
+.br-field>div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px
+}
+
+.br-field .small,
+.br-heading {
+    color: #f4dfa5
+}
+
+.br-stock {
+    position: relative;
+    width: 55px;
+    height: 78px;
+    border-radius: 7px;
+    padding: 0;
+    background: transparent;
+    color: #fff9e9;
+    overflow: hidden
+}
+
+.br-stock img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.br-stock b {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #253e33df;
+    padding: 3px
+}
+
+.br-field .df-card {
+    width: 55px;
+    height: 78px
+}
+
+.br-heading {
+    font-size: 14px;
+    margin: 0
+}
+
+.br-melds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    max-height: 300px;
+    overflow-y: auto
+}
+
+.br-meld {
+    border: 1px solid #dfdfbf40;
+    border-radius: 9px;
+    background: #1d423450;
+    padding: 5px
+}
+
+.br-meld .df-hand {
+    justify-content: start;
+    gap: 3px;
+    padding: 3px;
+    min-height: 0
+}
+
+.br-meld .df-card {
+    width: 28px;
+    height: 40px;
+    flex: none
+}
+
+.br-meld .personrow {
+    font-size: 11px
+}
+
+.br-meld .personrow img {
+    width: 23px;
+    height: 23px
+}
+
+.br-meld small {
+    font-size: 10px;
+    color: #e5d4a3
+}
+
+.br-meld button {
+    padding: 5px;
+    font-size: 11px
+}
+
+.br-result {
+    font-size: 23px;
+    text-align: center;
+    font-weight: bold;
+    color: #f9d58c
+}
+
+.br-field #brTurn {
+    font-weight: bold;
+    color: #f5dea8;
+    max-width: 45%;
+    overflow-wrap: anywhere
+}
+
+.br-field .small {
+    line-height: 1
+}
+
+@media(max-width:870px) {
+    .br-melds {
+        max-height: 155px
+    }
+
+    .br-field {
+        padding: 4px;
+        gap: 9px
+    }
+
+    .br-stock,
+    .br-field .df-card {
+        width: 42px;
+        height: 59px
+    }
+
+    .br-field #brTurn {
+        font-size: 12px
+    }
+
+    .br-field .turn-portrait {
+        flex-wrap: wrap
+    }
+
+    .br-field .turn-portrait img {
+        width: 22px;
+        height: 22px
+    }
+}
