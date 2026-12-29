@@ -10,7 +10,7 @@ vm.runInContext(`(()=>{
   assert.equal(row(game,1).theme,"gold");assert.equal(row(game,2).theme,"silver");
   assert.equal(turnSkillName(pair.name,game,1,true),"金角（担当）");assert.equal(turnSkillName(pair.name,game,2,true),"银角（担当）");
  }
- assert.equal(row("poker",1).text,"勝利で +3点");assert.equal(row("poker",2).text,"敗北で +1点");
+ assert.equal(row("poker",1).text,"勝利で +3点");assert.equal(row("poker",2).text,"敗北で +2点");
  assert.match(row("seven",1).text,/赤札 ♥♦/);assert.match(row("seven",2).text,/黒札 ♠♣/);pair.uses=0;assert.match(row("seven",2).text,/使用済/);
  assert.equal(row("snack",1).text,"勝利で +2点");assert.equal(row("snack",2).text,"取り合い敗北で +1点");
  for(const game of ["df","bridge"]){assert.equal(row(game,1).title,row(game,2).title);assert.match(row(game,1).title,/共通/);assert.equal(turnSkillName(pair.name,game,2,true),pair.name)}
@@ -18,13 +18,17 @@ vm.runInContext(`(()=>{
  let p={name:"荔枝",readyRound:4};assert.match(tableSkillStates([p],"poker",2,true)[0].text,/第4局/);assert.equal(tableSkillStates([p],"poker",4,true).length,0);
  p={name:"荔枝",turnSerial:2,darkUntilTurn:4};assert.match(tableSkillStates([p],"seven",2,true)[0].text,/あと2手番/);p.turnSerial=4;assert.equal(tableSkillStates([p],"seven",2,true).length,0);
  p={name:"流星",stars:3};assert(tableSkillStates([p],"poker",1,true)[0].text.includes("+8点"));assert(tableSkillStates([p],"snack",1,true)[0].text.includes("+6点"));
- p={name:"梼杌",winStreak:3};assert(tableSkillStates([p],"poker",1,true)[0].text.includes("+6点"));
+ p={name:"梼杌",winStreak:3};assert(tableSkillStates([p],"poker",1,true)[0].text.includes("+4点"));
+ assert.equal(siblingRotation("poker",2).message,"今局は敗北時 +2点");
+ let points=0;SKILLS[pair.name].onSettlement({round:2,won:false,change(n){points+=n}});assert.equal(points,2);assert.equal(row("poker",2).text,"敗北で +"+points+"点");
+ assert.equal(tableSkillStates([{name:"流星",stars:2}],"poker",1,true)[0].text,"次の勝利で +4点");
+ assert.equal(tableSkillStates([{name:"流星",stars:2}],"snack",1,true)[0].text,"次の勝利で +3点");
  const el={innerHTML:"",classList:{hidden:false,toggle(k,v){this.hidden=v}}};setGamePortraitPlayers([pair],1);
  renderTableSkillStates(el,[pair],"seven",1,true);assert.match(el.innerHTML,/金角 担当/);assert.match(el.innerHTML,/state-gold/);
  renderTableSkillStates(el,[pair],"seven",2,true);assert.match(el.innerHTML,/银角 担当/);assert.match(el.innerHTML,/state-silver/);assert(!el.classList.hidden);
  renderTableSkillStates(el,[pair],"seven",2,false);assert.equal(el.innerHTML,"");assert(el.classList.hidden);
  // Public state snapshot: no need for opponent hands. Out players and inactive poker seats are omitted.
- assert(tableSkillStates([{name:"流星",uses:1,suits:["♥","♦"]}],"seven",2,true)[0].title.includes("2/3"));
+ assert(tableSkillStates([{name:"流星",uses:1,suits:["♥","♦"]}],"seven",2,true)[0].title.includes("2/2"));
  assert.equal(tableSkillStates([{...pair,out:true}],"seven",1,true).length,0);
  assert.equal(tableSkillStates([{...pair,active:false}],"poker",1,true).length,0);
 })()`,ctx);

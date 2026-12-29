@@ -8,6 +8,6 @@ assert.match(css,/\.tutorial-menu-grid\{[^}]*repeat\(3,minmax\(0,1fr\)\)/);asser
 const ctx=vm.createContext({console,assert,URLSearchParams,location:{search:""},document:{createElement:node,getElementById:()=>list}});
 for(const f of ["tutorial-data.js","tutorial-ui.js"])vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
 function walk(n){return [n,...n.children.flatMap(walk)]}
-assert.equal(list.children.length,6);
-for(const card of list.children){const nodes=walk(card),links=nodes.filter(x=>x.tag==="a");assert.equal(links.length,2);assert.ok(links[0].href.endsWith("?tutorial=1"));assert.ok(links[1].href.endsWith("?tutorial=1&lesson=skill"));assert.ok(links.every(l=>fs.existsSync(path.join(root,l.href.split("?")[0]))));for(const img of nodes.filter(x=>x.tag==="img"))assert.ok(fs.existsSync(path.join(root,img.src)),img.src)}
-console.log("Tutorial menu: six responsive cards, 12 distinct lesson links, assets OK");
+assert.equal(list.children.length,7);
+for(const card of list.children.slice(0,6)){const nodes=walk(card),links=nodes.filter(x=>x.tag==="a");assert.equal(links.length,2);assert.ok(links[0].href.endsWith("?tutorial=1"));assert.ok(links[1].href.endsWith("?tutorial=1&lesson=skill"));assert.ok(links.every(l=>fs.existsSync(path.join(root,l.href.split("?")[0]))));for(const img of nodes.filter(x=>x.tag==="img"))assert.ok(fs.existsSync(path.join(root,img.src)),img.src)}
+assert.equal(walk(list.children[6]).filter(x=>x.tag==="a").length,6);console.log("Tutorial menu: seven responsive cards, 18 lesson links, assets OK");

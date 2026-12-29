@@ -17,6 +17,20 @@ console.log(vm.runInContext(`(()=>{
  revealShowdown();ok(state.roleFlash.length===1&&$("pokerRoleTitle").textContent==="ロイヤルストレートフラッシュ！"&&$("pokerRoleDetail").textContent.includes("勝敗は別判定"),"role flash even during reversal, no folded hand");
  $("pokerRoleClose").onclick();ok(state.roleFlashClosed,"close without changing phase");
  clearPhaseTimer();state.phase="showdown";state.roleFlashClosed=false;$("pokerEffects").checked=false;revealShowdown();ok(!state.roleFlash,"toggle off");
- clearPhaseTimer();state.phase="showdown";$("pokerEffects").checked=true;state.foldWin=true;revealShowdown();ok(!state.roleFlash,"no fold-win flash");
- clearPhaseTimer();return "Poker: large hand, reversal, folded exclusion, dismiss, opt-out, fold win OK"
+ clearPhaseTimer();state.phase="showdown";$("pokerEffects").checked=true;state.foldWin=true;revealShowdown();ok(state.roleFlash.length===1&&$("pokerRoleDetail").textContent.includes("フォールド決着"),"public nonfolded hand at fold win, no multiplier");
+ clearPhaseTimer();
+ // フォーカードより強い役が同時に出ても、自分の役が個別に表示される。
+ $("skillMode").value="on";selectedCharacter="核桃";newGame();clearPhaseTimer();
+ const four=["♠","♥","♦","♣"].map(s=>({r:9,s})).concat({r:5,s:"♣"});
+ state.players.forEach((p,i)=>{p.hand=i===0?four:i===1?royal:i===2?full:high;p.active=true;p.folded=i===2});state.phase="showdown";
+ revealShowdown();ok(state.roleFlash.length===2&&state.roleFlash[0].p.i===0&&$("pokerRoleTitle").textContent==="フォーカード！","four cards even when Hetao ineligible, player first");
+ ok(!state.roleFlash[0].qualified&&$("pokerRoleDetail").textContent.includes("上がり条件未達"),"no false claim of win");
+ ok($("pokerRoleCards").innerHTML.includes("9♣")&&$("pokerRoleClose").textContent==="次の役へ","cards and next label");
+ $("pokerRoleClose").onclick();ok(state.roleFlashIndex===1&&$("pokerRoleTitle").textContent==="ロイヤルストレートフラッシュ！","advance individual role");
+ $("pokerRoleClose").onclick();ok(state.roleFlashClosed&&state.phase==="revealed","dismiss final");
+ clearPhaseTimer();state.phase="showdown";state.spectator=true;state.speed=4;revealShowdown();
+ ok(phaseTimer.remaining>=2000&&state.roleFlash.length===2,"4x spectator effect still at least two seconds");
+ runTimer(phaseTimer);ok(state.roleFlashIndex===1&&phaseTimer.remaining>=2000&&$("pokerRoleTitle").textContent==="フォーカード！","automatic sequential flash");
+ runTimer(phaseTimer);ok(state.phase!=="revealed","after both animations continue game");
+ clearPhaseTimer();return "Poker: four cards, Hetao, multiple roles, reversal, folded exclusion, dismiss, opt-out, fold win, 4x timing OK"
 })()`,context));

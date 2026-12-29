@@ -1,14 +1,39 @@
 "use strict";
 // Usage: node tests/balance-v250.cjs <v2.4.0 project> [count=120]
-const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),assert=require("node:assert/strict");
-function setup(root){
- const cache=new Map(),ctx=vm.createContext({console,assert,sessionStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v)},document:{getElementById(){return null}},setTimeout(){throw Error("unexpected timer")},clearTimeout(){}});
- for(const f of ["config.js","stats-core.js","poker.js","debug-poker-adapter.js","game.js","daifugo/skills.js","daifugo/engine.js","seven/skills.js","seven/engine.js","bridge/skills.js","bridge/engine.js","snack/skills.js","snack/engine.js","sweets/skills.js","sweets/engine.js","debug-runner.js"])vm.runInContext(fs.readFileSync(path.join(root,"js",f),"utf8"),ctx,{filename:f});
- return ctx;
+const fs = require("node:fs"),
+    vm = require("node:vm"),
+    path = require("node:path"),
+    assert = require("node:assert/strict");
+
+function setup(root) {
+    const cache = new Map(),
+        ctx = vm.createContext({
+            console,
+            assert,
+            sessionStorage: {
+                getItem: k => cache.get(k) || null,
+                setItem: (k, v) => cache.set(k, v)
+            },
+            document: {
+                getElementById() {
+                    return null
+                }
+            },
+            setTimeout() {
+                throw Error("unexpected timer")
+            },
+            clearTimeout() {}
+        });
+    for (const f of ["config.js", "stats-core.js", "poker.js", "debug-poker-adapter.js", "game.js", "daifugo/skills.js", "daifugo/engine.js", "seven/skills.js", "seven/engine.js", "bridge/skills.js", "bridge/engine.js", "snack/skills.js", "snack/engine.js", "sweets/skills.js", "sweets/engine.js", "debug-runner.js"]) vm.runInContext(fs.readFileSync(path.join(root, "js", f), "utf8"), ctx, {
+        filename: f
+    });
+    return ctx;
 }
-function audit(root,count){
- const ctx=setup(root);ctx.count=count;
- const ret=vm.runInContext(`(()=>{
+
+function audit(root, count) {
+    const ctx = setup(root);
+    ctx.count = count;
+    const ret = vm.runInContext(`(()=>{
   const maps=[SKILLS,DF_SKILLS,S7_SKILLS,BRIDGE_SKILLS,SN_SKILLS,CT_SKILLS],data={};let k=0;
   for(const game of Object.keys(GameStats.GAMES)){
     GameStats.clear();GameStats.setBatch(true);let actions=0;
@@ -18,7 +43,14 @@ function audit(root,count){
     data[game]=d;k++;
   }
   return data;
- })()`,ctx);return ret;
+ })()`, ctx);
+    return ret;
 }
-const n=+(process.argv[3]||120),current=audit(path.resolve(__dirname,".."),n),previous=process.argv[2]?audit(path.resolve(process.argv[2]),n):null;
-console.log(JSON.stringify({count:n,previous,current},null,2));
+const n = +(process.argv[3] || 120),
+    current = audit(path.resolve(__dirname, ".."), n),
+    previous = process.argv[2] ? audit(path.resolve(process.argv[2]), n) : null;
+console.log(JSON.stringify({
+    count: n,
+    previous,
+    current
+}, null, 2));

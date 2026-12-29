@@ -56,7 +56,7 @@ function makeContext(id,[page,hand,controls],skill=false){
      if(session.id==="bridge"){assert.ok(session.codes(p.hand).includes("♦10"));assert.equal(p.hand.length,handBefore+1);assert.equal(p.uses,uses-1)}
      if(session.id==="sweets"){assert.equal(p.hand.length,handBefore-1);assert.ok(!session.codes(p.hand).includes("抹茶2"));assert.equal(g.turn,0)}
     }
-    if(session.lesson.skills&&session.id==="snack"&&session.index<2)assert.equal(session.human.points,session.index===0?7:6);
+    if(session.lesson.skills&&session.id==="snack"&&session.index<2)assert.equal(session.human.points,7);
     guideNext().onclick();await pause();
     if(step.opponentFeedback){assert.equal(M.getStage(),"opponent");guideNext().onclick();await pause()}
    }

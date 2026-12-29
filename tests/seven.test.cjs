@@ -11,7 +11,7 @@ console.log(vm.runInContext(`(()=>{
  g=new SevenGame(names,{rounds:1,skills:true});
  g.turn=1;g.pass();ok(g.players[1].passes===0&&g.players[1].uses===1,"knight free pass");
  g.turn=3;g.player.passes=3;g.pass();ok(g.players[3].uses===0&&!g.eliminated.includes(3),"reincarnation");
- g.turn=2;g.players[2].hand=[card(6,"♠"),card(5,"♠")];g.play(g.player.hand[0]);ok(g.bonus&&g.turn===2&&g.player.uses===1,"sevens extra play");g.play(g.player.hand[0]);ok(g.finish.includes(2)&&!g.bonus,"extra finish");
+ g.turn=2;g.players[2].hand=[card(6,"♠"),card(8,"♠")];g.play(g.player.hand[0]);ok(g.board.has("♠8")&&g.player.uses!==1||g.finish.includes(2),"sevens opposite placement");ok(g.finish.includes(2)&&!g.bonus,"extra finish");
  let matches=0,rounds=0,turns=0,falls=0,five=0,skills=new Set();
  for(const name of NAMES)for(let i=0;i<24;i++){
   const n=i%2?4:5,others=NAMES.filter(x=>x!==name).sort(()=>Math.random()-.5).slice(0,n-1),game=new SevenGame([name,...others],{rounds:3,passes:[1,3,5][i%3],skills:i%4!==0});

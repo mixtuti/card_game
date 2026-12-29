@@ -13,7 +13,7 @@ console.log(vm.runInContext(`(()=>{
  }
  // deterministic restriction and special score tests
  const c=(n,s)=>({n,s,id:s+n});let s=new SnackGame(["壮壮","荔枝","福仔"],()=>.3,{skills:true,bonds:true});ok(s.players[0].uses===2,"snack knight");
- s.target=c(7,"♣");s.players[0].hand=[c(7,"♥")];s.players[1].hand=[c(7,"♦")];s.players[2].hand=[c(10,"♠")];s.choose(0,"♥7");s.choose(1,"♦7");s.choose(2,"♠10");ok(s.last.winner===0&&s.last.choices[0].rescued,"collision rescue");ok(s.players[1].readyRound===3,"short snack black");
+ s.target=c(7,"♣");s.players[0].hand=[c(7,"♥")];s.players[1].hand=[c(7,"♦")];s.players[2].hand=[c(10,"♠")];s.choose(0,"♥7");s.choose(1,"♦7");s.choose(2,"♠10");ok(s.last.winner===0&&s.last.choices[0].rescued,"collision rescue");ok(s.players[1].readyRound===2,"short snack black");
  s=new SnackGame(["狻猊","穷奇","谛听"],()=>.3,{skills:true,bonds:false});s.target=c(9,"♥");s.players[0].hand=[c(8,"♥"),c(9,"♠")];ok(s.candidates(s.players[0]).length===1&&!s.choose(0,"♠9"),"color constraint");s.players[1].hand=[c(2,"♦"),c(3,"♣")];ok(s.activate(1,"♦2")&&!s.choose(1,"♣3"),"armed card locked");ok(s.activate(2,null,0)&&!s.activate(2,null,0),"peek once per turn");
  return {matches,individualSkillsSeen:hit.size,bondKindsSeen:pairHits.size}
 })()`,ctx));

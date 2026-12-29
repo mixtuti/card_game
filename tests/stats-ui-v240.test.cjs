@@ -6,11 +6,11 @@ function node(value=""){let inner="";return {value,checked:false,hidden:false,di
 for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],node());
 for(const m of html.matchAll(/<select id="([^"]+)"[^>]*>(.*?)<\/select>/gs)){const n=nodes.get(m[1]);n.isSelect=true;n.innerHTML=m[2]}
 for(const [k,v] of Object.entries({debugTrials:"2",debugSeed:"1234",charFilter:"",debugSearch:""}))nodes.get(k).value=v;
-for(const id of ["debugSkills","debugBonds","debugJoker","debugRaise","debugMultiplier","debugExchange","debugFall","debugStack","debugMulti"])nodes.get(id).checked=true;
+for(const id of ["debugSkills","debugBonds","debugJoker","debugRaise","debugMultiplier","debugExchange","debugFall","debugStack","debugMulti","debugBjSurrender","debugBjInsurance","debugBjDouble","debugBjSplit"])nodes.get(id).checked=true;
 const tabs=["overview","debug"].map(tab=>({...node(),dataset:{tab}}));const rules=[...html.matchAll(/data-games="([^"]+)"/g)].map(x=>({...node(),dataset:{games:x[1]}}));
 const document={getElementById(id){if(nodes.has(id))return nodes.get(id);if(nodes.get("matchDetail").innerHTML.includes('id="'+id+'"')){nodes.set(id,node());return nodes.get(id)}return null},querySelectorAll(q){return q==="[data-tab]"?tabs:q==="[data-games]"?rules:[]}};
 const storage=new Map(),ctx=vm.createContext({console,document,confirm:()=>true,setTimeout,clearTimeout,sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}});
-for(const file of ["config.js","stats-core.js","poker.js","debug-poker-adapter.js","game.js","daifugo/skills.js","daifugo/engine.js","seven/skills.js","seven/engine.js","bridge/skills.js","bridge/engine.js","snack/skills.js","snack/engine.js","sweets/skills.js","sweets/engine.js","debug-runner.js","stats-ui.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",file),"utf8"),ctx,{filename:file});
+for(const file of ["config.js","stats-core.js","poker.js","debug-poker-adapter.js","game.js","daifugo/skills.js","daifugo/engine.js","seven/skills.js","seven/engine.js","bridge/skills.js","bridge/engine.js","snack/skills.js","snack/engine.js","sweets/skills.js","sweets/engine.js","blackjack/skills.js","blackjack/engine.js","debug-runner.js","stats-ui.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",file),"utf8"),ctx,{filename:file});
 (async()=>{
  tabs[1].onclick();assert.equal(nodes.get("statsOverview").hidden,true);assert.equal(nodes.get("statsDebug").hidden,false);
  const e={target:{closest:()=>({dataset:{name:"八斤"}})}};nodes.get("debugRoster").onclick(e);assert.match(nodes.get("debugSelected").textContent,/八斤/);
