@@ -1,18 +1,208 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>彩菓つなぎ｜鹿人店の遊び時間</title><link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/daifugo.css"><link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/sweets.css"><link rel="stylesheet" href="css/audio.css"><link rel="stylesheet" href="css/menu-v260.css"><link rel="stylesheet" href="css/progress.css"><link rel="stylesheet" href="css/tutorial-native.css"></head>
-<body><header class="topbar unified-topbar"><a class="brand" href="index.html"><span class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">彩菓つなぎ</span><nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost" href="skills.html" target="_blank" rel="noopener">スキル図鑑</a><a class="ghost" href="wiki.html" target="_blank" rel="noopener">攻略Wiki</a><a class="ghost" href="stats.html" target="_blank" rel="noopener">統計</a><a class="ghost" href="collection.html">キャラ解放 <span data-progress-coins></span></a></nav></header>
-<main class="main df-main"><section id="ctSetup" class="df-setup"><div class="df-setup-head"><div><h1>彩菓つなぎ</h1><p>同じ味・数字・記号をつないで、手札を使い切ろう。</p></div><div class="ct-intro-cards"><span class="ct-card berry"><small>苺 ●</small><i class="ct-flavor-art" aria-hidden="true"></i><b>5</b></span><span class="ct-card citrus"><small>柚子 ◆</small><i class="ct-flavor-art" aria-hidden="true"></i><b>5</b></span><span class="ct-card matcha"><small>抹茶 ✿</small><img class="ct-action-art" alt="" src="assets/icons/bajin.webp"><b>↶</b></span><span class="ct-card grape"><small>葡萄 ✦</small><i class="ct-flavor-art" aria-hidden="true"></i><b>2</b></span></div></div>
-<div class="df-setup-grid"><section class="panel roster-panel"><div class="df-section-head"><h2 id="ctPickLabel">神獣を選ぶ</h2><button id="ctRandom" class="ghost">ランダム</button></div><div class="mode-toggle"><button id="ctHumanMode" class="mode-active">自分で遊ぶ</button><button id="ctWatchMode">CPU観戦</button><button id="ctLocalMode">1台で対戦</button></div><p id="ctRosterNote" class="small"></p><input id="ctSearch" placeholder="キャラクター名で検索" aria-label="キャラクター名で検索"><label class="random-player-choice"><input type="checkbox" id="ctRandomPlayer">プレイヤーを試合開始時にランダム選出</label><div id="ctCharacters" class="character-grid df-characters"></div><div id="ctPreview" class="selection-skill"></div></section>
-<section class="panel df-settings"><h2>対戦設定</h2><div class="progress-setup-links"><a href="sweets.html?tutorial=1">▶ 基本操作</a><a href="sweets.html?tutorial=1&amp;lesson=skill">✦ 能力練習</a><a href="collection.html" data-progress-count></a><a href="collection.html#themePanel">絵柄変更</a></div><p class="progress-warning" hidden data-progress-warning></p><select hidden id="ctMode" class="character-choice"><option value="human">自分で遊ぶ（CPU対戦）</option><option value="watch">CPU観戦</option><option value="local">同じ端末で交代して遊ぶ</option></select><label class="df-label" for="ctSize">人数</label><select id="ctSize" class="character-choice"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select><label class="df-label" for="ctRoundCount">局数</label><select id="ctRoundCount" class="character-choice"><option>1</option><option selected>3</option><option>5</option></select>
-<label class="df-setting-switch"><input type="checkbox" id="ctSkills" checked>固有スキル</label><label class="df-setting-switch"><input type="checkbox" id="ctBonds" checked>連携スキル</label><label class="df-setting-switch"><input type="checkbox" id="ctPriority" checked>連携相手が出やすい抽選</label><p id="ctBondSetup" class="bond-setup-info"></p><label class="df-setting-switch"><input type="checkbox" id="ctCutins" checked>カットイン</label>
-<details open><summary><b>ローカルルール</b></summary><div class="ct-rules">
-<label><input type="checkbox" data-rule="stack" checked> 追加ドロー累積</label><label><input type="checkbox" data-rule="multi" checked> 同数字・同記号の複数出し</label><label><input type="checkbox" data-rule="run"> 同色の連番出し</label><label><input type="checkbox" data-rule="five"> 足して5・差が5（同色）</label><label><input type="checkbox" data-rule="exchange"> 7交換・0回覧</label><label><input type="checkbox" data-rule="noFinish"> 記号・無色札で上がり禁止</label><label><input type="checkbox" data-rule="freeBurst"> 満腹札の出せる条件を緩和</label></div></details>
-<details><summary><b>基本の遊び方・カード一覧</b></summary><ul class="ct-rules-copy"><li>4種類の味の数字札（0〜8）と記号札で、6枚ずつ配る。色・数字・記号が合う札を1枚出す。</li><li>出せない時か自分で選んだ時は1枚引く。今引いた札だけ出せる（おかわり・満腹は次の自手番から）。引いた札が出せなければ自動で次へ。</li><li>残り1枚になる出札の前に「あと1枚！」を宣言する。忘れると2枚引く。交換や能力で残り1枚になる時は不要。複数出しで直接上がる時も不要。</li><li>お休み（Ⅱ）：次の手番を飛ばす。折り返し（↶）：手番の向きを逆に（2人戦は続けて自分）。</li><li>おかわり（+2）：次の相手が2枚引いて手番終了。おすそ分け（+1）：次の相手が1枚引くが、手番はそのまま。</li><li>彩替え（✿）：味を選ぶ。満腹（+3）：味を選び、次の相手が3枚引く。現在の味を持っていない時だけ出せる（累積時・緩和ONは例外）。</li><li>累積ONなら+2と+3を重ねられる。引くと累積が解除され手番終了。複数出しは最大4枚で最後の札の味が場に残る。7/0は最後の札が7/0の場合のみ発動。</li><li>最初に手札をなくした神獣が局勝利+3点。他の残り2枚以下は+1点。全局終了時点の合計点で順位を決める。同点優勝あり。山札が尽きるなど進行不能時は残り最少で決着（同数は席順）。</li></ul></details>
-<button class="primary df-start" id="ctStart">遊ぶ</button></section></div></section>
-<section id="ctGame" class="hidden"><div class="progress-result" data-progress-result hidden role="status"></div><div class="gamehead"><div><h1>彩菓つなぎ</h1><span id="ctRound" class="small"></span></div><div class="df-game-tools"><label>速度 <select id="ctSpeed"><option value="0.5">ゆっくり</option><option value="1" selected>1倍</option><option value="2">2倍</option><option value="4">4倍</option></select></label><button id="ctPause" class="ghost">一時停止</button><button id="ctQuit" class="ghost">タイトルへ</button></div></div>
-<div class="gamegrid"><section class="table df-table ct-table" id="ctTable"><div id="ctSeats" class="ct-seats"></div><div class="ct-state" id="ctState"></div><div class="ct-center"><div><span class="ct-caption">山札</span><div class="ct-card ct-back"><b>✿</b><small id="ctDeckCount"></small></div></div><div><span class="ct-caption">場札</span><div id="ctTop"></div></div><div class="ct-current"><div id="ctTurn"></div><b id="ctColor"></b><span id="ctFlash" role="status" aria-live="polite"></span></div></div>
-<div id="ctResult"></div><div id="ctHandZone" class="ct-hand-zone"><div id="ctHandTitle"></div><div id="ctHand" class="ct-hand"></div><div id="ctControls"></div></div>
-<div id="ctPrivate" class="ct-private hidden"></div></section><aside class="side"><section class="panel"><h2>おやつランキング</h2><div id="ctScores"></div></section><section class="panel"><h2>固有スキル・連携</h2><div id="ctSkillList"></div><div id="ctBondList"></div></section><section class="panel"><h2>勝負の記録</h2><ul id="ctLog" class="log"></ul></section></aside></div></section>
-<div class="footer">有兽焉 非公式ファンゲーム · 彩菓つなぎ β</div></main>
-<dialog id="ctCutin" class="cutin-dialog" aria-label="固有スキル発動"><div class="cutin-content"><div class="cutin-glow"></div><div class="cutin-portrait"><img id="ctCutImg" alt=""></div><div class="cutin-text"><div class="cutin-label" id="ctCutLabel">固有スキル発動</div><div class="cutin-character" id="ctCutCharacter"></div><h2 id="ctCutName"></h2><div id="ctCutMessage" class="cutin-messages"></div><div class="cutin-actions"><button id="ctCutNext" class="primary">次へ</button><button id="ctSkipAll" class="secondary">演出をスキップ</button></div></div><div id="ctCutCount" class="cutin-count"></div></div></dialog>
-<dialog id="ctInfo"><div id="ctInfoBody"></div><button id="ctInfoClose" class="primary">閉じる</button></dialog>
-<script src="js/tutorial-mode.js"></script><script src="js/config.js"></script><script src="js/progress.js"></script><script src="js/stats-core.js"></script><script src="js/sweets/skills.js"></script><script src="js/common-ui.js"></script><script src="js/mobile-ui.js"></script><script src="js/sweets/engine.js"></script><script src="js/sweets/ui.js"></script><script src="js/audio-config.js"></script><script src="js/audio.js"></script><script src="js/stats-toolbar.js"></script><script src="js/tutorial-data.js"></script><script src="js/tutorial-engine.js"></script><script src="js/tutorial-native.js"></script></body></html>
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>彩菓つなぎ｜鹿人店の遊び時間</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/daifugo.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/sweets.css">
+    <link rel="stylesheet" href="css/audio.css">
+    <link rel="stylesheet" href="css/menu-v260.css">
+    <link rel="stylesheet" href="css/progress.css">
+    <link rel="stylesheet" href="css/tutorial-native.css">
+    <link rel="stylesheet" href="css/play-support.css">
+</head>
+
+<body>
+    <header class="topbar unified-topbar"><a class="brand" href="index.html"><span
+                class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">彩菓つなぎ</span>
+        <nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost"
+                href="skills.html" target="_blank" rel="noopener">スキル図鑑</a><a class="ghost" href="wiki.html"
+                target="_blank" rel="noopener">攻略Wiki</a><a class="ghost" href="stats.html" target="_blank"
+                rel="noopener">統計</a><a class="ghost" href="collection.html">キャラ解放 <span data-progress-coins></span></a>
+        </nav>
+    </header>
+    <main class="main df-main">
+        <section id="ctSetup" class="df-setup">
+            <div class="df-setup-head">
+                <div>
+                    <h1>彩菓つなぎ</h1>
+                    <p>同じ味・数字・記号をつないで、手札を使い切ろう。</p>
+                </div>
+                <div class="ct-intro-cards"><span class="ct-card berry"><small>苺 ●</small><i class="ct-flavor-art"
+                            aria-hidden="true"></i><b>5</b></span><span class="ct-card citrus"><small>柚子 ◆</small><i
+                            class="ct-flavor-art" aria-hidden="true"></i><b>5</b></span><span
+                        class="ct-card matcha"><small>抹茶 ✿</small><img class="ct-action-art" alt=""
+                            src="assets/icons/bajin.webp"><b>↶</b></span><span class="ct-card grape"><small>葡萄
+                            ✦</small><i class="ct-flavor-art" aria-hidden="true"></i><b>2</b></span></div>
+            </div>
+            <div class="df-setup-grid">
+                <section class="panel roster-panel">
+                    <div class="df-section-head">
+                        <h2 id="ctPickLabel">神獣を選ぶ</h2><button id="ctRandom" class="ghost">ランダム</button>
+                    </div>
+                    <div class="mode-toggle"><button id="ctHumanMode" class="mode-active">自分で遊ぶ</button><button
+                            id="ctWatchMode">CPU観戦</button><button id="ctLocalMode">1台で対戦</button></div>
+                    <p id="ctRosterNote" class="small"></p><input id="ctSearch" placeholder="キャラクター名で検索"
+                        aria-label="キャラクター名で検索"><label class="random-player-choice"><input type="checkbox"
+                            id="ctRandomPlayer">プレイヤーを試合開始時にランダム選出</label>
+                    <div id="ctCharacters" class="character-grid df-characters"></div>
+                    <div id="ctPreview" class="selection-skill"></div>
+                </section>
+                <section class="panel df-settings">
+                    <h2>対戦設定</h2>
+                    <div class="progress-setup-links"><a href="sweets.html?tutorial=1">▶ 基本操作</a><a
+                            href="sweets.html?tutorial=1&amp;lesson=skill">✦ 能力練習</a><a href="collection.html"
+                            data-progress-count></a><a href="collection.html#themePanel">絵柄変更</a></div>
+                    <p class="progress-warning" hidden data-progress-warning></p><select hidden id="ctMode"
+                        class="character-choice">
+                        <option value="human">自分で遊ぶ（CPU対戦）</option>
+                        <option value="watch">CPU観戦</option>
+                        <option value="local">同じ端末で交代して遊ぶ</option>
+                    </select><label class="df-label" for="ctSize">人数</label><select id="ctSize"
+                        class="character-choice">
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option selected>5</option>
+                        <option>6</option>
+                        <option>7</option>
+                        <option>8</option>
+                    </select><label class="df-label" for="ctRoundCount">局数</label><select id="ctRoundCount"
+                        class="character-choice">
+                        <option>1</option>
+                        <option selected>3</option>
+                        <option>5</option>
+                    </select>
+                    <label class="df-setting-switch"><input type="checkbox" id="ctSkills" checked>固有スキル</label><label
+                        class="df-setting-switch"><input type="checkbox" id="ctBonds" checked>連携スキル</label><label
+                        class="df-setting-switch"><input type="checkbox" id="ctPriority" checked>連携相手が出やすい抽選</label>
+                    <p id="ctBondSetup" class="bond-setup-info"></p><label class="df-setting-switch"><input
+                            type="checkbox" id="ctCutins" checked>カットイン</label>
+                    <details open>
+                        <summary><b>ローカルルール</b></summary>
+                        <div class="ct-rules">
+                            <label><input type="checkbox" data-rule="stack" checked> 追加ドロー累積</label><label><input
+                                    type="checkbox" data-rule="multi" checked> 同数字・同記号の複数出し</label><label><input
+                                    type="checkbox" data-rule="run"> 同色の連番出し</label><label><input type="checkbox"
+                                    data-rule="five"> 足して5・差が5（同色）</label><label><input type="checkbox"
+                                    data-rule="exchange"> 7交換・0回覧</label><label><input type="checkbox"
+                                    data-rule="noFinish"> 記号・無色札で上がり禁止</label><label><input type="checkbox"
+                                    data-rule="freeBurst"> 満腹札の出せる条件を緩和</label>
+                        </div>
+                    </details>
+                    <details>
+                        <summary><b>基本の遊び方・カード一覧</b></summary>
+                        <ul class="ct-rules-copy">
+                            <li>4種類の味の数字札（0〜8）と記号札で、6枚ずつ配る。色・数字・記号が合う札を1枚出す。</li>
+                            <li>出せない時か自分で選んだ時は1枚引く。今引いた札だけ出せる（おかわり・満腹は次の自手番から）。引いた札が出せなければ自動で次へ。</li>
+                            <li>残り1枚になる出札の前に「あと1枚！」を宣言する。忘れると2枚引く。交換や能力で残り1枚になる時は不要。複数出しで直接上がる時も不要。</li>
+                            <li>お休み（Ⅱ）：次の手番を飛ばす。折り返し（↶）：手番の向きを逆に（2人戦は続けて自分）。</li>
+                            <li>おかわり（+2）：次の相手が2枚引いて手番終了。おすそ分け（+1）：次の相手が1枚引くが、手番はそのまま。</li>
+                            <li>彩替え（✿）：味を選ぶ。満腹（+3）：味を選び、次の相手が3枚引く。現在の味を持っていない時だけ出せる（累積時・緩和ONは例外）。</li>
+                            <li>累積ONなら+2と+3を重ねられる。引くと累積が解除され手番終了。複数出しは最大4枚で最後の札の味が場に残る。7/0は最後の札が7/0の場合のみ発動。</li>
+                            <li>最初に手札をなくした神獣が局勝利+3点。他の残り2枚以下は+1点。全局終了時点の合計点で順位を決める。同点優勝あり。山札が尽きるなど進行不能時は残り最少で決着（同数は席順）。
+                            </li>
+                        </ul>
+                    </details>
+                    <button class="primary df-start" id="ctStart">遊ぶ</button>
+                </section>
+            </div>
+        </section>
+        <section id="ctGame" class="hidden">
+            <div class="progress-result" data-progress-result hidden role="status"></div>
+            <div class="gamehead">
+                <div>
+                    <h1>彩菓つなぎ</h1><span id="ctRound" class="small"></span>
+                </div>
+                <div class="df-game-tools"><label>速度 <select id="ctSpeed">
+                            <option value="0.5">ゆっくり</option>
+                            <option value="1" selected>1倍</option>
+                            <option value="2">2倍</option>
+                            <option value="4">4倍</option>
+                        </select></label><button id="ctPause" class="ghost">一時停止</button><button id="ctQuit"
+                        class="ghost">タイトルへ</button></div>
+            </div>
+            <div class="gamegrid">
+                <section class="table df-table ct-table" id="ctTable">
+                    <div id="ctSeats" class="ct-seats"></div>
+                    <div class="ct-state" id="ctState"></div>
+                    <div class="ct-center">
+                        <div><span class="ct-caption">山札</span>
+                            <div class="ct-card ct-back"><b>✿</b><small id="ctDeckCount"></small></div>
+                        </div>
+                        <div><span class="ct-caption">場札</span>
+                            <div id="ctTop"></div>
+                        </div>
+                        <div class="ct-current">
+                            <div id="ctTurn"></div><b id="ctColor"></b><span id="ctFlash" role="status"
+                                aria-live="polite"></span>
+                        </div>
+                    </div>
+                    <div id="ctResult"></div>
+                    <div id="ctHandZone" class="ct-hand-zone">
+                        <div id="ctHandTitle"></div>
+                        <div id="ctHand" class="ct-hand"></div>
+                        <div id="ctControls"></div>
+                    </div>
+                    <div id="ctPrivate" class="ct-private hidden"></div>
+                </section>
+                <aside class="side">
+                    <section class="panel">
+                        <h2>おやつランキング</h2>
+                        <div id="ctScores"></div>
+                    </section>
+                    <section class="panel">
+                        <h2>固有スキル・連携</h2>
+                        <div id="ctSkillList"></div>
+                        <div id="ctBondList"></div>
+                    </section>
+                    <section class="panel">
+                        <h2>勝負の記録</h2>
+                        <ul id="ctLog" class="log"></ul>
+                    </section>
+                </aside>
+            </div>
+        </section>
+        <div class="footer">有兽焉 非公式ファンゲーム · 彩菓つなぎ β</div>
+    </main>
+    <dialog id="ctCutin" class="cutin-dialog" aria-label="固有スキル発動">
+        <div class="cutin-content">
+            <div class="cutin-glow"></div>
+            <div class="cutin-portrait"><img id="ctCutImg" alt=""></div>
+            <div class="cutin-text">
+                <div class="cutin-label" id="ctCutLabel">固有スキル発動</div>
+                <div class="cutin-character" id="ctCutCharacter"></div>
+                <h2 id="ctCutName"></h2>
+                <div id="ctCutMessage" class="cutin-messages"></div>
+                <div class="cutin-actions"><button id="ctCutNext" class="primary">次へ</button><button id="ctSkipAll"
+                        class="secondary">演出をスキップ</button></div>
+            </div>
+            <div id="ctCutCount" class="cutin-count"></div>
+        </div>
+    </dialog>
+    <dialog id="ctInfo">
+        <div id="ctInfoBody"></div><button id="ctInfoClose" class="primary">閉じる</button>
+    </dialog>
+    <script src="js/tutorial-mode.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/play-support.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/stats-core.js"></script>
+    <script src="js/sweets/skills.js"></script>
+    <script src="js/common-ui.js"></script>
+    <script src="js/mobile-ui.js"></script>
+    <script src="js/sweets/engine.js"></script>
+    <script src="js/sweets/ui.js"></script>
+    <script src="js/audio-config.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/stats-toolbar.js"></script>
+    <script src="js/tutorial-data.js"></script>
+    <script src="js/tutorial-engine.js"></script>
+    <script src="js/tutorial-native.js"></script>
+</body>
+
+</html>

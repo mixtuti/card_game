@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>全336能力の改修状況｜鹿人店の遊び時間</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/menu-v260.css">
+    <link rel="stylesheet" href="css/release-v216.css">
+</head>
+
+<body>
+    <header class="topbar unified-topbar"><a class="brand" href="index.html"><span
+                class="brand-mark">♣</span>鹿人店の遊び時間</a>
+        <nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost"
+                href="skills.html">スキル図鑑</a><a class="ghost" href="wiki.html">攻略Wiki</a><a class="ghost"
+                href="stats.html">統計</a><a class="ghost" href="tutorial.html">チュートリアル</a><a class="ghost"
+                href="updates.html">更新履歴</a></nav>
+    </header>
+    <main class="main release-page">
+        <p class="kicker">v2.17.0 · 能力点検</p>
+        <h1>全336能力の改修状況</h1>
+        <p>全336件の現在の仕様と最終改修案を比較できます。代替採用は同意なし・自動選択など、実行しやすい仕様への変更です。調整フェーズの基準であり、完全同一仕様や最終バランスを保証するものではありません。</p>
+        <div class="release-summary">
+            <div><strong>75</strong><span>現行維持</span></div>
+            <div><strong>202</strong><span>反映</span></div>
+            <div><strong>8</strong><span>現行で対応</span></div>
+            <div><strong>51</strong><span>代替採用</span></div>
+        </div>
+        <section class="release-panel">
+            <div class="release-filter"><label>ゲーム<select id="releaseGame"></select></label><label>実装状況<select
+                        id="releaseStatus">
+                        <option value="">すべて</option>
+                        <option>現行維持</option>
+                        <option>反映</option>
+                        <option>現行で対応</option>
+                        <option>代替採用</option>
+                    </select></label><label>神獣・効果を検索<input id="releaseQuery" type="search"
+                        placeholder="例：天禄、交換、宝珠"></label></div>
+            <p id="releaseCount" aria-live="polite"></p>
+            <div id="releaseRows"></div>
+        </section>
+        <p class="release-links"><a href="samples/ability-adjustments-v217.json" download>点検データ（JSON）</a><a
+                href="updates.html">更新履歴</a><a href="wiki.html">攻略Wiki</a></p>
+    </main>
+    <script src="js/ability-adjustments-v217.js"></script>
+    <script src="js/ability-adjustments-ui.js"></script>
+</body>
+
+</html>

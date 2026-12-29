@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>鹿人店の遊び時間 - ブラックジャック</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/daifugo.css">
+    <link rel="stylesheet" href="css/effects.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/audio.css">
+    <link rel="stylesheet" href="css/menu-v260.css">
+    <link rel="stylesheet" href="css/progress.css">
+    <link rel="stylesheet" href="css/play-support.css">
+    <link rel="stylesheet" href="css/blackjack.css">
+    <link rel="stylesheet" href="css/tutorial-native.css">
+</head>
+
+<body>
+    <header class="topbar unified-topbar"><a class="brand" href="index.html"><span
+                class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">ブラックジャック</span>
+        <nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost"
+                href="skills.html" target="_blank" rel="noopener">スキル図鑑</a><a class="ghost" href="wiki.html"
+                target="_blank" rel="noopener">攻略Wiki</a><a class="ghost" href="stats.html" target="_blank"
+                rel="noopener">統計</a><a class="ghost" href="blackjack.html?tutorial=1">練習</a><button id="bjRulesBtn"
+                class="ghost">遊び方</button><a class="ghost" href="collection.html">キャラ解放 <span
+                    data-progress-coins></span></a></nav>
+    </header>
+
+    <main class="main df-main">
+        <section id="bjSetup" class="df-setup">
+            <div class="df-setup-head">
+                <div>
+                    <p class="kicker">神獣たちのカード遊び</p>
+                    <h1>ブラックジャック</h1>
+                    <p>21を目指して勝負。ディーラーとプレイヤーを交代しながら、おやつを集めよう。</p>
+                </div>
+                <div class="setup-art"><img src="assets/icons/tianlu.webp" alt=""><img src="assets/icons/sibuxiang.webp"
+                        alt=""><img src="assets/icons/tubaoshu.webp" alt=""></div>
+            </div>
+            <div class="df-setup-grid">
+                <section class="panel roster-panel">
+                    <div class="df-section-head">
+                        <h2>神獣を選ぶ</h2><button id="bjRandom" class="ghost">ランダム</button>
+                    </div>
+                    <div class="mode-toggle"><button id="bjHuman" class="mode-active">自分で遊ぶ</button><button
+                            id="bjWatch">CPU観戦</button></div>
+                    <p id="bjSelection" class="small"></p><input id="bjSearch" placeholder="キャラクター名で検索"
+                        aria-label="キャラクター名で検索"><label id="bjRandomLabel" class="random-player-choice"><input
+                            type="checkbox" id="bjRandomPlayer"> プレイヤーを試合開始時にランダム選出</label>
+                    <div id="bjRoster" class="character-grid df-characters"></div>
+                    <div id="bjSelected" class="selection-skill"></div>
+                </section>
+                <section class="panel df-settings">
+                    <h2>対戦設定</h2>
+                    <div class="progress-setup-links"><a href="#bjSkillList">役割別スキル一覧</a><a
+                            href="blackjack-balance.html" target="_blank" rel="noopener">能力バランス試算</a><a
+                            href="collection.html" data-progress-count></a><a href="collection.html#themePanel">絵柄変更</a>
+                    </div>
+                    <p class="progress-warning" hidden data-progress-warning></p><label class="df-label"
+                        for="bjSize">参加人数</label><select id="bjSize" class="character-choice">
+                        <option value="5">5人対戦（ディーラー1＋プレイヤー4）</option>
+                    </select><label class="df-label" for="bjRole">最初の役割</label><select id="bjRole"
+                        class="character-choice">
+                        <option value="4">プレイヤー</option>
+                        <option value="0">ディーラー</option>
+                    </select><label class="df-label" for="bjRounds">対戦局数</label><select id="bjRounds"
+                        class="character-choice">
+                        <option value="5">5局（1巡）</option>
+                        <option value="10">10局（2巡）</option>
+                        <option value="15">15局（3巡）</option>
+                    </select>
+                    <p class="small">初期おやつ60点。各局の賭け点は2・4・6点。ディーラーは順番に交代。</p><label class="df-setting-switch"><input
+                            id="bjSkills" type="checkbox"
+                            checked><span><b>神獣の固有スキル</b><small>役割ごとに別の能力・毎局1回</small></span></label><label
+                        class="df-setting-switch"><input id="bjCutins" type="checkbox"
+                            checked><span><b>スキル演出</b><small>発動時にカットイン表示</small></span></label><label
+                        class="df-setting-switch"><input id="bjEffects" type="checkbox"
+                            checked><span><b>ルール・勝敗演出</b><small>BLACK JACK、バースト、勝敗など</small></span></label>
+                    <details class="bj-rules-options" open>
+                        <summary>ローカルルール</summary><label class="df-setting-switch"><input id="bjSurrender"
+                                type="checkbox"
+                                checked><span><b>サレンダー</b><small>最初の2枚で降り、半額を失う</small></span></label><label
+                            class="df-setting-switch"><input id="bjInsurance" type="checkbox"
+                                checked><span><b>インシュランス</b><small>公開札がAのとき、賭け点の半額以内で保険</small></span></label><label
+                            class="df-setting-switch"><input id="bjDouble" type="checkbox"
+                                checked><span><b>ダブルダウン</b><small>賭け点以内の追加額を選び、1枚だけ引く</small></span></label><label
+                            class="df-setting-switch"><input id="bjSplit" type="checkbox"
+                                checked><span><b>スプリット</b><small>同じ数字2枚を同額追加して2組に分ける</small></span></label>
+                    </details><button id="bjStart" class="primary df-start">ブラックジャックで遊ぶ ♥</button><a class="back-link"
+                        href="index.html">ゲーム選択へ戻る</a>
+                </section>
+            </div>
+            <details id="bjSkillList" class="panel bj-catalog">
+                <summary>役割別スキル一覧（全42体）</summary>
+                <div id="bjCatalog"></div>
+            </details>
+        </section>
+        <section id="bjGame" class="hidden">
+            <div class="progress-result" data-progress-result hidden role="status"></div>
+            <div class="gamehead">
+                <div>
+                    <h1>ブラックジャック</h1>
+                    <div id="bjRoundText" class="small"></div>
+                    <div class="progress"><i id="bjProgress"></i></div>
+                </div>
+                <div class="df-game-tools"><label for="bjSpeed">速度</label><select id="bjSpeed">
+                        <option value="1">1倍</option>
+                        <option value="2">2倍</option>
+                        <option value="4">4倍</option>
+                    </select><button id="bjPause" class="ghost">一時停止</button><button id="bjExit"
+                        class="ghost">タイトルへ</button></div>
+            </div>
+            <div class="gamegrid df-gamegrid">
+                <section class="table df-table bj-table">
+                    <section id="bjTutorialGuide" class="native-tutorial-guide hidden">
+                        <div class="native-tutorial-top"><strong id="bjTutorialStatus"></strong><label>練習 <select
+                                    id="bjTutorialLessons">
+                                    <option value="basic">基本操作</option>
+                                    <option value="split">スプリット・ダブルダウン</option>
+                                    <option value="insurance">インシュランス</option>
+                                    <option value="surrender">サレンダー</option>
+                                    <option value="skill">固有能力・妨害</option>
+                                    <option value="dealer">ディーラーの能力</option>
+                                </select></label></div>
+                        <p id="bjTutorialMessage" class="native-tutorial-message" aria-live="polite"></p>
+                        <p id="bjTutorialError" class="native-tutorial-error"></p>
+                        <div class="native-tutorial-actions"><button id="bjTutorialNext"
+                                class="primary">次へ</button><button id="bjTutorialRestart" class="ghost">最初から</button><a
+                                class="ghost" href="tutorial.html">練習一覧</a><span id="bjTutorialDone" hidden>練習完了！
+                                上のメニューから別の練習を選べます。</span></div>
+                    </section>
+                    <div class="bj-phase" id="bjPhase" role="status" aria-live="polite"></div>
+                    <div class="bj-board-area effect-anchor">
+                        <div id="bjDealer"></div>
+                        <div id="bjPlayers" class="bj-players"></div>
+                        <div id="bjFlash" class="rule-flash hidden" role="status" aria-live="polite">
+                            <div class="rule-flash-content"><span id="bjFlashActor"
+                                    class="rule-flash-actor"></span><strong id="bjFlashTitle"></strong><span
+                                    id="bjFlashDetail" class="rule-flash-detail"></span></div><button id="bjFlashSkip"
+                                class="rule-flash-skip" type="button">閉じる</button>
+                        </div>
+                    </div>
+                    <div id="bjResult" class="bj-result hidden"></div>
+                    <div class="df-my-zone">
+                        <div id="bjHeader" class="df-my-header"></div>
+                        <div id="bjHand" class="df-hand bj-hand"></div>
+                        <div id="bjPrivate" class="bj-private"></div>
+                        <div id="bjControls" class="df-controls"></div>
+                    </div>
+                </section>
+                <aside class="side">
+                    <section class="panel">
+                        <h2>おやつランキング</h2>
+                        <div id="bjScores"></div>
+                    </section>
+                    <section class="panel">
+                        <h2>固有スキル</h2>
+                        <div id="bjCurrentSkills"></div>
+                    </section>
+                    <section class="panel">
+                        <h2>勝負の記録</h2>
+                        <ul id="bjLog" class="log"></ul>
+                    </section>
+                </aside>
+            </div>
+        </section>
+        <div class="footer">有兽焉 非公式ファンゲーム · ブラックジャック</div>
+    </main>
+    <dialog id="bjRules">
+        <h2>ブラックジャックの遊び方</h2>
+        <ol>
+            <li>5体が60点のおやつを持って開始。ディーラー1体とプレイヤー4体。毎局ディーラーを順番に交代します。</li>
+            <li>配牌前に2・4・6点を賭けます。ディーラーの支払い余力によって選択額が変わります。</li>
+            <li>Aは1または11、J・Q・Kは10。各自2枚ずつ配り、ディーラーの2枚目は伏せ札。</li>
+            <li><b>BLACK JACK</b>：最初の2枚で21。勝利時は賭け点の1.5倍の利益。双方BLACK JACKは引き分け。</li>
+            <li><b>HIT</b>：1枚追加。<b>STAY</b>：追加せず確定。<b>BUST</b>：21超過で賭け点を失います。バーストは灰色、BLACK JACKは金色、通常の21は緑色で表示します。</li>
+            <li><b>INSURANCE</b>：ディーラーの公開札がAの時、元の賭け点の半額以内で保険。ディーラーがBLACK JACKなら保険料の2倍の利益、それ以外は保険料を失います。通常の勝負と別会計です。</li>
+            <li><b>SURRENDER</b>：ディーラーがBLACK JACKではないことを確認した後、最初の2枚の段階で降り、半額を失います。スプリット後は不可。</li>
+            <li><b>DOUBLE DOWN</b>：最初の2枚の時点で元の賭け点以下の額を追加し、1枚だけ引いて終了。スプリット後も可能（Aのスプリットを除く）。</li>
+            <li><b>SPLIT</b>：同じ数字の2枚を1局1回、同額を追加して2つのハンドに分割。各組に1枚配り、個別に勝負・精算します。Aのスプリットは各1枚追加で終了。スプリット後の21は通常勝利扱い。</li>
+            <li>ディーラーの公開札がAまたは10点札ならBLACK JACKだけ先に確認。違えば伏せ札はそのまま。全員終了後、ディーラーは16以下でヒット、17以上（ソフト17も）でステイ。</li>
+            <li>通常勝利は賭け点と同額の利益、引き分けは増減なし。能力は役割別に毎局1回（スプリットしても回数は共通）。資金・支払い余力が足りない操作は不可。</li>
+            <li><b>妨害スキル</b>：公開札をシャッフルする能力や、自分と相手の任意の札を選んで交換する能力があります。引き直し・交換はキャラクターにより先頭（最初）・末尾（最後）・任意の札が対象。一部は自分以外の全札を捨てて同じ枚数を強制再配牌します（山札が不足する場合は不可）。通常の妨害ではBLACK
+                JACK・バースト・サレンダーは保護され、変更した手札はナチュラルや初手限定操作の対象外。確定済みのハンドは再開しません。一部の能力では伏せ札を中身を見ずにすり替えたり、ディーラーの全札を引き直させたりします（保険は再判定しません）。
+            </li>
+            <li><b>強制HIT・公開札交換</b>：自分の手札などの条件を満たし、即ステイする代わりにディーラーが17〜20点または20点に達した時に追加で1枚引かせる予約や、公開札と自分の札の交換もできます。伏せ札と保険の確定結果は変更しません。
+            </li>
+            <li><b>妨害への防御</b>：防御能力は相手の妨害が実際に対象となった時だけ自動発動。対象ハンドは札・BJ・点数・賭け点を維持します。BUSTは保護されません。防御で交換相手が不足した場合、シャッフル自体を中断します。
+            </li>
+            <li><b>初手BJへの対抗</b>：初手BJは即精算されますが、一部の自動能力は敗北時の損失半減や条件付き引き分けで対抗できます。保険の精算は別会計です。</li>
+            <li><b>大博打シャッフル</b>：プレイヤー全員の札を混ぜ、元の枚数ずつ配り直す例外能力。BLACK
+                JACKが失われたり、BUSTが復活したりします。復活した手はステイ、確定済みのハンドは再開しません。サレンダー・契約失敗・ディーラーは対象外。復活時の支払い余力が必要です。妨害防御の発動者はシャッフルから除外されます。
+            </li>
+            <li><b>A・絵札の禁断契約</b>：初手でA・J・Q・Kから最大3枚を引き寄せ、A＋絵札があればその2枚を採用（余分は捨て札）。通常の21・勝利利益×2。それ以外は契約失敗で賭け点を失います（1倍）。山札に対象札が不足しても失敗します。
+            </li>
+            <li><b>比較点補正</b>：能力によって+1〜+3点を加えてステイ。条件は役割・キャラごとに異なります。補正後の21は通常の21。</li>
+            <li><b>収支2倍スキル</b>：制約付きで通常勝敗の収支を2倍化。保険は別会計。既に倍率付きのハンドへの重ね掛けは不可。双方に支払えるおやつが必要です。</li>
+            <li>全局終了時のおやつ最多が優勝。おやつ不足の神獣は休み、支払い余力によって参加人数が減る場合があります。</li>
+        </ol><button id="bjCloseRules" class="primary">閉じる</button>
+    </dialog>
+    <dialog id="bjCutin" class="cutin-dialog" aria-label="固有スキル発動">
+        <div class="cutin-content">
+            <div class="cutin-glow"></div>
+            <div class="cutin-portrait"><img id="bjCutImg" alt=""></div>
+            <div class="cutin-text">
+                <div class="cutin-label" id="bjCutLabel">固有スキル発動</div>
+                <div class="cutin-character" id="bjCutCharacter"></div>
+                <h2 id="bjCutName"></h2>
+                <div id="bjCutMessage" class="cutin-messages"></div>
+                <div class="cutin-actions"><button id="bjCutNext" class="primary">次へ</button><button id="bjSkipAll"
+                        class="secondary">演出をスキップ</button></div>
+            </div>
+            <div id="bjCutCount" class="cutin-count"></div>
+        </div>
+    </dialog>
+    <script src="js/config.js"></script>
+    <script src="js/play-support.js"></script>
+    <script src="js/tutorial-mode.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/stats-core.js"></script>
+    <script src="js/mobile-ui.js"></script>
+    <script src="js/blackjack/skills.js"></script>
+    <script src="js/blackjack/engine.js"></script>
+    <script src="js/common-ui.js"></script>
+    <script src="js/blackjack/ui.js"></script>
+    <script src="js/blackjack/tutorial.js"></script>
+    <script src="js/audio-config.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/stats-toolbar.js"></script>
+</body>
+
+</html>

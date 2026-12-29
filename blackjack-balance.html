@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>BJ能力バランス試算 | 鹿人店の遊び時間</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/menu-v260.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <style>
+        .balance-main {
+            max-width: 1160px;
+            margin: auto;
+            padding: 24px 16px 48px
+        }
+
+        .balance-main h1 {
+            margin: .25em 0;
+            font-size: clamp(25px, 5vw, 40px)
+        }
+
+        .balance-main h2 {
+            margin: 0 0 10px
+        }
+
+        .balance-main section {
+            margin: 18px 0
+        }
+
+        .balance-main p {
+            line-height: 1.65
+        }
+
+        .balance-table-wrap {
+            overflow-x: auto;
+            max-width: 100%;
+            border: 1px solid #d3c6aa;
+            border-radius: 10px
+        }
+
+        .balance-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap
+        }
+
+        .balance-table th,
+        .balance-table td {
+            text-align: left;
+            padding: 9px 12px;
+            border-bottom: 1px solid #ded4bf
+        }
+
+        .balance-table thead th {
+            background: #e6dcc4;
+            color: #403b2e
+        }
+
+        .balance-table tbody tr:nth-child(even) {
+            background: #f3eddf
+        }
+
+        .balance-table tbody tr:last-child td,
+        .balance-table tbody tr:last-child th {
+            border-bottom: 0
+        }
+
+        .balance-table td.num {
+            text-align: right
+        }
+
+        .balance-table .plus {
+            color: #286044;
+            font-weight: 700
+        }
+
+        .balance-table .minus {
+            color: #a42d35;
+            font-weight: 700
+        }
+
+        .balance-table button {
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-weight: 700;
+            padding: 2px;
+            cursor: pointer
+        }
+
+        .balance-table button:focus-visible {
+            outline: 2px solid #407e65
+        }
+
+        .balance-search {
+            width: 100%;
+            max-width: 420px;
+            padding: 10px;
+            border: 1px solid #c9b99e;
+            border-radius: 8px;
+            background: #fffaf0
+        }
+
+        .balance-guide {
+            font-size: 13px;
+            color: #655944
+        }
+
+        .balance-table th[aria-sort="descending"] button::after {
+            content: " ▾"
+        }
+
+        .balance-table th[aria-sort="ascending"] button::after {
+            content: " ▴"
+        }
+
+        .balance-table tr[hidden] {
+            display: none
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar unified-topbar"><a class="brand" href="index.html"><span
+                class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">BJ能力バランス試算</span>
+        <nav class="menu-nav"><a class="ghost" href="blackjack.html">ブラックジャックに戻る</a><a class="ghost"
+                href="stats.html">対戦統計</a></nav>
+    </header>
+    <main class="main balance-main">
+        <h1>ブラックジャック 能力バランス試算</h1>
+        <section class="panel">
+            <h2>v2.17.0 調整フェーズの基準値</h2>
+            <p>42体 × 2役割 ×
+                300組（25,200組、50,400局）。同一シードで本人のみ能力ON/OFFを比較。平均増分はおやつ点／局。ディーラーは4人に対する合計収支です。役割間で直接比較できません。単局試算のため、試合中の回数制限・蓄積・成長を十分に評価できません。標準誤差が大きい能力は順位を確定せず、複数局・実プレイで再検証します。
+            </p>
+            <p><a href="samples/blackjack-balance-v217.json" download>v2.17.0 試算JSON</a> ／ <a
+                    href="samples/blackjack-balance-v216.json" download>v2.16.0 試算JSON</a></p>
+        </section>
+        <section class="panel">
+            <h2>全神獣の比較</h2>
+            <p>平均増分＝ON時平均収支－OFF時平均収支。発動率は能力を消費した局の割合。列見出しで並び替えできます。</p><input class="balance-search" id="balanceSearch"
+                type="search" placeholder="神獣・能力名で検索" aria-label="神獣・能力名で検索">
+            <h3>プレイヤー</h3>
+            <div class="balance-table-wrap">
+                <table class="balance-table sortable">
+                    <thead>
+                        <tr>
+                            <th scope="col"><button data-sort="name">神獣</button></th>
+                            <th scope="col"><button data-sort="skill">能力</button></th>
+                            <th scope="col"><button data-sort="base">OFF平均</button></th>
+                            <th scope="col"><button data-sort="enabled">ON平均</button></th>
+                            <th scope="col"><button data-sort="advantage">平均増分</button></th>
+                            <th scope="col"><button data-sort="activation">発動率</button></th>
+                            <th scope="col"><button data-sort="se">SE</button></th>
+                            <th scope="col"><button data-sort="win">ON勝率−OFF勝率</button></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-name="兔爷" data-skill="月宮のすり替え" data-base="-0.42333333333333334" data-enabled="0.57"
+                            data-advantage="0.9933333333333333" data-activation="0.47333333333333333"
+                            data-se="0.21007899748710052" data-win="11.333333333333329">
+                            <th scope="row">兔爷</th>
+                            <td>月宮のすり替え</td>
+                            <td class="num">-0.42</td>
+                            <td class="num">+0.57</td>
+                            <td class="num plus">+0.99</td>
+                            <td class="num">47.3%</td>
+                            <td class="num">0.21</td>
+                            <td class="num">+11.3pt</td>
+                        </tr>
+                        <tr data-name="四不像" data-skill="店主の取引" data-base="-0.5033333333333333"
+                            data-enabled="0.06333333333333334" data-advantage="0.5666666666666667"
+                            data-activation="0.27666666666666667" data-se="0.14950535726806533"
+                            data-win="5.666666666666664">
+                            <th scope="row">四不像</th>
+                            <td>店主の取引</td>
+                            <td class="num">-0.50</td>
+                            <td class="num">+0.06</td>
+                            <td class="num plus">+0.57</td>
+                            <td class="num">27.7%</td>
+                            <td class="num">0.15</td>
+                            <td class="num">+5.7pt</td>
+                        </tr>
+                        <tr data-name="七十七" data-skill="七のひらめき" data-base="-0.39666666666666667" data-enabled="0.17"
+                            data-advantage="0.5666666666666667" data-activation="0.49333333333333335"
+                            data-se="0.11013459778666115" data-win="5.333333333333334">
+                            <th scope="row">七十七</th>
+                            <td>七のひらめき</td>
+                            <td class="num">-0.40</td>
+                            <td class="num">+0.17</td>
+                            <td class="num plus">+0.57</td>
+                            <td class="num">49.3%</td>
+                            <td class="num">0.11</td>
+                            <td class="num">+5.3pt</td>
+                        </tr>
+                        <tr data-name="二两" data-skill="龍猫の勘" data-base="-0.3566666666666667"
+                            data-enabled="0.16333333333333333" data-advantage="0.52"
+                            data-activation="0.47333333333333333" data-se="0.13915938104681744"
+                            data-win="6.333333333333336">
+                            <th scope="row">二两</th>
+                            <td>龍猫の勘</td>
+                            <td class="num">-0.36</td>
+                            <td class="num">+0.16</td>
+                            <td class="num plus">+0.52</td>
+                            <td class="num">47.3%</td>
+                            <td class="num">0.14</td>
+                            <td class="num">+6.3pt</td>
+                        </tr>
+                        <tr data-name="混沌" data-skill="静かな防壁" data-base="-0.44" data-enabled="0.06" data-advantage="0.5"
+                            data-activation="0.23333333333333334" data-se="0.13237153101109855"
+                            data-win="1.9999999999999962">
+                            <th scope="row">混沌</th>
+                            <td>静かな防壁</td>
+                            <td class="num">-0.44</td>
+                            <td class="num">+0.06</td>
+                            <td class="num plus">+0.50</td>
+                            <td class="num">23.3%</td>
+                            <td class="num">0.13</td>
+                            <td class="num">+2.0pt</td>
+                        </tr>
+                        <tr data-name="辟邪" data-skill="邪祟の追撃" data-base="-0.5566666666666666"
+                            data-enabled="-0.08333333333333333" data-advantage="0.47333333333333333"
+                            data-activation="0.11333333333333333" data-se="0.11278232065289245"
+                            data-win="7.000000000000001">
+                            <th scope="row">辟邪</th>
+                            <td>邪祟の追撃</td>
+                            <td class="num">-0.56</td>
+                            <td class="num">-0.08</td>
+                            <td class="num plus">+0.47</td>
+                            <td class="num">11.3%</td>
+                            <td class="num">0.11</td>
+                            <td class="num">+7.0pt</td>
+                        </tr>
+                        <tr data-name="葡萄" data-skill="噂の裏取引" data-base="-0.3233333333333333"
+                            data-enabled="0.13666666666666666" data-advantage="0.46"
+                            data-activation="0.3566666666666667" data-se="0.181491352717178"
+                            data-win="6.3333333333333295">
+                            <th scope="row">葡萄</th>
+                            <td>噂の裏取引</td>
+                            <td class="num">-0.32</td>
+                            <td class="num">+0.14</td>
+                            <td class="num plus">+0.46</td>
+                            <td class="num">35.7%</td>
+                            <td class="num">0.18</td>
+                            <td class="num">+6.3pt</td>
+                        </tr>
+                        <tr data-name="金角 &amp; 银角" data-skill="双子の入れ替え" data-base="-0.22333333333333333"
+                            data-enabled="0.22" data-advantage="0.44333333333333336" data-activation="0.45"
+                            data-se="0.19961175278988924" data-win="4.999999999999999">
+                            <th scope="row">金角 &amp; 银角</th>
+                            <td>双子の入れ替え</td>
+                            <td class="num">-0.22</td>
+                            <td class="num">+0.22</td>
+                            <td class="num plus">+0.44</td>
+                            <td class="num">45.0%</td>
+                            <td class="num">0.20</td>
+                            <td class="num">+5.0pt</td>
+                        </tr>
+                        <tr data-name="黄四" data-skill="人心のすり替え" data-base="-0.39666666666666667"
+                            data-enabled="0.03666666666666667" data-advantage="0.43333333333333335"
+                            data-activation="0.5866666666666667" data-se="0.24160727239483928" data-win="6.0">
+                            <th scope="row">黄四</th>
+                            <td>人心のすり替え</td>
+                            <td class="num">-0.40</td>
+                            <td class="num">+0.04</td>
+                            <td class="num plus">+0.43</td>
+                            <td class="num">58.7%</td>
+                            <td class="num">0.24</td>
+                            <td class="num">+6.0pt</td>
+                        </tr>
+                        <tr data-name="令狐紫" data-skill="水晶の禁断契約" data-base="-0.37" data-enabled="0.03666666666666667"
+                            data-advantage="0.4066666666666667" data-activation="0.18666666666666668"
+                            data-se="0.1713471676213291" data-win="2.666666666666667">
+                            <th scope="row">令狐紫</th>
+                            <td>水晶の禁断契約</td>
+                            <td class="num">-0.37</td>
+                            <td class="num">+0.04</td>
+                            <td class="num plus">+0.41</td>
+                            <td class="num">18.7%</td>
+                            <td class="num">0.17</td>
+                            <td class="num">+2.7pt</td>
+                        </tr>
+                        <tr data-name="流星" data-skill="星の導き" data-base="-0.30333333333333334"
+                            data-enabled="0.08333333333333333" data-advantage="0.38666666666666666"
+                            data-activation="0.47333333333333333" data-se="0.15503213525899387"
+                            data-win="4.0000000000000036">
+                            <th scope="row">流星</th>
+                            <td>星の導き</td>
+                            <td class="num">-0.30</td>
+                            <td class="num">+0.08</td>
+                            <td class="num plus">+0.39</td>
+                            <td class="num">47.3%</td>
+                            <td class="num">0.16</td>
+                            <td class="num">+4.0pt</td>
+                        </tr>
+                        <tr data-name="小山雀" data-skill="花咲く一歩" data-base="-0.31666666666666665"
+                            data-enabled="0.023333333333333334" data-advantage="0.34"
+                            data-activation="0.4033333333333333" data-se="0.0943586538456095"
+                            data-win="4.0000000000000036">
+                            <th scope="row">小山雀</th>
+                            <td>花咲く一歩</td>
+                            <td class="num">-0.32</td>
+                            <td class="num">+0.02</td>
+                            <td class="num plus">+0.34</td>
+                            <td class="num">40.3%</td>
+                            <td class="num">0.09</td>
+                            <td class="num">+4.0pt</td>
+                        </tr>
+                        <tr data-name="狻猊" data-skill="香煙の結界" data-base="-0.39666666666666667"
+                            data-enabled="-0.07333333333333333" data-advantage="0.3233333333333333"
+                            data-activation="0.27" data-se="0.14466961082513596" data-win="2.3333333333333375">
+                            <th scope="row">狻猊</th>
+                            <td>香煙の結界</td>
+                            <td class="num">-0.40</td>
+                            <td class="num">-0.07</td>
+                            <td class="num plus">+0.32</td>
+                            <td class="num">27.0%</td>
+                            <td class="num">0.14</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="獬豸" data-skill="正義の判定" data-base="-0.42333333333333334"
+                            data-enabled="-0.11666666666666667" data-advantage="0.30666666666666664"
+                            data-activation="0.07666666666666666" data-se="0.06144434398223654" data-win="0.0">
+                            <th scope="row">獬豸</th>
+                            <td>正義の判定</td>
+                            <td class="num">-0.42</td>
+                            <td class="num">-0.12</td>
+                            <td class="num plus">+0.31</td>
+                            <td class="num">7.7%</td>
+                            <td class="num">0.06</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="美美" data-skill="幻狐のすり替え" data-base="-0.33" data-enabled="-0.07"
+                            data-advantage="0.26" data-activation="0.37" data-se="0.15462212002168385"
+                            data-win="2.3333333333333317">
+                            <th scope="row">美美</th>
+                            <td>幻狐のすり替え</td>
+                            <td class="num">-0.33</td>
+                            <td class="num">-0.07</td>
+                            <td class="num plus">+0.26</td>
+                            <td class="num">37.0%</td>
+                            <td class="num">0.15</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="八斤" data-skill="龍吼・大暴れ" data-base="-0.33" data-enabled="-0.07666666666666666"
+                            data-advantage="0.25333333333333335" data-activation="0.47333333333333333"
+                            data-se="0.18441338426561207" data-win="2.3333333333333375">
+                            <th scope="row">八斤</th>
+                            <td>龍吼・大暴れ</td>
+                            <td class="num">-0.33</td>
+                            <td class="num">-0.08</td>
+                            <td class="num plus">+0.25</td>
+                            <td class="num">47.3%</td>
+                            <td class="num">0.18</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="荔枝" data-skill="奇跡の厄払い" data-base="-0.25" data-enabled="-0.023333333333333334"
+                            data-advantage="0.22666666666666666" data-activation="0.11333333333333333"
+                            data-se="0.03660398683001418" data-win="0.9999999999999953">
+                            <th scope="row">荔枝</th>
+                            <td>奇跡の厄払い</td>
+                            <td class="num">-0.25</td>
+                            <td class="num">-0.02</td>
+                            <td class="num plus">+0.23</td>
+                            <td class="num">11.3%</td>
+                            <td class="num">0.04</td>
+                            <td class="num">+1.0pt</td>
+                        </tr>
+                        <tr data-name="巴赫" data-skill="黒龍の強制追撃" data-base="-0.42333333333333334"
+                            data-enabled="-0.19666666666666666" data-advantage="0.22666666666666666"
+                            data-activation="0.16333333333333333" data-se="0.07546792303626361"
+                            data-win="3.3333333333333326">
+                            <th scope="row">巴赫</th>
+                            <td>黒龍の強制追撃</td>
+                            <td class="num">-0.42</td>
+                            <td class="num">-0.20</td>
+                            <td class="num plus">+0.23</td>
+                            <td class="num">16.3%</td>
+                            <td class="num">0.08</td>
+                            <td class="num">+3.3pt</td>
+                        </tr>
+                        <tr data-name="吐宝鼠" data-skill="宝珠の交換" data-base="-0.5433333333333333"
+                            data-enabled="-0.3233333333333333" data-advantage="0.22" data-activation="0.22"
+                            data-se="0.12567506603229706" data-win="1.9999999999999962">
+                            <th scope="row">吐宝鼠</th>
+                            <td>宝珠の交換</td>
+                            <td class="num">-0.54</td>
+                            <td class="num">-0.32</td>
+                            <td class="num plus">+0.22</td>
+                            <td class="num">22.0%</td>
+                            <td class="num">0.13</td>
+                            <td class="num">+2.0pt</td>
+                        </tr>
+                        <tr data-name="盘湖" data-skill="五色の神光" data-base="-0.42333333333333334" data-enabled="-0.21"
+                            data-advantage="0.21333333333333335" data-activation="0.16333333333333333"
+                            data-se="0.06414797707615544" data-win="2.666666666666667">
+                            <th scope="row">盘湖</th>
+                            <td>五色の神光</td>
+                            <td class="num">-0.42</td>
+                            <td class="num">-0.21</td>
+                            <td class="num plus">+0.21</td>
+                            <td class="num">16.3%</td>
+                            <td class="num">0.06</td>
+                            <td class="num">+2.7pt</td>
+                        </tr>
+                        <tr data-name="福仔" data-skill="豊穣のお守り" data-base="-0.33" data-enabled="-0.14666666666666667"
+                            data-advantage="0.18333333333333332" data-activation="0.3433333333333333"
+                            data-se="0.14873229742156308" data-win="1.9999999999999962">
+                            <th scope="row">福仔</th>
+                            <td>豊穣のお守り</td>
+                            <td class="num">-0.33</td>
+                            <td class="num">-0.15</td>
+                            <td class="num plus">+0.18</td>
+                            <td class="num">34.3%</td>
+                            <td class="num">0.15</td>
+                            <td class="num">+2.0pt</td>
+                        </tr>
+                        <tr data-name="桃桃" data-skill="桃の仕切り直し" data-base="-0.41" data-enabled="-0.22666666666666666"
+                            data-advantage="0.18333333333333332" data-activation="0.23" data-se="0.12004243077006224"
+                            data-win="2.666666666666667">
+                            <th scope="row">桃桃</th>
+                            <td>桃の仕切り直し</td>
+                            <td class="num">-0.41</td>
+                            <td class="num">-0.23</td>
+                            <td class="num plus">+0.18</td>
+                            <td class="num">23.0%</td>
+                            <td class="num">0.12</td>
+                            <td class="num">+2.7pt</td>
+                        </tr>
+                        <tr data-name="穷奇" data-skill="混沌の大博打" data-base="-0.23" data-enabled="-0.05333333333333334"
+                            data-advantage="0.17666666666666667" data-activation="0.29333333333333333"
+                            data-se="0.14482313606858796" data-win="2.666666666666667">
+                            <th scope="row">穷奇</th>
+                            <td>混沌の大博打</td>
+                            <td class="num">-0.23</td>
+                            <td class="num">-0.05</td>
+                            <td class="num plus">+0.18</td>
+                            <td class="num">29.3%</td>
+                            <td class="num">0.14</td>
+                            <td class="num">+2.7pt</td>
+                        </tr>
+                        <tr data-name="谛听" data-skill="地府の看破" data-base="-0.39666666666666667" data-enabled="-0.25"
+                            data-advantage="0.14666666666666667" data-activation="0.03666666666666667"
+                            data-se="0.04340336221828733" data-win="0.0">
+                            <th scope="row">谛听</th>
+                            <td>地府の看破</td>
+                            <td class="num">-0.40</td>
+                            <td class="num">-0.25</td>
+                            <td class="num plus">+0.15</td>
+                            <td class="num">3.7%</td>
+                            <td class="num">0.04</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="巴陵君" data-skill="大蛇の連なり" data-base="-0.43666666666666665" data-enabled="-0.29"
+                            data-advantage="0.14666666666666667" data-activation="0.15666666666666668"
+                            data-se="0.06051140082356076" data-win="2.9999999999999973">
+                            <th scope="row">巴陵君</th>
+                            <td>大蛇の連なり</td>
+                            <td class="num">-0.44</td>
+                            <td class="num">-0.29</td>
+                            <td class="num plus">+0.15</td>
+                            <td class="num">15.7%</td>
+                            <td class="num">0.06</td>
+                            <td class="num">+3.0pt</td>
+                        </tr>
+                        <tr data-name="谢兰兰" data-skill="小さな防壁" data-base="-0.29" data-enabled="-0.15333333333333332"
+                            data-advantage="0.13666666666666666" data-activation="0.08666666666666667"
+                            data-se="0.02695606851211114" data-win="0.0">
+                            <th scope="row">谢兰兰</th>
+                            <td>小さな防壁</td>
+                            <td class="num">-0.29</td>
+                            <td class="num">-0.15</td>
+                            <td class="num plus">+0.14</td>
+                            <td class="num">8.7%</td>
+                            <td class="num">0.03</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="战虎" data-skill="猛虎の背水陣" data-base="-0.42333333333333334"
+                            data-enabled="-0.2866666666666667" data-advantage="0.13666666666666666"
+                            data-activation="0.12666666666666668" data-se="0.046594785910808456" data-win="0.0">
+                            <th scope="row">战虎</th>
+                            <td>猛虎の背水陣</td>
+                            <td class="num">-0.42</td>
+                            <td class="num">-0.29</td>
+                            <td class="num plus">+0.14</td>
+                            <td class="num">12.7%</td>
+                            <td class="num">0.05</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="大发" data-skill="山神の厳選" data-base="-0.38333333333333336"
+                            data-enabled="-0.2633333333333333" data-advantage="0.12"
+                            data-activation="0.18333333333333332" data-se="0.12345399503008758"
+                            data-win="1.9999999999999962">
+                            <th scope="row">大发</th>
+                            <td>山神の厳選</td>
+                            <td class="num">-0.38</td>
+                            <td class="num">-0.26</td>
+                            <td class="num plus">+0.12</td>
+                            <td class="num">18.3%</td>
+                            <td class="num">0.12</td>
+                            <td class="num">+2.0pt</td>
+                        </tr>
+                        <tr data-name="猫猫泪" data-skill="転生の引き直し" data-base="-0.3433333333333333"
+                            data-enabled="-0.23666666666666666" data-advantage="0.10666666666666667"
+                            data-activation="0.10333333333333333" data-se="0.05297658462489365"
+                            data-win="1.3333333333333364">
+                            <th scope="row">猫猫泪</th>
+                            <td>転生の引き直し</td>
+                            <td class="num">-0.34</td>
+                            <td class="num">-0.24</td>
+                            <td class="num plus">+0.11</td>
+                            <td class="num">10.3%</td>
+                            <td class="num">0.05</td>
+                            <td class="num">+1.3pt</td>
+                        </tr>
+                        <tr data-name="骷髅猫" data-skill="骨の再生" data-base="-0.3433333333333333"
+                            data-enabled="-0.23666666666666666" data-advantage="0.10666666666666667"
+                            data-activation="0.08666666666666667" data-se="0.05297658462489365"
+                            data-win="1.3333333333333308">
+                            <th scope="row">骷髅猫</th>
+                            <td>骨の再生</td>
+                            <td class="num">-0.34</td>
+                            <td class="num">-0.24</td>
+                            <td class="num plus">+0.11</td>
+                            <td class="num">8.7%</td>
+                            <td class="num">0.05</td>
+                            <td class="num">+1.3pt</td>
+                        </tr>
+                        <tr data-name="壮壮" data-skill="騎士の盾" data-base="-0.5566666666666666"
+                            data-enabled="-0.45666666666666667" data-advantage="0.1" data-activation="0.1"
+                            data-se="0.017320508075688773" data-win="0.0">
+                            <th scope="row">壮壮</th>
+                            <td>騎士の盾</td>
+                            <td class="num">-0.56</td>
+                            <td class="num">-0.46</td>
+                            <td class="num plus">+0.10</td>
+                            <td class="num">10.0%</td>
+                            <td class="num">0.02</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="天禄" data-skill="食いしん坊のひと口" data-base="-0.5433333333333333" data-enabled="-0.45"
+                            data-advantage="0.09333333333333334" data-activation="0.06333333333333334"
+                            data-se="0.04777105895910278" data-win="1.0000000000000009">
+                            <th scope="row">天禄</th>
+                            <td>食いしん坊のひと口</td>
+                            <td class="num">-0.54</td>
+                            <td class="num">-0.45</td>
+                            <td class="num plus">+0.09</td>
+                            <td class="num">6.3%</td>
+                            <td class="num">0.05</td>
+                            <td class="num">+1.0pt</td>
+                        </tr>
+                        <tr data-name="帝江" data-skill="心眼の光" data-base="-0.4166666666666667" data-enabled="-0.35"
+                            data-advantage="0.06666666666666667" data-activation="0.30333333333333334"
+                            data-se="0.06655546280831973" data-win="0.3333333333333355">
+                            <th scope="row">帝江</th>
+                            <td>心眼の光</td>
+                            <td class="num">-0.42</td>
+                            <td class="num">-0.35</td>
+                            <td class="num plus">+0.07</td>
+                            <td class="num">30.3%</td>
+                            <td class="num">0.07</td>
+                            <td class="num">+0.3pt</td>
+                        </tr>
+                        <tr data-name="刍狗" data-skill="小さな踏ん張り" data-base="-0.43666666666666665"
+                            data-enabled="-0.38666666666666666" data-advantage="0.05" data-activation="0.05"
+                            data-se="0.012583057392117916" data-win="0.0">
+                            <th scope="row">刍狗</th>
+                            <td>小さな踏ん張り</td>
+                            <td class="num">-0.44</td>
+                            <td class="num">-0.39</td>
+                            <td class="num plus">+0.05</td>
+                            <td class="num">5.0%</td>
+                            <td class="num">0.01</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="花椒" data-skill="香りの転換" data-base="-0.37" data-enabled="-0.3333333333333333"
+                            data-advantage="0.03666666666666667" data-activation="0.30333333333333334"
+                            data-se="0.13729921366881193" data-win="0.6666666666666654">
+                            <th scope="row">花椒</th>
+                            <td>香りの転換</td>
+                            <td class="num">-0.37</td>
+                            <td class="num">-0.33</td>
+                            <td class="num plus">+0.04</td>
+                            <td class="num">30.3%</td>
+                            <td class="num">0.14</td>
+                            <td class="num">+0.7pt</td>
+                        </tr>
+                        <tr data-name="黄五" data-skill="修練の成果" data-base="-0.3433333333333333"
+                            data-enabled="-0.3433333333333333" data-advantage="0" data-activation="0" data-se="0"
+                            data-win="0.0">
+                            <th scope="row">黄五</th>
+                            <td>修練の成果</td>
+                            <td class="num">-0.34</td>
+                            <td class="num">-0.34</td>
+                            <td class="num ">+0.00</td>
+                            <td class="num">0.0%</td>
+                            <td class="num">0.00</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="夹竹桃" data-skill="涙の再起" data-base="-0.43" data-enabled="-0.43" data-advantage="0"
+                            data-activation="0" data-se="0" data-win="0.0">
+                            <th scope="row">夹竹桃</th>
+                            <td>涙の再起</td>
+                            <td class="num">-0.43</td>
+                            <td class="num">-0.43</td>
+                            <td class="num ">+0.00</td>
+                            <td class="num">0.0%</td>
+                            <td class="num">0.00</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="翔太" data-skill="福を運ぶ翼" data-base="-0.37" data-enabled="-0.39666666666666667"
+                            data-advantage="-0.02666666666666667" data-activation="0.02" data-se="0.02662218512332789"
+                            data-win="-0.33333333333332993">
+                            <th scope="row">翔太</th>
+                            <td>福を運ぶ翼</td>
+                            <td class="num">-0.37</td>
+                            <td class="num">-0.40</td>
+                            <td class="num minus">-0.03</td>
+                            <td class="num">2.0%</td>
+                            <td class="num">0.03</td>
+                            <td class="num">-0.3pt</td>
+                        </tr>
+                        <tr data-name="核桃" data-skill="双尾の大挑戦" data-base="-0.4766666666666667"
+                            data-enabled="-0.5566666666666666" data-advantage="-0.08"
+                            data-activation="0.07666666666666666" data-se="0.06236808300547467" data-win="0.0">
+                            <th scope="row">核桃</th>
+                            <td>双尾の大挑戦</td>
+                            <td class="num">-0.48</td>
+                            <td class="num">-0.56</td>
+                            <td class="num minus">-0.08</td>
+                            <td class="num">7.7%</td>
+                            <td class="num">0.06</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="穷大长" data-skill="敵味方なき大暴れ" data-base="-0.25" data-enabled="-0.3333333333333333"
+                            data-advantage="-0.08333333333333333" data-activation="0.6633333333333333"
+                            data-se="0.2376485889961307" data-win="-0.3333333333333355">
+                            <th scope="row">穷大长</th>
+                            <td>敵味方なき大暴れ</td>
+                            <td class="num">-0.25</td>
+                            <td class="num">-0.33</td>
+                            <td class="num minus">-0.08</td>
+                            <td class="num">66.3%</td>
+                            <td class="num">0.24</td>
+                            <td class="num">-0.3pt</td>
+                        </tr>
+                        <tr data-name="梼杌" data-skill="強者の大勝負" data-base="-0.3433333333333333"
+                            data-enabled="-0.5166666666666667" data-advantage="-0.17333333333333334"
+                            data-activation="0.12666666666666668" data-se="0.07824368392448092" data-win="0.0">
+                            <th scope="row">梼杌</th>
+                            <td>強者の大勝負</td>
+                            <td class="num">-0.34</td>
+                            <td class="num">-0.52</td>
+                            <td class="num minus">-0.17</td>
+                            <td class="num">12.7%</td>
+                            <td class="num">0.08</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="永夜" data-skill="夜の先読み" data-base="-0.43666666666666665"
+                            data-enabled="-0.6766666666666666" data-advantage="-0.24"
+                            data-activation="0.8966666666666666" data-se="0.23335047556078484"
+                            data-win="-1.3333333333333364">
+                            <th scope="row">永夜</th>
+                            <td>夜の先読み</td>
+                            <td class="num">-0.44</td>
+                            <td class="num">-0.68</td>
+                            <td class="num minus">-0.24</td>
+                            <td class="num">89.7%</td>
+                            <td class="num">0.23</td>
+                            <td class="num">-1.3pt</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3>ディーラー</h3>
+            <div class="balance-table-wrap">
+                <table class="balance-table sortable">
+                    <thead>
+                        <tr>
+                            <th scope="col"><button data-sort="name">神獣</button></th>
+                            <th scope="col"><button data-sort="skill">能力</button></th>
+                            <th scope="col"><button data-sort="base">OFF平均</button></th>
+                            <th scope="col"><button data-sort="enabled">ON平均</button></th>
+                            <th scope="col"><button data-sort="advantage">平均増分</button></th>
+                            <th scope="col"><button data-sort="activation">発動率</button></th>
+                            <th scope="col"><button data-sort="se">SE</button></th>
+                            <th scope="col"><button data-sort="win">ON勝率−OFF勝率</button></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-name="令狐紫" data-skill="水晶の選択" data-base="0.53" data-enabled="5.41"
+                            data-advantage="4.88" data-activation="0.49" data-se="0.6580584236136552"
+                            data-win="15.000000000000002">
+                            <th scope="row">令狐紫</th>
+                            <td>水晶の選択</td>
+                            <td class="num">+0.53</td>
+                            <td class="num">+5.41</td>
+                            <td class="num plus">+4.88</td>
+                            <td class="num">49.0%</td>
+                            <td class="num">0.66</td>
+                            <td class="num">+15.0pt</td>
+                        </tr>
+                        <tr data-name="美美" data-skill="幻術・場の錯乱" data-base="-0.48" data-enabled="2.3466666666666667"
+                            data-advantage="2.8266666666666667" data-activation="0.8666666666666667"
+                            data-se="0.37441786915255626" data-win="9.333333333333332">
+                            <th scope="row">美美</th>
+                            <td>幻術・場の錯乱</td>
+                            <td class="num">-0.48</td>
+                            <td class="num">+2.35</td>
+                            <td class="num plus">+2.83</td>
+                            <td class="num">86.7%</td>
+                            <td class="num">0.37</td>
+                            <td class="num">+9.3pt</td>
+                        </tr>
+                        <tr data-name="兔爷" data-skill="月の裏道" data-base="-0.24666666666666667"
+                            data-enabled="2.3333333333333335" data-advantage="2.58"
+                            data-activation="0.25333333333333335" data-se="0.5918246737374545"
+                            data-win="8.666666666666673">
+                            <th scope="row">兔爷</th>
+                            <td>月の裏道</td>
+                            <td class="num">-0.25</td>
+                            <td class="num">+2.33</td>
+                            <td class="num plus">+2.58</td>
+                            <td class="num">25.3%</td>
+                            <td class="num">0.59</td>
+                            <td class="num">+8.7pt</td>
+                        </tr>
+                        <tr data-name="巴赫" data-skill="黒龍の逆鱗" data-base="0.25" data-enabled="2.6333333333333333"
+                            data-advantage="2.3833333333333333" data-activation="0.85" data-se="0.34879023729116854"
+                            data-win="6.999999999999995">
+                            <th scope="row">巴赫</th>
+                            <td>黒龍の逆鱗</td>
+                            <td class="num">+0.25</td>
+                            <td class="num">+2.63</td>
+                            <td class="num plus">+2.38</td>
+                            <td class="num">85.0%</td>
+                            <td class="num">0.35</td>
+                            <td class="num">+7.0pt</td>
+                        </tr>
+                        <tr data-name="二两" data-skill="龍猫の守り" data-base="0.3566666666666667" data-enabled="2.22"
+                            data-advantage="1.8633333333333333" data-activation="0.43333333333333335"
+                            data-se="0.19181578740107996" data-win="8.66666666666666">
+                            <th scope="row">二两</th>
+                            <td>龍猫の守り</td>
+                            <td class="num">+0.36</td>
+                            <td class="num">+2.22</td>
+                            <td class="num plus">+1.86</td>
+                            <td class="num">43.3%</td>
+                            <td class="num">0.19</td>
+                            <td class="num">+8.7pt</td>
+                        </tr>
+                        <tr data-name="七十七" data-skill="七の厳選" data-base="0.46" data-enabled="2.216666666666667"
+                            data-advantage="1.7566666666666666" data-activation="0.5433333333333333"
+                            data-se="0.4774845741157703" data-win="4.333333333333334">
+                            <th scope="row">七十七</th>
+                            <td>七の厳選</td>
+                            <td class="num">+0.46</td>
+                            <td class="num">+2.22</td>
+                            <td class="num plus">+1.76</td>
+                            <td class="num">54.3%</td>
+                            <td class="num">0.48</td>
+                            <td class="num">+4.3pt</td>
+                        </tr>
+                        <tr data-name="穷大长" data-skill="敵味方なき大博打" data-base="-0.44333333333333336"
+                            data-enabled="1.1833333333333333" data-advantage="1.6266666666666667"
+                            data-activation="0.6233333333333333" data-se="0.24175714781267277"
+                            data-win="5.66666666666667">
+                            <th scope="row">穷大长</th>
+                            <td>敵味方なき大博打</td>
+                            <td class="num">-0.44</td>
+                            <td class="num">+1.18</td>
+                            <td class="num plus">+1.63</td>
+                            <td class="num">62.3%</td>
+                            <td class="num">0.24</td>
+                            <td class="num">+5.7pt</td>
+                        </tr>
+                        <tr data-name="福仔" data-skill="福を呼ぶ守り" data-base="-0.49333333333333335" data-enabled="1.1"
+                            data-advantage="1.5933333333333333" data-activation="0.3" data-se="0.2747602321755919"
+                            data-win="6.3333333333333295">
+                            <th scope="row">福仔</th>
+                            <td>福を呼ぶ守り</td>
+                            <td class="num">-0.49</td>
+                            <td class="num">+1.10</td>
+                            <td class="num plus">+1.59</td>
+                            <td class="num">30.0%</td>
+                            <td class="num">0.27</td>
+                            <td class="num">+6.3pt</td>
+                        </tr>
+                        <tr data-name="葡萄" data-skill="果実の裏取引" data-base="-0.6433333333333333"
+                            data-enabled="0.8666666666666667" data-advantage="1.51"
+                            data-activation="0.35333333333333333" data-se="0.4695029286383632"
+                            data-win="5.33333333333334">
+                            <th scope="row">葡萄</th>
+                            <td>果実の裏取引</td>
+                            <td class="num">-0.64</td>
+                            <td class="num">+0.87</td>
+                            <td class="num plus">+1.51</td>
+                            <td class="num">35.3%</td>
+                            <td class="num">0.47</td>
+                            <td class="num">+5.3pt</td>
+                        </tr>
+                        <tr data-name="猫猫泪" data-skill="渣猫の居直り" data-base="0.11333333333333333" data-enabled="1.62"
+                            data-advantage="1.5066666666666666" data-activation="0.16" data-se="0.3593665208339479"
+                            data-win="3.9999999999999925">
+                            <th scope="row">猫猫泪</th>
+                            <td>渣猫の居直り</td>
+                            <td class="num">+0.11</td>
+                            <td class="num">+1.62</td>
+                            <td class="num plus">+1.51</td>
+                            <td class="num">16.0%</td>
+                            <td class="num">0.36</td>
+                            <td class="num">+4.0pt</td>
+                        </tr>
+                        <tr data-name="帝江" data-skill="心眼の秤" data-base="-0.63" data-enabled="0.8666666666666667"
+                            data-advantage="1.4966666666666666" data-activation="0.5066666666666667"
+                            data-se="0.3071915194624188" data-win="4.666666666666669">
+                            <th scope="row">帝江</th>
+                            <td>心眼の秤</td>
+                            <td class="num">-0.63</td>
+                            <td class="num">+0.87</td>
+                            <td class="num plus">+1.50</td>
+                            <td class="num">50.7%</td>
+                            <td class="num">0.31</td>
+                            <td class="num">+4.7pt</td>
+                        </tr>
+                        <tr data-name="黄五" data-skill="修練の二択" data-base="-0.2833333333333333"
+                            data-enabled="1.1966666666666668" data-advantage="1.48" data-activation="0.5333333333333333"
+                            data-se="0.36032207814676026" data-win="4.333333333333328">
+                            <th scope="row">黄五</th>
+                            <td>修練の二択</td>
+                            <td class="num">-0.28</td>
+                            <td class="num">+1.20</td>
+                            <td class="num plus">+1.48</td>
+                            <td class="num">53.3%</td>
+                            <td class="num">0.36</td>
+                            <td class="num">+4.3pt</td>
+                        </tr>
+                        <tr data-name="八斤" data-skill="龍吼・全札大混乱" data-base="0.3333333333333333"
+                            data-enabled="1.7666666666666666" data-advantage="1.4333333333333333"
+                            data-activation="0.48333333333333334" data-se="0.20767674311205295"
+                            data-win="7.666666666666671">
+                            <th scope="row">八斤</th>
+                            <td>龍吼・全札大混乱</td>
+                            <td class="num">+0.33</td>
+                            <td class="num">+1.77</td>
+                            <td class="num plus">+1.43</td>
+                            <td class="num">48.3%</td>
+                            <td class="num">0.21</td>
+                            <td class="num">+7.7pt</td>
+                        </tr>
+                        <tr data-name="金角 &amp; 银角" data-skill="兄弟の大混乱" data-base="-0.08"
+                            data-enabled="1.2333333333333334" data-advantage="1.3133333333333332" data-activation="0.37"
+                            data-se="0.22142334180545714" data-win="4.666666666666663">
+                            <th scope="row">金角 &amp; 银角</th>
+                            <td>兄弟の大混乱</td>
+                            <td class="num">-0.08</td>
+                            <td class="num">+1.23</td>
+                            <td class="num plus">+1.31</td>
+                            <td class="num">37.0%</td>
+                            <td class="num">0.22</td>
+                            <td class="num">+4.7pt</td>
+                        </tr>
+                        <tr data-name="巴陵君" data-skill="蛇の追い込み" data-base="0.26666666666666666"
+                            data-enabled="1.5033333333333334" data-advantage="1.2366666666666666"
+                            data-activation="0.19333333333333333" data-se="0.168331573148113"
+                            data-win="7.000000000000006">
+                            <th scope="row">巴陵君</th>
+                            <td>蛇の追い込み</td>
+                            <td class="num">+0.27</td>
+                            <td class="num">+1.50</td>
+                            <td class="num plus">+1.24</td>
+                            <td class="num">19.3%</td>
+                            <td class="num">0.17</td>
+                            <td class="num">+7.0pt</td>
+                        </tr>
+                        <tr data-name="狻猊" data-skill="香煙の仕切り直し" data-base="0.2" data-enabled="1.3033333333333332"
+                            data-advantage="1.1033333333333333" data-activation="0.29" data-se="0.4787924239011987"
+                            data-win="2.6666666666666616">
+                            <th scope="row">狻猊</th>
+                            <td>香煙の仕切り直し</td>
+                            <td class="num">+0.20</td>
+                            <td class="num">+1.30</td>
+                            <td class="num plus">+1.10</td>
+                            <td class="num">29.0%</td>
+                            <td class="num">0.48</td>
+                            <td class="num">+2.7pt</td>
+                        </tr>
+                        <tr data-name="桃桃" data-skill="桃の恩恵" data-base="0.2633333333333333" data-enabled="1.33"
+                            data-advantage="1.0666666666666667" data-activation="0.4" data-se="0.1350994146984059"
+                            data-win="4.666666666666663">
+                            <th scope="row">桃桃</th>
+                            <td>桃の恩恵</td>
+                            <td class="num">+0.26</td>
+                            <td class="num">+1.33</td>
+                            <td class="num plus">+1.07</td>
+                            <td class="num">40.0%</td>
+                            <td class="num">0.14</td>
+                            <td class="num">+4.7pt</td>
+                        </tr>
+                        <tr data-name="天禄" data-skill="招財の守り" data-base="-0.48" data-enabled="0.5333333333333333"
+                            data-advantage="1.0133333333333334" data-activation="0.24" data-se="0.10728708458392613"
+                            data-win="6.3333333333333295">
+                            <th scope="row">天禄</th>
+                            <td>招財の守り</td>
+                            <td class="num">-0.48</td>
+                            <td class="num">+0.53</td>
+                            <td class="num plus">+1.01</td>
+                            <td class="num">24.0%</td>
+                            <td class="num">0.11</td>
+                            <td class="num">+6.3pt</td>
+                        </tr>
+                        <tr data-name="骷髅猫" data-skill="冥界の判定" data-base="0.18666666666666668"
+                            data-enabled="1.1733333333333333" data-advantage="0.9866666666666667"
+                            data-activation="0.24666666666666667" data-se="0.09955158722249745"
+                            data-win="1.6666666666666663">
+                            <th scope="row">骷髅猫</th>
+                            <td>冥界の判定</td>
+                            <td class="num">+0.19</td>
+                            <td class="num">+1.17</td>
+                            <td class="num plus">+0.99</td>
+                            <td class="num">24.7%</td>
+                            <td class="num">0.10</td>
+                            <td class="num">+1.7pt</td>
+                        </tr>
+                        <tr data-name="四不像" data-skill="店主の裏取引" data-base="-0.35" data-enabled="0.6233333333333333"
+                            data-advantage="0.9733333333333334" data-activation="0.23333333333333334"
+                            data-se="0.40152191951604815" data-win="2.3333333333333317">
+                            <th scope="row">四不像</th>
+                            <td>店主の裏取引</td>
+                            <td class="num">-0.35</td>
+                            <td class="num">+0.62</td>
+                            <td class="num plus">+0.97</td>
+                            <td class="num">23.3%</td>
+                            <td class="num">0.40</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="翔太" data-skill="翼の引き直し" data-base="0.18666666666666668"
+                            data-enabled="1.0733333333333333" data-advantage="0.8866666666666667"
+                            data-activation="0.35333333333333333" data-se="0.5570771606904765"
+                            data-win="2.9999999999999973">
+                            <th scope="row">翔太</th>
+                            <td>翼の引き直し</td>
+                            <td class="num">+0.19</td>
+                            <td class="num">+1.07</td>
+                            <td class="num plus">+0.89</td>
+                            <td class="num">35.3%</td>
+                            <td class="num">0.56</td>
+                            <td class="num">+3.0pt</td>
+                        </tr>
+                        <tr data-name="流星" data-skill="流星の軌道" data-base="0.2633333333333333"
+                            data-enabled="0.9733333333333334" data-advantage="0.71" data-activation="0.3433333333333333"
+                            data-se="0.5363847085400139" data-win="2.3333333333333375">
+                            <th scope="row">流星</th>
+                            <td>流星の軌道</td>
+                            <td class="num">+0.26</td>
+                            <td class="num">+0.97</td>
+                            <td class="num plus">+0.71</td>
+                            <td class="num">34.3%</td>
+                            <td class="num">0.54</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="大发" data-skill="厳格な判断" data-base="0.24666666666666667" data-enabled="0.89"
+                            data-advantage="0.6433333333333333" data-activation="0.09" data-se="0.24632491340293405"
+                            data-win="2.3333333333333375">
+                            <th scope="row">大发</th>
+                            <td>厳格な判断</td>
+                            <td class="num">+0.25</td>
+                            <td class="num">+0.89</td>
+                            <td class="num plus">+0.64</td>
+                            <td class="num">9.0%</td>
+                            <td class="num">0.25</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="刍狗" data-skill="祈りの守り" data-base="0.2733333333333333"
+                            data-enabled="0.7333333333333333" data-advantage="0.46" data-activation="0.23"
+                            data-se="0.04859355238437846" data-win="4.0000000000000036">
+                            <th scope="row">刍狗</th>
+                            <td>祈りの守り</td>
+                            <td class="num">+0.27</td>
+                            <td class="num">+0.73</td>
+                            <td class="num plus">+0.46</td>
+                            <td class="num">23.0%</td>
+                            <td class="num">0.05</td>
+                            <td class="num">+4.0pt</td>
+                        </tr>
+                        <tr data-name="小山雀" data-skill="小鳥の用心" data-base="0.31666666666666665" data-enabled="0.77"
+                            data-advantage="0.4533333333333333" data-activation="0.03666666666666667"
+                            data-se="0.1978312037702475" data-win="0.9999999999999953">
+                            <th scope="row">小山雀</th>
+                            <td>小鳥の用心</td>
+                            <td class="num">+0.32</td>
+                            <td class="num">+0.77</td>
+                            <td class="num plus">+0.45</td>
+                            <td class="num">3.7%</td>
+                            <td class="num">0.20</td>
+                            <td class="num">+1.0pt</td>
+                        </tr>
+                        <tr data-name="花椒" data-skill="香煙の加護" data-base="0.32666666666666666"
+                            data-enabled="0.7766666666666666" data-advantage="0.45" data-activation="0.3566666666666667"
+                            data-se="0.5423841402138853" data-win="2.3333333333333317">
+                            <th scope="row">花椒</th>
+                            <td>香煙の加護</td>
+                            <td class="num">+0.33</td>
+                            <td class="num">+0.78</td>
+                            <td class="num plus">+0.45</td>
+                            <td class="num">35.7%</td>
+                            <td class="num">0.54</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="獬豸" data-skill="正義の秤" data-base="0.29" data-enabled="0.73" data-advantage="0.44"
+                            data-activation="0.10333333333333333" data-se="0.07702236327485963"
+                            data-win="2.3333333333333375">
+                            <th scope="row">獬豸</th>
+                            <td>正義の秤</td>
+                            <td class="num">+0.29</td>
+                            <td class="num">+0.73</td>
+                            <td class="num plus">+0.44</td>
+                            <td class="num">10.3%</td>
+                            <td class="num">0.08</td>
+                            <td class="num">+2.3pt</td>
+                        </tr>
+                        <tr data-name="混沌" data-skill="静かな防壁" data-base="-0.6533333333333333" data-enabled="-0.23"
+                            data-advantage="0.42333333333333334" data-activation="0.38" data-se="0.2424237948228191"
+                            data-win="1.6666666666666663">
+                            <th scope="row">混沌</th>
+                            <td>静かな防壁</td>
+                            <td class="num">-0.65</td>
+                            <td class="num">-0.23</td>
+                            <td class="num plus">+0.42</td>
+                            <td class="num">38.0%</td>
+                            <td class="num">0.24</td>
+                            <td class="num">+1.7pt</td>
+                        </tr>
+                        <tr data-name="黄四" data-skill="黄家の裏取引" data-base="-0.12" data-enabled="0.2633333333333333"
+                            data-advantage="0.38333333333333336" data-activation="0.19333333333333333"
+                            data-se="0.3149764835431134" data-win="1.3333333333333308">
+                            <th scope="row">黄四</th>
+                            <td>黄家の裏取引</td>
+                            <td class="num">-0.12</td>
+                            <td class="num">+0.26</td>
+                            <td class="num plus">+0.38</td>
+                            <td class="num">19.3%</td>
+                            <td class="num">0.31</td>
+                            <td class="num">+1.3pt</td>
+                        </tr>
+                        <tr data-name="夹竹桃" data-skill="家族への執念" data-base="-0.63" data-enabled="-0.27"
+                            data-advantage="0.36" data-activation="0.08666666666666667" data-se="0.1934804038311546"
+                            data-win="2.0000000000000018">
+                            <th scope="row">夹竹桃</th>
+                            <td>家族への執念</td>
+                            <td class="num">-0.63</td>
+                            <td class="num">-0.27</td>
+                            <td class="num plus">+0.36</td>
+                            <td class="num">8.7%</td>
+                            <td class="num">0.19</td>
+                            <td class="num">+2.0pt</td>
+                        </tr>
+                        <tr data-name="壮壮" data-skill="騎士の防壁" data-base="-0.5266666666666666"
+                            data-enabled="-0.19333333333333333" data-advantage="0.3333333333333333"
+                            data-activation="0.36666666666666664" data-se="0.3311707627102279"
+                            data-win="2.9999999999999973">
+                            <th scope="row">壮壮</th>
+                            <td>騎士の防壁</td>
+                            <td class="num">-0.53</td>
+                            <td class="num">-0.19</td>
+                            <td class="num plus">+0.33</td>
+                            <td class="num">36.7%</td>
+                            <td class="num">0.33</td>
+                            <td class="num">+3.0pt</td>
+                        </tr>
+                        <tr data-name="谢兰兰" data-skill="小さな勇気" data-base="-0.75" data-enabled="-0.43666666666666665"
+                            data-advantage="0.31333333333333335" data-activation="0.13333333333333333"
+                            data-se="0.05583175785505222" data-win="2.666666666666667">
+                            <th scope="row">谢兰兰</th>
+                            <td>小さな勇気</td>
+                            <td class="num">-0.75</td>
+                            <td class="num">-0.44</td>
+                            <td class="num plus">+0.31</td>
+                            <td class="num">13.3%</td>
+                            <td class="num">0.06</td>
+                            <td class="num">+2.7pt</td>
+                        </tr>
+                        <tr data-name="谛听" data-skill="真実の判定" data-base="0.4066666666666667" data-enabled="0.66"
+                            data-advantage="0.25333333333333335" data-activation="0.08" data-se="0.05214793771001311"
+                            data-win="1.3333333333333308">
+                            <th scope="row">谛听</th>
+                            <td>真実の判定</td>
+                            <td class="num">+0.41</td>
+                            <td class="num">+0.66</td>
+                            <td class="num plus">+0.25</td>
+                            <td class="num">8.0%</td>
+                            <td class="num">0.05</td>
+                            <td class="num">+1.3pt</td>
+                        </tr>
+                        <tr data-name="荔枝" data-skill="花のお守り" data-base="-0.43333333333333335" data-enabled="-0.19"
+                            data-advantage="0.24333333333333335" data-activation="0.24333333333333335"
+                            data-se="0.024773791408275413" data-win="4.333333333333328">
+                            <th scope="row">荔枝</th>
+                            <td>花のお守り</td>
+                            <td class="num">-0.43</td>
+                            <td class="num">-0.19</td>
+                            <td class="num plus">+0.24</td>
+                            <td class="num">24.3%</td>
+                            <td class="num">0.02</td>
+                            <td class="num">+4.3pt</td>
+                        </tr>
+                        <tr data-name="盘湖" data-skill="五色の護り" data-base="0.27666666666666667"
+                            data-enabled="0.5033333333333333" data-advantage="0.22666666666666666"
+                            data-activation="0.09666666666666666" data-se="0.1251038087468282"
+                            data-win="0.33333333333332993">
+                            <th scope="row">盘湖</th>
+                            <td>五色の護り</td>
+                            <td class="num">+0.28</td>
+                            <td class="num">+0.50</td>
+                            <td class="num plus">+0.23</td>
+                            <td class="num">9.7%</td>
+                            <td class="num">0.13</td>
+                            <td class="num">+0.3pt</td>
+                        </tr>
+                        <tr data-name="辟邪" data-skill="邪祟の吞噬" data-base="-0.49" data-enabled="-0.27666666666666667"
+                            data-advantage="0.21333333333333335" data-activation="0.06333333333333334"
+                            data-se="0.08958835903215369" data-win="0.33333333333332993">
+                            <th scope="row">辟邪</th>
+                            <td>邪祟の吞噬</td>
+                            <td class="num">-0.49</td>
+                            <td class="num">-0.28</td>
+                            <td class="num plus">+0.21</td>
+                            <td class="num">6.3%</td>
+                            <td class="num">0.09</td>
+                            <td class="num">+0.3pt</td>
+                        </tr>
+                        <tr data-name="吐宝鼠" data-skill="摩尼宝珠の大勝負" data-base="-0.46" data-enabled="-0.31333333333333335"
+                            data-advantage="0.14666666666666667" data-activation="0.04666666666666667"
+                            data-se="0.11820634814061697" data-win="0.0">
+                            <th scope="row">吐宝鼠</th>
+                            <td>摩尼宝珠の大勝負</td>
+                            <td class="num">-0.46</td>
+                            <td class="num">-0.31</td>
+                            <td class="num plus">+0.15</td>
+                            <td class="num">4.7%</td>
+                            <td class="num">0.12</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="核桃" data-skill="双尾の連携" data-base="-0.37" data-enabled="-0.22333333333333333"
+                            data-advantage="0.14666666666666667" data-activation="0.07666666666666666"
+                            data-se="0.12407643999955416" data-win="0.6666666666666654">
+                            <th scope="row">核桃</th>
+                            <td>双尾の連携</td>
+                            <td class="num">-0.37</td>
+                            <td class="num">-0.22</td>
+                            <td class="num plus">+0.15</td>
+                            <td class="num">7.7%</td>
+                            <td class="num">0.12</td>
+                            <td class="num">+0.7pt</td>
+                        </tr>
+                        <tr data-name="穷奇" data-skill="混沌の猛進" data-base="0.25666666666666665"
+                            data-enabled="0.4033333333333333" data-advantage="0.14666666666666667"
+                            data-activation="0.08666666666666667" data-se="0.186950577743206"
+                            data-win="0.9999999999999953">
+                            <th scope="row">穷奇</th>
+                            <td>混沌の猛進</td>
+                            <td class="num">+0.26</td>
+                            <td class="num">+0.40</td>
+                            <td class="num plus">+0.15</td>
+                            <td class="num">8.7%</td>
+                            <td class="num">0.19</td>
+                            <td class="num">+1.0pt</td>
+                        </tr>
+                        <tr data-name="战虎" data-skill="戦虎の奮撃" data-base="-0.5533333333333333"
+                            data-enabled="-0.44666666666666666" data-advantage="0.10666666666666667"
+                            data-activation="0.1" data-se="0.22382003352561497" data-win="1.3333333333333308">
+                            <th scope="row">战虎</th>
+                            <td>戦虎の奮撃</td>
+                            <td class="num">-0.55</td>
+                            <td class="num">-0.45</td>
+                            <td class="num plus">+0.11</td>
+                            <td class="num">10.0%</td>
+                            <td class="num">0.22</td>
+                            <td class="num">+1.3pt</td>
+                        </tr>
+                        <tr data-name="永夜" data-skill="永夜の反転" data-base="0.39" data-enabled="0.44333333333333336"
+                            data-advantage="0.05333333333333334" data-activation="0.06666666666666667"
+                            data-se="0.10662221295910293" data-win="0.0">
+                            <th scope="row">永夜</th>
+                            <td>永夜の反転</td>
+                            <td class="num">+0.39</td>
+                            <td class="num">+0.44</td>
+                            <td class="num plus">+0.05</td>
+                            <td class="num">6.7%</td>
+                            <td class="num">0.11</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                        <tr data-name="梼杌" data-skill="荒ぶる守り" data-base="0.18666666666666668"
+                            data-enabled="0.18666666666666668" data-advantage="0" data-activation="0" data-se="0"
+                            data-win="0.0">
+                            <th scope="row">梼杌</th>
+                            <td>荒ぶる守り</td>
+                            <td class="num">+0.19</td>
+                            <td class="num">+0.19</td>
+                            <td class="num ">+0.00</td>
+                            <td class="num">0.0%</td>
+                            <td class="num">0.00</td>
+                            <td class="num">+0.0pt</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script>
+        const search = document.getElementById("balanceSearch"), tables = [...document.querySelectorAll(".sortable")]; search.addEventListener("input", () => { const q = search.value.trim().toLowerCase(); for (const t of tables) for (const r of t.tBodies[0].rows) r.hidden = !(r.dataset.name + " " + r.dataset.skill).toLowerCase().includes(q) });
+        for (const table of tables) { let key = "advantage", desc = true; for (const btn of table.querySelectorAll("[data-sort]")) btn.addEventListener("click", () => { const next = btn.dataset.sort; desc = next === key ? !desc : !["name", "skill"].includes(next); key = next; const body = table.tBodies[0], rows = [...body.rows]; rows.sort((a, b) => { const av = a.dataset[key], bv = b.dataset[key], diff = ["name", "skill"].includes(key) ? av.localeCompare(bv, "ja") : Number(av) - Number(bv); return desc ? -diff : diff }); for (const row of rows) body.append(row); for (const th of table.tHead.rows[0].cells) th.setAttribute("aria-sort", th.contains(btn) ? (desc ? "descending" : "ascending") : "none") }) }
+    </script>
+</body>
+
+</html>
