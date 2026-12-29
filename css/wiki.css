@@ -4,3 +4,5 @@
 .wiki-tags{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 6px}.wiki-tags span{font-size:11px;background:#e0e9d9;color:#365644;padding:3px 7px;border-radius:4px;font-weight:600}
 .wiki-observation{font-size:12px;color:#655a48;background:#efe9d4;border-radius:7px;padding:8px;margin:8px 0}
 .wiki-balance-table{overflow-x:auto;max-width:100%}.wiki-balance-table table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.wiki-balance-table th,.wiki-balance-table td{padding:6px;border-bottom:1px solid #dacfba;text-align:right}.wiki-balance-table th:first-child,.wiki-balance-table td:first-child{text-align:left}
+
+header.unified-topbar{background:transparent}header.unified-topbar .brand{display:flex;align-items:center;gap:7px;font-weight:800;color:#493c2c}header.unified-topbar .brand-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#426c58;color:#fff3d3}header.unified-topbar .menu-nav{margin-top:0;margin-bottom:0}header.unified-topbar .ghost{color:#493c2c;border:1px solid #cfc9b2;background:#fff9ea;border-radius:7px}.wiki-version-note{font-size:13px;color:#496755}
