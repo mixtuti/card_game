@@ -7,7 +7,7 @@ console.log(vm.runInContext(`(()=>{
  function df(name,hands,field=null){const g=new Daifugo([name,"壮壮","福仔","四不像"],{rounds:1});g.players.forEach((p,i)=>p.hand=hands[i]);g.turn=0;g.field=field?{...dfGroup(field),player:3}:null;g.spent=field||[];return g}
  let a=d(8),b=d(13),four=d(4,"♥"),g=df("二两",[[a,b],[four,d(6)],[d(5),d(9)],[d(7),d(10)]]);
  ok(g.play([a])&&g.phase==="stop8"&&g.canStop8([four]),"one four");
- ok(g.decideStop8([four])&&g.field.count===1&&g.field.rank===4&&g.turn===2&&g.players[1].uses===0,"one four overrides cut");
+ ok(g.decideStop8([four])&&g.field.count===1&&g.field.rank===4&&g.turn===2&&g.players[1].uses===Infinity,"one four overrides cut");
  const three=d(3,"♥"),three2=d(3,"♦"),joker=d(15,"★"),opponents=[[d(4),d(9)],[d(6),d(12)],[d(5),d(10)]];
  for(const cards of [[three,three2],[three,joker]]){
   g=df("八斤",[[...cards,d(11)],...opponents],[d(2,"♥")]);g.lock="♣";g.demand={seat:0,rank:14};

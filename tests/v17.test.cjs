@@ -3,7 +3,7 @@ for(const f of ["config.js","daifugo/skills.js","daifugo/engine.js","seven/skill
 console.log(vm.runInContext(`(()=>{
  const ok=(c,m)=>{if(!c)throw Error(m)};
  for(const game of Object.keys(BOND_RULES))for(const b of BOND_PAIRS){const ps=b.names.map(name=>({name,uses:2}));setupBonds(ps,true,game);ok(ps.every(p=>p.bondId===b.id&&p.bondRemaining===1),"mutual setup");setupBonds(ps,false,game);ok(ps.every(p=>!p.bondId),"off");ok(BOND_RULES[game][b.id],"all descriptions")}
- for(const C of [Daifugo,SevenGame]){const g=new C(["壮壮","荔枝","天禄","辟邪"],{rounds:1,skills:true,bonds:true});ok(g.players[0].uses===(C===Daifugo?2:3),"knight extra use");g.use(g.players[1],"test");ok(g.players[1].darkUntilTurn-g.players[1].turnSerial===2,"short cooldown")}
+ for(const C of [Daifugo,SevenGame]){const g=new C(["壮壮","荔枝","天禄","辟邪"],{rounds:1,skills:true,bonds:true});ok((C===Daifugo?g.players[0].secondaryBudget===2&&g.players[0].uses===Infinity:g.players[0].uses===3),"knight extra use");g.use(g.players[1],"test");ok(g.players[1].darkUntilTurn-g.players[1].turnSerial===2,"short cooldown")}
  let g=new BridgeGame(["壮壮","荔枝","核桃","美美"],Math.random,{skills:true,bonds:true});ok(g.players[0].uses===2,"bridge knight");g.use(g.players[1],"test");ok(g.players[1].darkUntilTurn===g.players[1].turnSerial+2,"bridge dark");g.turn=2;let before=g.players[2].hand.length;ok(g.activateBond([],0)&&g.player.hand.length===before+1,"bond selectable draw");ok(!g.player.bondRemaining,"bond spent");ok(g.deck.length+g.discard.length+g.players.flatMap(p=>p.hand).length===53,"bridge conservation");
  let hit=new Set(),pairHits=new Set(),matches=0;
  for(let t=0;t<256;t++){const pair=BOND_PAIRS[t%6],names=[...pair.names,...NAMES.filter(n=>!pair.names.includes(n)).sort(()=>Math.random()-.5).slice(0,3)];

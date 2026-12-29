@@ -12,9 +12,9 @@ console.log(vm.runInContext(`(()=>{
  const three5=[d(5,"♣"),a,b];g=make("二两",[[...three5,c],...others]);ok(g.activate(three5)&&g.turn===0&&!g.field,"skip all clears");
  const e=d(8,"♥"),f=d(4,"♠"),h=d(4,"♥"),i=d(3,"♣");
  g=make("二两",[[e,c],[f,h,i],...others.slice(1)]);ok(g.play([e])&&g.phase==="stop8"&&g.turn===1,"reaction");
- ok(!g.decideStop8([f,i])&&g.players[1].uses===1,"invalid stop");
- ok(g.decideStop8([f,h])&&g.field.rank===4&&g.field.count===2&&g.turn===2&&g.players[1].uses===0,"4 changes field");
- g=make("二两",[[e,c],[f,h,i],...others.slice(1)]);g.play([e]);ok(g.decideStop8()&&g.field===null&&g.turn===0&&g.players[1].uses===1,"decline preserves charge");
+ ok(!g.decideStop8([f,i])&&g.players[1].uses===Infinity,"invalid stop");
+ ok(g.decideStop8([f,h])&&g.field.rank===4&&g.field.count===2&&g.turn===2&&g.players[1].uses===Infinity,"4 changes field");
+ g=make("二两",[[e,c],[f,h,i],...others.slice(1)]);g.play([e]);ok(g.decideStop8()&&g.field===null&&g.turn===0&&g.players[1].uses===Infinity,"decline preserves charge");
  const q=d(12,"♥"),r=d(9,"♠"),s=d(9,"♦"),t=d(9,"♣"),u=d(9,"♥");
  g=make("桃桃",[[q,r,d(3,"♥")],[s,d(6,"♥")],[t],[u,d(7,"♠")]]);ok(!g.activate([q],15)&&g.players[0].uses===2,"bomb invalid");
  ok(g.activate([q],9)&&g.spent.includes(r)&&g.spent.includes(s)&&g.spent.includes(u)&&g.players[2].hand.includes(t)&&g.players[0].uses===1,"bomb protects last");
