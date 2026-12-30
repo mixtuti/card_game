@@ -1,72 +1,8 @@
-<!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>神獣スキル図鑑｜鹿人店の遊び時間</title>
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/catalog.css">
-    <link rel="stylesheet" href="css/mobile.css">
-    <link rel="stylesheet" href="css/menu-v260.css">
-</head>
-
-<body>
-    <header class="topbar unified-topbar"><a class="brand" href="index.html"><span
-                class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">スキル図鑑</span>
-        <nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost"
-                href="skills.html" aria-current="page">スキル図鑑</a><a class="ghost" href="wiki.html">攻略Wiki</a><a
-                class="ghost" href="stats.html">統計</a></nav>
-    </header>
-    <main class="main catalog">
-        <div class="catalog-intro">
-            <div>
-                <h1>神獣スキル図鑑</h1>
-                <p>42組の神獣の固有スキルを、ゲームごとに比較できます。 <a href="ability-adjustments.html">全336能力の改修状況（BJ両役割を含む）</a></p>
-            </div>
-            <div class="catalog-links"><a href="poker.html">♠ ポーカー</a><a href="daifugo.html">♣ 大富豪</a><a
-                    href="seven.html">♥ 7並べ</a><a href="sweets.html">✿ 彩菓つなぎ</a><a href="blackjack.html#bjSkillList">♠
-                    ブラックジャック役割別能力</a></div>
-        </div>
-        <section class="panel filters">
-            <div class="catalog-tabs" role="group" aria-label="ゲーム"><button data-game="all"
-                    aria-pressed="true">6ゲーム比較</button><button data-game="poker" aria-pressed="false">♠
-                    ポーカー</button><button data-game="df" aria-pressed="false">♣ 大富豪</button><button data-game="seven"
-                    aria-pressed="false">♥ 7並べ</button><button data-game="bridge" aria-pressed="false">♦
-                    セブンブリッジ</button><button data-game="sweets" aria-pressed="false">✿ 彩菓つなぎ</button><button
-                    data-game="snack" aria-pressed="false">🍪 おやつ取り合い</button></div>
-            <div class="catalog-filter-row"><label>キャラ・スキル検索<input id="catalogSearch" type="search"
-                        placeholder="例：核桃、革命、パス"></label><label>能力の種類<select id="catalogKind">
-                        <option value="all">すべて</option>
-                    </select></label><label>発動方法<select id="catalogTiming">
-                        <option value="all">すべて</option>
-                        <option value="active">任意発動</option>
-                        <option value="auto">自動発動</option>
-                    </select></label><label>使用回数<select id="catalogScope">
-                        <option value="all">すべて</option>
-                        <option value="repeat">条件ごと・回数制限なし</option>
-                        <option value="round">各局ごと</option>
-                        <option value="recharge">休息・回復型</option>
-                        <option value="match">試合全体</option>
-                        <option value="comeback">大逆転型（複数タイプ）</option>
-                    </select></label></div>
-            <div class="catalog-count" id="catalogCount" role="status"></div>
-        </section>
-        <details class="panel bond-catalog-wrap" open>
-            <summary><b>連携スキル一覧（23組・6ゲーム）</b></summary>
-            <p class="small">同卓で連携を有効にすると発動。上のゲーム・検索条件と連動します。</p>
-            <div id="bondCatalog" class="catalog-list"></div>
-        </details>
-        <div id="catalogList" class="catalog-list"></div>
-        <div class="footer">有兽焉 非公式ファンゲーム</div>
-    </main>
-    <script src="js/config.js"></script>
-    <script src="js/daifugo/skills.js"></script>
-    <script src="js/seven/skills.js"></script>
-    <script src="js/bridge/skills.js"></script>
-    <script src="js/snack/skills.js"></script>
-    <script src="js/sweets/skills.js"></script>
-    <script src="js/catalog.js"></script>
-</body>
-
-</html>
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>神獣スキル図鑑｜鹿人店の遊び時間</title><link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/catalog.css"><link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/menu-v260.css"></head><body>
+<header class="topbar unified-topbar"><a class="brand" href="index.html"><span class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">スキル図鑑</span><nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost" href="skills.html" aria-current="page">スキル図鑑</a><a class="ghost" href="wiki.html">攻略Wiki</a><a class="ghost" href="stats.html">統計</a></nav></header>
+<main class="main catalog"><div class="catalog-intro"><div><h1>神獣スキル図鑑</h1><p>42組の神獣の固有スキルを、ゲームごとに比較できます。 <a href="ability-adjustments.html">全336能力の改修状況（BJ両役割を含む）</a></p></div><div class="catalog-links"><a href="poker.html">♠ ポーカー</a><a href="daifugo.html">♣ 大富豪</a><a href="seven.html">♥ 7並べ</a><a href="sweets.html">✿ 彩菓つなぎ</a><a href="blackjack.html#bjSkillList">♠ ブラックジャック役割別能力</a></div></div>
+<section class="panel filters"><div class="catalog-tabs" role="group" aria-label="ゲーム"><button data-game="all" aria-pressed="true">6ゲーム比較</button><button data-game="poker" aria-pressed="false">♠ ポーカー</button><button data-game="df" aria-pressed="false">♣ 大富豪</button><button data-game="seven" aria-pressed="false">♥ 7並べ</button><button data-game="bridge" aria-pressed="false">♦ セブンブリッジ</button><button data-game="sweets" aria-pressed="false">✿ 彩菓つなぎ</button><button data-game="snack" aria-pressed="false">🍪 おやつ取り合い</button></div>
+<div class="catalog-filter-row"><label>キャラ・スキル検索<input id="catalogSearch" type="search" placeholder="例：核桃、革命、パス"></label><label>能力の種類<select id="catalogKind"><option value="all">すべて</option></select></label><label>発動方法<select id="catalogTiming"><option value="all">すべて</option><option value="active">任意発動</option><option value="auto">自動発動</option></select></label><label>使用回数<select id="catalogScope"><option value="all">すべて</option><option value="repeat">条件ごと・回数制限なし</option><option value="round">各局ごと</option><option value="recharge">休息・回復型</option><option value="match">試合全体</option><option value="comeback">大逆転型（複数タイプ）</option></select></label></div>
+<div class="catalog-count" id="catalogCount" role="status"></div></section>
+<details class="panel bond-catalog-wrap" open><summary><b>連携スキル一覧（23組・6ゲーム）</b></summary><p class="small">同卓で連携を有効にすると発動。上のゲーム・検索条件と連動します。</p><div id="bondCatalog" class="catalog-list"></div></details><div id="catalogList" class="catalog-list"></div><div class="footer">有兽焉 非公式ファンゲーム</div></main>
+<script src="js/balance-lab.js"></script><script src="js/config.js"></script><script src="js/daifugo/skills.js"></script><script src="js/seven/skills.js"></script><script src="js/bridge/skills.js"></script><script src="js/snack/skills.js"></script><script src="js/sweets/skills.js"></script><script src="js/catalog.js"></script></body></html>

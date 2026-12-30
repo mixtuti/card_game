@@ -1,255 +1,58 @@
 <!DOCTYPE html>
-<html lang="ja">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>対戦統計・デバッグ｜鹿人店の遊び時間</title>
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/mobile.css">
-    <link rel="stylesheet" href="css/stats.css">
-    <link rel="stylesheet" href="css/menu-v260.css">
-</head>
-
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>対戦統計・デバッグ｜鹿人店の遊び時間</title>
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/stats.css"><link rel="stylesheet" href="css/menu-v260.css"></head>
 <body>
-    <header class="topbar unified-topbar"><a class="brand" href="index.html"><span
-                class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">統計・デバッグ</span>
-        <nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost"
-                href="skills.html">スキル図鑑</a><a class="ghost" href="wiki.html">攻略Wiki</a><a class="ghost"
-                href="stats.html" aria-current="page">統計</a></nav>
-    </header>
-    <main class="main stats-page">
-        <section class="stats-hero">
-            <div>
-                <p class="kicker">対戦記録</p>
-                <h1>統計・デバッグ</h1>
-                <p>CPU対戦と実際の対戦を分けて集計。発動率から能力の調整を考えよう。</p>
-            </div>
-            <div class="stats-hero-icons"><img src="assets/icons/meimei.webp" alt=""><img src="assets/icons/diting.webp"
-                    alt=""><img src="assets/icons/zhuangzhuang.webp" alt=""></div>
-        </section>
-        <section class="panel stats-backup">
-            <div class="stats-heading">
-                <div>
-                    <h2>記録の読み込み・保存</h2>
-                    <p id="storeStatus" class="stats-muted" role="status"></p>
-                </div>
-                <div class="stats-actions"><button id="exportJson" class="primary">JSON出力</button><label
-                        class="ghost stats-upload">JSON読み込み<input id="importJson" type="file"
-                            accept=".json,application/json" multiple></label><button id="clearStats"
-                        class="ghost stats-danger">一時記録を消去</button></div>
-            </div>
-            <div class="stats-backup-options"><label>出力の目安 <select id="backupInterval">
-                        <option value="1">1局</option>
-                        <option value="5">5局</option>
-                        <option value="10">10局</option>
-                        <option value="20">20局</option>
-                        <option value="50">50局</option>
-                        <option value="100">100局</option>
-                    </select></label><label><input type="checkbox" id="autoExport"> 通常対戦終了時に自動でJSON出力を試みる</label></div>
-            <p class="stats-muted">
-                同じタブ内の一時記録のみ使用します。別端末・タブを閉じた後は保存済みJSONを読み込んでください。読み込みは試合IDで重複を除きます。不正・競合データは取り込まれません。自動出力はブラウザーのダウンロード許可が必要です。
-            </p>
-            <p id="backupMessage" class="stats-feedback" role="status"></p>
-        </section>
-        <section class="stats-tabs" aria-label="表示"><button type="button" data-tab="overview"
-                aria-pressed="true">統計</button><button type="button" data-tab="debug"
-                aria-pressed="false">CPUデバッグ</button></section>
-        <section id="statsOverview">
-            <section class="panel">
-                <div class="stats-heading">
-                    <div>
-                        <h2>対戦データ</h2>
-                        <p class="stats-muted">フィルターを変更して比較</p>
-                    </div>
-                    <div class="stats-filters"><label>ゲーム<select id="gameFilter">
-                                <option value="all">全ゲーム</option>
-                            </select></label><label>記録の種類<select id="sourceFilter">
-                                <option value="all">すべて</option>
-                                <option value="play">通常対戦</option>
-                                <option value="debug">CPUデバッグ</option>
-                            </select></label><label>ルール<select id="skillFilter">
-                                <option value="all">すべて</option>
-                                <option value="on">神獣バトル</option>
-                                <option value="off">能力なし</option>
-                            </select></label><label>バージョン<select id="versionFilter">
-                                <option value="all">すべて</option>
-                            </select></label></div>
-                </div>
-                <div class="stats-kpis">
-                    <div><span>記録された試合</span><strong id="kMatches">0</strong><small>途中終了も含む</small></div>
-                    <div><span>完了試合</span><strong id="kComplete">0</strong><small>総合成績の対象</small></div>
-                    <div><span>確定した局</span><strong id="kRounds">0</strong><small>局ごとの集計対象</small></div>
-                    <div><span>能力発動率</span><strong id="kSkills">—</strong><small>能力ありの参加者・局</small></div>
-                </div>
-            </section>
-            <div class="stats-two">
-                <section class="panel">
-                    <h2>対戦の進行と能力</h2>
-                    <p class="stats-muted">予定局数を3等分。能力ありのみ。発動率は固有スキル通知のあった参加者・局の割合、残量0は回数制能力の開始時残量が0の割合です。</p>
-                    <div id="stageBars"></div>
-                    <p class="stats-muted">回復・担当交代・連携は固有スキル発動率に含めません。</p>
-                </section>
-                <section class="panel">
-                    <h2>ゲーム別の記録</h2>
-                    <div id="gameCounts"></div>
-                </section>
-            </div>
-            <section class="panel">
-                <div class="stats-heading">
-                    <div>
-                        <h2>神獣別の成績</h2>
-                        <p class="stats-muted">総合1位率は完了試合のみ。引き分け・同率1位をそれぞれ数えます。得点の比較は同じゲーム内を推奨。</p>
-                    </div>
-                    <div class="stats-filters"><label>キャラクター検索<input id="charFilter" type="search"
-                                placeholder="神獣の名前"></label><label>並び順<select id="charSort">
-                                <option value="matchWins">総合1位率</option>
-                                <option value="roundWins">局勝率</option>
-                                <option value="skill">発動率</option>
-                                <option value="empty">残量0率</option>
-                                <option value="rank">平均順位</option>
-                                <option value="entries">参加数</option>
-                                <option value="delta">平均増減点</option>
-                            </select></label></div>
-                </div>
-                <div class="stats-scroll">
-                    <table class="stats-table">
-                        <thead>
-                            <tr>
-                                <th>神獣</th>
-                                <th>完了 / 参加</th>
-                                <th>総合1位率</th>
-                                <th>平均順位</th>
-                                <th>局勝率</th>
-                                <th>固有発動局率</th>
-                                <th>連携発動局率</th>
-                                <th>残量0開始率</th>
-                                <th>平均増減点 / 局</th>
-                            </tr>
-                        </thead>
-                        <tbody id="charRows"></tbody>
-                    </table>
-                </div>
-            </section>
-            <div class="stats-two">
-                <section class="panel">
-                    <h2>固有能力の発動局数</h2>
-                    <p class="stats-muted">同じ能力の複数通知は1発動局として集計。</p>
-                    <div id="skillRows" class="stats-list-scroll"></div>
-                </section>
-                <section class="panel">
-                    <h2>連携の発動局数</h2>
-                    <p class="stats-muted">同じ局の同一連携は1件とします。</p>
-                    <div id="bondRows" class="stats-list-scroll"></div>
-                </section>
-            </div>
-            <section class="panel">
-                <div class="stats-heading">
-                    <div>
-                        <h2>試合履歴</h2>
-                        <p class="stats-muted">試合を選択すると、局ごとの得点・能力の残り回数・発動記録を表示します。</p>
-                    </div>
-                    <div class="stats-actions"><button id="prevHistory" class="ghost">前へ</button><span id="historyPage"
-                            class="stats-muted"></span><button id="nextHistory" class="ghost">次へ</button></div>
-                </div>
-                <div id="historyRows"></div>
-            </section>
-        </section>
-        <section id="statsDebug" hidden>
-            <section class="panel tutorial-tools" id="devUnlockPanel">
-                <h2>開発者向け · 全解放</h2><label class="df-setting-switch"><input type="checkbox"
-                        id="devUnlockToggle"><span><b>神獣・絵柄をすべて仮解放する</b><small>OFFに戻すと元の解放状況・装備に復元。進行JSONには含まれません。</small></span></label>
-                <p id="devUnlockStatus" class="small" role="status"></p>
-            </section>
-            <section class="panel debug-panel">
-                <div class="stats-heading">
-                    <div>
-                        <h2>CPU連続対戦</h2>
-                        <p class="stats-muted">実ゲームのエンジンとCPUを使用。演出なしで連続対戦し、確定局を統計に追加します。</p>
-                    </div>
-                </div>
-                <div class="debug-field-grid">
-                    <label>ゲーム<select id="debugGame"></select></label><label>参加人数<select
-                            id="debugSize"></select></label><label>局数<select id="debugRounds"></select></label>
-                    <label>試合数<input type="number" id="debugTrials" value="20" min="1" max="1000"
-                            step="1"></label><label>乱数シード（0〜4294967295）<input type="number" id="debugSeed" value="12345"
-                            min="0" max="4294967295" step="1"></label><label>シード<input id="debugRandomSeed"
-                            type="button" value="ランダムに決める"></label>
-                </div>
-                <div class="debug-options"><label><input id="debugSkills" type="checkbox" checked> 固有能力</label><label
-                        data-games="poker df seven bridge snack sweets"><input id="debugBonds" type="checkbox" checked>
-                        連携</label><label data-games="poker df seven"><input id="debugJoker" type="checkbox" checked>
-                        ジョーカー</label><label data-games="poker"><input id="debugRaise" type="checkbox" checked>
-                        レイズ</label><label data-games="poker"><input id="debugMultiplier" type="checkbox" checked>
-                        役倍率</label><label data-games="df"><input id="debugRun" type="checkbox"> 階段出し</label><label
-                        data-games="seven"><input id="debugTunnel" type="checkbox"> A-K接続</label><label
-                        data-games="df sweets"><input id="debugExchange" type="checkbox" checked> <span
-                            id="debugExchangeLabel">階級交換</span></label><label data-games="df"><input id="debugFall"
-                            type="checkbox" checked> 都落ち</label><label data-games="sweets"><input id="debugStack"
-                            type="checkbox" checked> 追加ドロー累積</label><label data-games="sweets"><input id="debugMulti"
-                            type="checkbox" checked> 同数字・記号の複数出し</label><label data-games="blackjack"><input
-                            id="debugBjSurrender" type="checkbox" checked> サレンダー</label><label
-                        data-games="blackjack"><input id="debugBjInsurance" type="checkbox" checked>
-                        インシュランス</label><label data-games="blackjack"><input id="debugBjDouble" type="checkbox" checked>
-                        ダブルダウン</label><label data-games="blackjack"><input id="debugBjSplit" type="checkbox" checked>
-                        スプリット</label></div>
-                <div class="stats-heading">
-                    <div>
-                        <h3>固定する神獣 <span id="debugRosterCount" class="stats-muted"></span></h3>
-                        <p class="stats-muted">選択した順に席を固定。空席はシードごとにランダム補完します。</p>
-                    </div>
-                    <div class="stats-filters"><input id="debugSearch" type="search" placeholder="神獣の名前"
-                            aria-label="神獣の名前"><button id="debugClearRoster" class="ghost">全解除</button></div>
-                </div>
-                <div id="debugRoster" class="debug-roster"></div>
-                <div id="debugSelected" class="stats-muted"></div>
-                <div class="debug-run-controls"><button id="runDebug" class="primary">CPUテスト開始</button><button
-                        id="stopDebug" class="ghost" disabled>停止</button><button id="oneDebug"
-                        class="ghost">1試合だけ実行</button></div>
-                <progress id="debugProgress" value="0" max="100"></progress>
-                <p id="debugStatus" role="status">設定を選び、テストを開始してください。</p>
-                <div id="debugErrors" class="debug-errors" hidden></div>
-                <div id="debugLast" class="stats-muted"></div>
-            </section>
-            <section class="panel">
-                <h2>デバッグの使い方</h2>
-                <ul class="stats-help">
-                    <li>同じバージョン・ゲーム・固定キャラ・ルール・シードで再実行するとCPUの対戦を再現できます。</li>
-                    <li>複数試合では開始シードから1ずつ増やします。停止は現在の試合が終わった時点です。</li>
-                    <li>テストでは札の保存、重複、進行停止などを検査します。ポーカーは交換で除外した札を追跡しない既存実装のため、現在の手札と山札の重複検査です。</li>
-                    <li>統計の「CPUデバッグ」フィルターで抽出可能。人間の対戦結果とは分けて考えてください。</li>
-                    <li>エラーが出た場合は表示されるシードと設定を共有してください。再現に使えます。</li>
-                </ul><button id="goOverview" class="ghost">統計へ移動</button>
-            </section>
-        </section>
-        <dialog id="matchDialog" class="stats-dialog">
-            <div class="stats-heading">
-                <h2>試合の詳細</h2><button id="closeMatch" class="ghost">閉じる</button>
-            </div>
-            <div id="matchDetail"></div>
-        </dialog>
-        <div class="footer">鹿人店の遊び時間 v2.8.0 · 統計JSON schema 1</div>
-    </main>
-    <script src="js/config.js"></script>
-    <script src="js/stats-core.js"></script>
-    <script src="js/poker.js"></script>
-    <script src="js/debug-poker-adapter.js"></script>
-    <script src="js/game.js"></script>
-    <script src="js/daifugo/skills.js"></script>
-    <script src="js/daifugo/engine.js"></script>
-    <script src="js/seven/skills.js"></script>
-    <script src="js/seven/engine.js"></script>
-    <script src="js/bridge/skills.js"></script>
-    <script src="js/bridge/engine.js"></script>
-    <script src="js/snack/skills.js"></script>
-    <script src="js/snack/engine.js"></script>
-    <script src="js/sweets/skills.js"></script>
-    <script src="js/sweets/engine.js"></script>
-    <script src="js/blackjack/skills.js"></script>
-    <script src="js/blackjack/engine.js"></script>
-    <script src="js/debug-runner.js"></script>
-    <script src="js/stats-ui.js"></script>
-    <script src="js/dev-unlock.js"></script>
-</body>
-
-</html>
+<header class="topbar unified-topbar"><a class="brand" href="index.html"><span class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">統計・デバッグ</span><nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost" href="skills.html">スキル図鑑</a><a class="ghost" href="wiki.html">攻略Wiki</a><a class="ghost" href="stats.html" aria-current="page">統計</a></nav></header>
+<main class="main stats-page">
+<section class="stats-hero"><div><p class="kicker">対戦記録</p><h1>統計・デバッグ</h1><p>CPU対戦と実際の対戦を分けて集計。発動率から能力の調整を考えよう。</p></div><div class="stats-hero-icons"><img src="assets/icons/meimei.webp" alt=""><img src="assets/icons/diting.webp" alt=""><img src="assets/icons/zhuangzhuang.webp" alt=""></div></section>
+<section class="panel stats-backup">
+ <div class="stats-heading"><div><h2>記録の読み込み・保存</h2><p id="storeStatus" class="stats-muted" role="status"></p></div><div class="stats-actions"><button id="exportJson" class="primary">JSON出力</button><label class="ghost stats-upload">JSON読み込み<input id="importJson" type="file" accept=".json,application/json" multiple></label><button id="clearStats" class="ghost stats-danger">一時記録を消去</button><a class="ghost stats-danger" href="collection.html#resetPanel">全記録の初期化</a></div></div>
+ <div class="stats-backup-options"><label>出力の目安 <select id="backupInterval"><option value="1">1局</option><option value="5">5局</option><option value="10">10局</option><option value="20">20局</option><option value="50">50局</option><option value="100">100局</option></select></label><label><input type="checkbox" id="autoExport"> 通常対戦終了時に自動でJSON出力を試みる</label></div>
+ <p class="stats-muted">同じタブ内の一時記録のみ使用します。別端末・タブを閉じた後は保存済みJSONを読み込んでください。読み込みは試合IDで重複を除きます。不正・競合データは取り込まれません。自動出力はブラウザーのダウンロード許可が必要です。</p>
+ <p id="backupMessage" class="stats-feedback" role="status"></p>
+</section>
+<section class="stats-tabs" aria-label="表示"><button type="button" data-tab="overview" aria-pressed="true">統計</button><button type="button" data-tab="debug" aria-pressed="false">CPUデバッグ</button></section>
+<section id="statsOverview">
+ <section class="panel">
+  <div class="stats-heading"><div><h2>対戦データ</h2><p class="stats-muted">フィルターを変更して比較</p></div><div class="stats-filters"><label>ゲーム<select id="gameFilter"><option value="all">全ゲーム</option></select></label><label>記録の種類<select id="sourceFilter"><option value="all">すべて</option><option value="play">通常対戦</option><option value="debug">CPUデバッグ</option></select></label><label>ルール<select id="skillFilter"><option value="all">すべて</option><option value="on">神獣バトル</option><option value="off">能力なし</option></select></label><label>バージョン<select id="versionFilter"><option value="all">すべて</option></select></label></div></div>
+  <div class="stats-kpis"><div><span>記録された試合</span><strong id="kMatches">0</strong><small>途中終了も含む</small></div><div><span>完了試合</span><strong id="kComplete">0</strong><small>総合成績の対象</small></div><div><span>確定した局</span><strong id="kRounds">0</strong><small>局ごとの集計対象</small></div><div><span>能力発動率</span><strong id="kSkills">—</strong><small>能力ありの参加者・局</small></div></div>
+ </section>
+ <div class="stats-two">
+  <section class="panel"><h2>対戦の進行と能力</h2><p class="stats-muted">予定局数を3等分。能力ありのみ。発動率は固有スキル通知のあった参加者・局の割合、残量0は回数制能力の開始時残量が0の割合です。</p><div id="stageBars"></div><p class="stats-muted">回復・担当交代・連携は固有スキル発動率に含めません。</p></section>
+  <section class="panel"><h2>ゲーム別の記録</h2><div id="gameCounts"></div></section>
+ </div>
+ <section class="panel">
+  <div class="stats-heading"><div><h2>神獣別の成績</h2><p class="stats-muted">総合1位率は完了試合のみ。引き分け・同率1位をそれぞれ数えます。得点の比較は同じゲーム内を推奨。</p></div><div class="stats-filters"><label>キャラクター検索<input id="charFilter" type="search" placeholder="神獣の名前"></label><label>並び順<select id="charSort"><option value="matchWins">総合1位率</option><option value="roundWins">局勝率</option><option value="skill">発動率</option><option value="empty">残量0率</option><option value="rank">平均順位</option><option value="entries">参加数</option><option value="delta">平均増減点</option></select></label></div></div>
+  <div class="stats-scroll"><table class="stats-table"><thead><tr><th>神獣</th><th>完了 / 参加</th><th>総合1位率</th><th>平均順位</th><th>局勝率</th><th>固有発動局率</th><th>連携発動局率</th><th>残量0開始率</th><th>平均増減点 / 局</th></tr></thead><tbody id="charRows"></tbody></table></div>
+ </section>
+ <div class="stats-two">
+  <section class="panel"><h2>固有能力の発動局数</h2><p class="stats-muted">同じ能力の複数通知は1発動局として集計。</p><div id="skillRows" class="stats-list-scroll"></div></section>
+  <section class="panel"><h2>連携の発動局数</h2><p class="stats-muted">同じ局の同一連携は1件とします。</p><div id="bondRows" class="stats-list-scroll"></div></section>
+ </div>
+ <section class="panel">
+  <div class="stats-heading"><div><h2>試合履歴</h2><p class="stats-muted">試合を選択すると、局ごとの得点・能力の残り回数・発動記録を表示します。</p></div><div class="stats-actions"><button id="prevHistory" class="ghost">前へ</button><span id="historyPage" class="stats-muted"></span><button id="nextHistory" class="ghost">次へ</button></div></div><div id="historyRows"></div>
+ </section>
+</section>
+<section id="statsDebug" hidden><section class="panel tutorial-tools" id="devUnlockPanel"><h2>開発者向け · 全解放</h2><label class="df-setting-switch"><input type="checkbox" id="devUnlockToggle"><span><b>神獣・絵柄をすべて仮解放する</b><small>OFFに戻すと元の解放状況・装備に復元。進行JSONには含まれません。</small></span></label><p id="devUnlockStatus" class="small" role="status"></p></section>
+ <section class="panel debug-panel">
+  <div class="stats-heading"><div><h2>CPU連続対戦</h2><p class="stats-muted">実ゲームのエンジンとCPUを使用。演出なしで連続対戦し、確定局を統計に追加します。</p></div></div>
+  <div class="debug-field-grid">
+   <label>ゲーム<select id="debugGame"></select></label><label>参加人数<select id="debugSize"></select></label><label>局数<select id="debugRounds"></select></label>
+   <label>試合数<input type="number" id="debugTrials" value="20" min="1" max="1000" step="1"></label><label>乱数シード（0〜4294967295）<input type="number" id="debugSeed" value="12345" min="0" max="4294967295" step="1"></label><label>シード<input id="debugRandomSeed" type="button" value="ランダムに決める"></label>
+  </div>
+  <div class="debug-options"><label><input id="debugSkills" type="checkbox" checked> 固有能力</label><label data-games="poker df seven bridge snack sweets"><input id="debugBonds" type="checkbox" checked> 連携</label><label data-games="poker df seven"><input id="debugJoker" type="checkbox" checked> ジョーカー</label><label data-games="poker"><input id="debugRaise" type="checkbox" checked> レイズ</label><label data-games="poker"><input id="debugMultiplier" type="checkbox" checked> 役倍率</label><label data-games="df"><input id="debugRun" type="checkbox"> 階段出し</label><label data-games="seven"><input id="debugTunnel" type="checkbox"> A-K接続</label><label data-games="df sweets"><input id="debugExchange" type="checkbox" checked> <span id="debugExchangeLabel">階級交換</span></label><label data-games="df"><input id="debugFall" type="checkbox" checked> 都落ち</label><label data-games="sweets"><input id="debugStack" type="checkbox" checked> 追加ドロー累積</label><label data-games="sweets"><input id="debugMulti" type="checkbox" checked> 同数字・記号の複数出し</label><label data-games="blackjack"><input id="debugBjSurrender" type="checkbox" checked> サレンダー</label><label data-games="blackjack"><input id="debugBjInsurance" type="checkbox" checked> インシュランス</label><label data-games="blackjack"><input id="debugBjDouble" type="checkbox" checked> ダブルダウン</label><label data-games="blackjack"><input id="debugBjSplit" type="checkbox" checked> スプリット</label></div>
+  <div class="stats-heading"><div><h3>固定する神獣 <span id="debugRosterCount" class="stats-muted"></span></h3><p class="stats-muted">選択した順に席を固定。空席はシードごとにランダム補完します。</p></div><div class="stats-filters"><input id="debugSearch" type="search" placeholder="神獣の名前" aria-label="神獣の名前"><button id="debugClearRoster" class="ghost">全解除</button></div></div>
+  <div id="debugRoster" class="debug-roster"></div>
+  <div id="debugSelected" class="stats-muted"></div>
+  <div class="debug-run-controls"><button id="runDebug" class="primary">CPUテスト開始</button><button id="stopDebug" class="ghost" disabled>停止</button><button id="oneDebug" class="ghost">1試合だけ実行</button></div>
+  <progress id="debugProgress" value="0" max="100"></progress><p id="debugStatus" role="status">設定を選び、テストを開始してください。</p>
+  <div id="debugErrors" class="debug-errors" hidden></div><div id="debugLast" class="stats-muted"></div>
+ </section>
+ <section class="panel"><h2>デバッグの使い方</h2><ul class="stats-help"><li>同じバージョン・ゲーム・固定キャラ・ルール・シードで再実行するとCPUの対戦を再現できます。</li><li>複数試合では開始シードから1ずつ増やします。停止は現在の試合が終わった時点です。</li><li>テストでは札の保存、重複、進行停止などを検査します。ポーカーは交換で除外した札を追跡しない既存実装のため、現在の手札と山札の重複検査です。</li><li>統計の「CPUデバッグ」フィルターで抽出可能。人間の対戦結果とは分けて考えてください。</li><li>エラーが出た場合は表示されるシードと設定を共有してください。再現に使えます。</li></ul><button id="goOverview" class="ghost">統計へ移動</button></section>
+</section>
+<dialog id="matchDialog" class="stats-dialog"><div class="stats-heading"><h2>試合の詳細</h2><button id="closeMatch" class="ghost">閉じる</button></div><div id="matchDetail"></div></dialog>
+<div class="footer">鹿人店の遊び時間 v2.8.0 · 統計JSON schema 1</div>
+<p><a class="ghost" href="balance-lab.html">開発者用：能力バランス調整室</a></p></main>
+<script src="js/balance-lab.js"></script><script src="js/config.js"></script><script src="js/stats-core.js"></script><script src="js/poker.js"></script><script src="js/debug-poker-adapter.js"></script><script src="js/game.js"></script>
+<script src="js/daifugo/skills.js"></script><script src="js/daifugo/engine.js"></script><script src="js/seven/skills.js"></script><script src="js/seven/engine.js"></script><script src="js/bridge/skills.js"></script><script src="js/bridge/engine.js"></script><script src="js/snack/skills.js"></script><script src="js/snack/engine.js"></script><script src="js/sweets/skills.js"></script><script src="js/sweets/engine.js"></script><script src="js/blackjack/skills.js"></script><script src="js/blackjack/engine.js"></script><script src="js/debug-runner.js"></script><script src="js/stats-ui.js"></script>
+<script src="js/dev-unlock.js"></script></body></html>

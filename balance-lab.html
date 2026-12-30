@@ -1,0 +1,9 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>能力バランス調整室｜鹿人店</title><link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/menu-v260.css"><link rel="stylesheet" href="css/balance-lab.css"></head><body><main class="main"><nav><a class="ghost" href="index.html">← ゲーム選択</a> <a class="ghost" href="stats.html">統計・デバッグ</a></nav><header class="lab-head"><div><p class="small">開発者向け · 数値調整</p><h1>能力バランス調整室</h1><p>変更を保存して対戦を開始すると、実際のエンジンに反映します。既定値とセーブデータは分離され、調整中のコイン報酬はありません。</p></div><div class="lab-count"><strong id="labCount">0</strong> 件の変更</div></header><section class="panel"><div class="lab-toolbar"><label>ゲーム<select id="labGame"><option value="">全ゲーム</option></select></label><label>検索<input id="labSearch" placeholder="天禄、回数、勝利など"></label><label><input id="labChanged" type="checkbox">変更分のみ</label></div><div class="lab-controls"><button id="labSave" class="primary">変更を保存</button><button id="labExport" class="ghost">JSON出力</button><label class="ghost lab-file">JSON読込<input type="file" id="labImport" accept=".json,application/json"></label><button id="labReset" class="ghost">全項目を既定値へ戻す</button></div><p id="labStatus" role="status">保存後は、新しい対戦から反映されます。</p><div id="labRows"></div></section></main>
+<script src="js/balance-lab.js"></script><script src="js/config.js"></script>
+<script src="js/daifugo/skills.js"></script>
+<script src="js/seven/skills.js"></script>
+<script src="js/bridge/skills.js"></script>
+<script src="js/snack/skills.js"></script>
+<script src="js/sweets/skills.js"></script>
+<script src="js/blackjack/skills.js"></script>
+<script src="js/balance-lab-ui.js"></script></body></html>

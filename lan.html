@@ -1,127 +1,15 @@
-<!doctype html>
-<html lang="ja">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>鹿人店の遊び時間 - 近くの端末で対戦</title>
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/daifugo.css">
-    <link rel="stylesheet" href="css/seven.css">
-    <link rel="stylesheet" href="css/mobile.css">
-    <link rel="stylesheet" href="css/lan.css">
-    <link rel="stylesheet" href="css/audio.css">
-    <link rel="stylesheet" href="css/menu-v260.css">
-    <link rel="stylesheet" href="css/progress.css">
-</head>
-
-<body>
-    <header class="topbar unified-topbar"><a class="brand" href="index.html"><span
-                class="brand-mark">♣</span>鹿人店の遊び時間</a><span class="menu-current">通信対戦</span>
-        <nav class="menu-nav" aria-label="メインメニュー"><a class="ghost" href="index.html">ゲーム選択</a><a class="ghost"
-                href="skills.html" target="_blank" rel="noopener">スキル図鑑</a><a class="ghost" href="wiki.html"
-                target="_blank" rel="noopener">攻略Wiki</a><a class="ghost" href="stats.html" target="_blank"
-                rel="noopener">統計</a></nav>
-    </header>
-    <main class="main df-main">
-        <section id="lanSetup" class="df-setup">
-            <div class="df-setup-head">
-                <div>
-                    <h1>近くの端末で7並べ</h1>
-                    <p>2人＋CPU3組・神獣バトル / クラシック</p>
-                </div>
-            </div>
-            <div class="panel lan-panel">
-                <h2>接続する</h2>
-                <p>2台とも同じWi-Fiに接続して、このページを開いてください。接続コードをメッセージアプリなどで相手に渡す方式です。通信環境によって接続できない場合があります。</p>
-                <label for="lanCharacter">使用する神獣</label><select id="lanCharacter"></select>
-                <div class="mode-toggle"><button id="lanHost">部屋を作る</button><button id="lanGuest">部屋に参加</button></div>
-                <fieldset id="lanOptions">
-                    <legend>部屋を作る人のルール設定</legend><label><input type="checkbox" id="lanSkills" checked>
-                        固有スキル（神獣バトル）</label><label><input type="checkbox" id="lanBonds" checked>
-                        連携スキル</label><label><input type="checkbox" id="lanPartner" checked> 連携相手が出やすいランダム抽選</label>
-                    <p id="lanBondSetup" class="bond-setup-info" aria-live="polite"></p><label><input type="checkbox"
-                            id="lanJoker" checked> ジョーカー1枚</label><label><input type="checkbox" id="lanTunnel">
-                        A↔Kトンネル</label><label>対戦局数 <select id="lanRounds">
-                            <option value="1">1局</option>
-                            <option value="3" selected>3局</option>
-                            <option value="5">5局</option>
-                        </select></label>
-                </fieldset>
-                <p id="lanStatus" role="status">どちらかを選択してください。</p>
-                <div id="lanExchange" class="hidden"><label for="lanInput" id="lanInputLabel">相手の接続コード</label><textarea
-                        id="lanInput" rows="3" placeholder="相手のコードを貼り付け"></textarea><button class="primary"
-                        id="lanAccept">コードを受け取る</button>
-                    <label for="lanOutput" id="lanOutputLabel">自分の接続コード</label><textarea id="lanOutput" rows="3"
-                        readonly></textarea><button id="lanCopy" class="ghost">コードをコピー</button>
-                </div>
-                <button id="lanStart" class="primary hidden">対戦スタート</button><button class="ghost hidden"
-                    id="lanReset">接続をやり直す</button>
-                <p class="small">WebRTC直接通信・中継サーバーなし。部屋を作った端末がゲームを進行します。接続コードには通信に必要な情報が含まれるので、対戦相手だけと共有してください。</p>
-            </div>
-        </section>
-        <section id="lanGame" class="hidden">
-            <div class="progress-result" data-progress-result hidden role="status"></div>
-            <div class="gamehead">
-                <div>
-                    <h1>7並べ 通信対戦</h1>
-                    <p id="lanGameStatus" class="small"></p>
-                </div><button id="lanLeave" class="ghost">終了</button>
-            </div>
-            <div class="gamegrid">
-                <section class="table df-table s7-table">
-                    <div class="df-opponents lan-seats" id="lanSeats"></div>
-                    <div id="lanSkillStatus" class="table-skill-status hidden" role="status" aria-label="現在の固有能力の状態"
-                        aria-live="polite"></div>
-                    <div id="lanBondStatus" class="bond-table-status" aria-label="成立中の連携"></div>
-                    <div id="lanTurn" class="df-turn"></div>
-                    <div id="lanRule" class="rule-state state-normal"></div>
-                    <div id="lanEvent" class="lan-event hidden" role="status"></div>
-                    <div class="s7-board-scroll">
-                        <div class="s7-board" id="lanBoard"></div>
-                    </div>
-                    <div id="lanResult" class="s7-result hidden"></div>
-                    <div class="df-my-zone">
-                        <div class="df-my-header" id="lanMe"></div>
-                        <div class="df-hand" id="lanHand"></div>
-                    </div>
-                    <p id="lanIntel" class="lan-event hidden"></p>
-                    <p class="df-prompt" id="lanPrompt"></p>
-                    <div class="df-controls"><button class="primary" id="lanPlay" disabled>カードを出す</button><button
-                            class="ghost" id="lanPass" disabled>パス</button><button id="lanSkill"
-                            class="ghost skill-action hidden">スキル</button><button id="lanNext"
-                            class="primary hidden">次の局へ</button></div>
-                    <p id="lanSkillDesc" class="df-prompt"></p>
-                    <div id="lanSecondary" class="secondary-actions" hidden></div>
-                    <div id="lanChoices" class="lan-choices hidden"></div>
-                </section>
-                <aside class="side">
-                    <div class="panel">
-                        <h2>ランキング</h2>
-                        <div id="lanScores"></div>
-                    </div>
-                    <div class="panel">
-                        <h2>固有スキル・連携</h2>
-                        <div id="lanSkillsList"></div>
-                    </div>
-                    <div class="panel">
-                        <h2>勝負の記録</h2>
-                        <ul class="log" id="lanLog"></ul>
-                    </div>
-                </aside>
-            </div>
-        </section>
-        <div class="footer">有兽焉 非公式ファンゲーム · 通信対戦（実験版）</div>
-    </main>
-    <script src="js/config.js"></script>
-    <script src="js/progress.js"></script>
-    <script src="js/mobile-ui.js"></script>
-    <script src="js/seven/skills.js"></script>
-    <script src="js/seven/engine.js"></script>
-    <script src="js/common-ui.js"></script>
-    <script src="js/lan.js"></script>
-    <script src="js/audio-config.js"></script>
-    <script src="js/audio.js"></script>
-</body>
-
-</html>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>通信対戦｜鹿人店の遊び時間</title>
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/daifugo.css"><link rel="stylesheet" href="css/seven.css"><link rel="stylesheet" href="css/bridge.css"><link rel="stylesheet" href="css/snack.css"><link rel="stylesheet" href="css/sweets.css"><link rel="stylesheet" href="css/blackjack.css"><link rel="stylesheet" href="css/menu-v260.css"><link rel="stylesheet" href="css/progress.css"><link rel="stylesheet" href="css/effects.css"><link rel="stylesheet" href="css/audio.css"><link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/lan-v218.css"><link rel="stylesheet" href="css/cinema-v218.css"><link rel="stylesheet" href="css/viewport-play-v2185.css"></head>
+<body class="lan-room"><main class="main"><nav class="lan-nav"><a class="ghost" href="index.html">← ゲーム選択</a><span data-progress-coins></span></nav>
+<section id="lanSetup"><header class="lan-intro"><div><p class="small">同じWi-Fiで遊ぶ · 通信対戦</p><h1>神獣たちの通信対戦</h1><p>2〜5人で同じ卓へ。空席はCPUの神獣が入ります。</p></div><div class="lan-intro-art" id="lanIntroArt"></div></header>
+<div class="lan-setup-grid"><div class="panel"><h2>遊ぶゲームを選ぶ</h2><div id="lanGameChoices" class="lan-game-choices"></div><h2>神獣を選ぶ</h2><p class="small">解放済みの神獣から1組選択してください。</p><input id="lanSearch" placeholder="キャラクター名で検索" aria-label="神獣の検索"><div class="character-grid lan-character-grid" id="lanCharacters"></div><div id="lanPreview" class="selection-skill"></div></div>
+<aside class="panel"><h2>対戦設定</h2><div id="lanOptions"></div><div id="lanBondSetup"></div><h2>接続する</h2><label class="lan-method-label">接続方式 <select id="lanTransport"><option value="relay" disabled>6文字の部屋コード（LANサーバー）</option><option value="direct" selected>直接接続（2端末）</option></select></label><p id="lanMethodNote" class="small">短いコードで遊ぶにはPCで LAN起動.bat（Mac/Linuxは .sh）を実行し、表示されたURLを全端末で開いてください。別URLのセーブは進行JSONから引き継げます。</p><div class="lan-connect-actions"><button id="lanHost" class="primary">部屋を作る</button><button id="lanGuest" class="ghost">部屋に参加</button></div><p id="lanStatus" role="status">遊ぶゲームと神獣を選んでください。</p><div id="lanShortHost" class="lan-short-panel" hidden><label>部屋コード</label><strong id="lanShortCode" class="lan-room-code"></strong><button id="lanShortCopy" class="ghost">コードをコピー</button></div><div id="lanShortGuest" class="lan-short-panel" hidden><label for="lanShortInput">部屋コード（6文字）</label><input id="lanShortInput" maxlength="6" autocomplete="off" spellcheck="false" placeholder="AB12CD"><button class="primary" id="lanShortJoin">参加する</button></div><div id="lanLobby" class="lan-short-panel" hidden><h3>参加メンバー</h3><p id="lanRoomCount" class="small"></p><div id="lanMembers"></div></div><div id="lanExchange" hidden><label id="lanInputLabel" for="lanInput"></label><textarea id="lanInput" rows="4" placeholder="コードを貼り付け"></textarea><button id="lanAccept" class="primary">接続</button><label id="lanOutputLabel" for="lanOutput"></label><textarea id="lanOutput" rows="4" readonly></textarea><button id="lanCopy" class="ghost">コードをコピー</button></div><button id="lanStart" class="primary" hidden>対戦を開始！</button><button id="lanReset" class="ghost" hidden>接続をやり直す</button><p class="small">部屋コード・招待コードは参加者だけに共有してください。ホストがルールを決定します。6文字方式はゲームの定員まで参加可能です。</p></aside></div></section>
+<section id="lanGame" hidden><div class="progress-result" data-progress-result hidden role="status"></div><div class="gamehead"><div><h1 id="lanGameTitle"></h1><p id="lanGameStatus" class="small"></p><div class="progress"><i id="lanProgress"></i></div></div><button class="ghost" id="lanLeave">タイトルへ</button></div><p id="lanError" class="lan-error" hidden role="alert"></p><div id="lanNativeMount"></div></section><footer>有兽焉 非公式ファンゲーム · 通信対戦 v2.18.7</footer></main>
+<dialog id="lanCutinDialog" class="cutin-dialog" aria-label="固有スキル発動"><div class="cutin-content"><div class="cutin-glow"></div><div class="cutin-portrait" id="lanCutinPortrait"><img id="lanCutinImage" alt=""></div><div class="cutin-text"><div class="cutin-label" id="lanCutinLabel">固有スキル発動</div><div class="cutin-character" id="lanCutinCharacter"></div><h2 id="lanCutinTitle"></h2><div id="lanCutinMessage" class="cutin-messages"></div><div class="cutin-actions"><button id="lanCutinNext" class="primary">閉じる</button><button id="lanCutinSkip" class="secondary">演出をスキップ</button></div></div><div id="lanCutinCount" class="cutin-count"></div></div></dialog><script src="js/balance-lab.js"></script><script src="js/config.js"></script><script src="js/progress.js"></script><script src="js/reward-effects.js"></script><script src="js/common-ui.js"></script><script src="js/poker.js"></script><script src="js/debug-poker-adapter.js"></script><script src="js/game.js"></script>
+<script src="js/daifugo/skills.js"></script><script src="js/daifugo/engine.js"></script>
+<script src="js/seven/skills.js"></script><script src="js/seven/engine.js"></script>
+<script src="js/bridge/skills.js"></script><script src="js/bridge/engine.js"></script>
+<script src="js/snack/skills.js"></script><script src="js/snack/engine.js"></script>
+<script src="js/sweets/skills.js"></script><script src="js/sweets/engine.js"></script>
+<script src="js/blackjack/skills.js"></script><script src="js/blackjack/engine.js"></script>
+<script src="js/card-renderers.js"></script><script src="js/lan-engine.js"></script><script src="js/mobile-ui.js"></script><script src="js/lan-layouts.js"></script><script src="js/lan-native-view.js"></script><script src="js/lan-room.js"></script><script src="js/audio-config.js"></script><script src="js/audio.js"></script></body></html>

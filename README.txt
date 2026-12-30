@@ -525,3 +525,15 @@ v2.9.1（2026-12-29）能力練習の完走と相手能力
 ・最新サンプル samples/tutorial-board-v291.json。通常対戦の能力・ルール・保存形式は変更なし。練習は戦績・コイン・解放に影響しない。
 
 更新パッチ：7並べ能力練習は連携「双尾と幻狐」を体験し、プレイヤー1位で終了。大富豪の階段はジョーカー1枚代用可、7渡し・8切り・10捨て・11バック無効。階段革命は従来通り。
+
+
+【v2.18.7 開発者向け：自動テスト】
+Python 3.10以上とNode.jsを使用。ゲームフォルダで以下を実行。
+  python tools/run-tests.py --quick
+  python tools/run-tests.py
+--quick はポーカーの長時間試合数のみ短縮。全テストファイルは同じ。
+終了コード0=全成功、1=失敗/タイムアウト。test-results/summary.txt と各ログを確認。
+個別に node tests/ファイル名.test.cjs、LANのHTTPテストは python tests/lan-server-v2186.test.py。
+旧版の比較・Tier生成などの .cjs は計測・データ生成用。回帰テストとは区別して実行。
+全7ゲームの固定シード対戦監査：node tests/release-audit-v216.cjs . 42
+詳細な今回の検証結果は TEST_REPORT_2.18.7.txt。
