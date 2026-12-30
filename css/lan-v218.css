@@ -1,0 +1,22 @@
+.lan-room [hidden]{display:none!important}.lan-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.lan-nav a{text-decoration:none}.lan-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:10px 0 28px}.lan-intro h1{font-size:clamp(26px,4vw,48px);margin:4px 0 10px}.lan-intro-art{display:flex}.lan-intro-art img{width:76px;height:76px;object-fit:cover;border:5px solid #fff7e5;border-radius:50%;margin-left:-12px;box-shadow:0 6px 14px #654b2b24}.lan-setup-grid{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(280px,1fr);gap:20px;align-items:start}.lan-game-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:12px 0 24px}.lan-game-choice{min-height:78px;background:#faf6e9;border:1px solid #d8cbb1;border-radius:12px;display:flex;gap:5px;flex-direction:column;align-items:center;justify-content:center;color:#453b2d;font-weight:700;cursor:pointer}.lan-game-choice strong{font-size:26px;color:#507566}.lan-game-choice.selected{background:#e4eddd;border:2px solid #416955;box-shadow:0 3px 0 #8aa89766}.lan-character-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;max-height:420px;overflow:auto;margin:10px 0}.lan-character-grid img{width:49px;height:49px;border-radius:50%;object-fit:cover}.lan-character-grid button{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.lan-room .selection-skill{display:block;max-width:none;margin:12px 0}.lan-room .selection-skill small{display:block;line-height:1.7}.lan-room #lanSearch,.lan-room textarea{width:100%;box-sizing:border-box;border:1px solid #d3c7ad;border-radius:8px;padding:11px;background:#fffdf2;color:#483d2e}.lan-room textarea{font-size:12px;resize:vertical;overflow-wrap:anywhere}.lan-room #lanOptions{display:grid;gap:9px;margin:10px 0 20px}.lan-room #lanOptions label{display:flex;align-items:center;gap:7px}.lan-room #lanOptions select{padding:8px;flex:1}.lan-connect-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lan-room #lanExchange{display:grid;gap:8px}.lan-room #lanStatus{font-weight:700;color:#416655}.lan-room #lanStart,.lan-room #lanReset{margin-top:12px;width:100%}
+/* 本編テンプレートのサイズと余白をそのまま利用。通信固有の安全策のみ。 */
+.lan-native-grid{min-width:0}.lan-native-table{min-width:0}.lan-native-grid .side{min-width:0}
+.lan-native-grid .skill-row{min-width:0;overflow:hidden}.lan-native-grid .skill-row>div:last-child{min-width:0;overflow-wrap:anywhere}
+/* 全アイコンに共通のクリッピング。寸法は本編の portrait-avatar / player-info 等に従う。
+   カード絵やカットインの大画像には適用しない。 */
+.lan-native-grid .avatar{flex-shrink:0;overflow:hidden;border-radius:50%}
+.lan-native-grid .avatar>img{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:cover}
+.lan-native-grid .rule-flash{pointer-events:none}.lan-native-grid .rule-flash .rule-flash-skip{pointer-events:auto}
+.lan-rule-anchor{position:relative;min-height:0;height:0;flex:none;margin:0;transition:height .15s}
+.lan-rule-anchor.lan-flash-visible{height:155px;min-height:155px;margin-bottom:8px}
+.lan-rule-anchor .rule-flash{inset:0;min-height:0}
+.lan-error{padding:9px;border:1px solid #b76b58;border-radius:8px;background:#fce3d8;color:#82422e;overflow-wrap:anywhere}
+.lan-error button{margin-left:8px}
+.lan-native-grid.mobile-info-open>.side::before{content:"対戦情報 · 通信対戦は進行中"}
+.lan-room footer{text-align:center;margin:24px;color:#796f5a;font-size:12px}
+@media(max-width:860px){.lan-setup-grid{grid-template-columns:1fr}.lan-intro-art img{width:50px;height:50px}}
+@media(max-width:500px){.lan-game-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.lan-intro-art{display:none}}
+
+.lan-method-label{display:grid;gap:6px}.lan-method-label select{width:100%}.lan-short-panel:not([hidden]){display:grid;gap:9px;border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0;background:#f9f0db}
+.lan-room-code{font-family:ui-monospace,monospace;font-size:clamp(26px,6vw,38px);letter-spacing:.16em;text-align:center;color:#3c6653}.lan-short-panel input{width:100%;text-transform:uppercase;letter-spacing:.15em;text-align:center;font-size:22px}
+.lan-member{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:8px;padding:7px;border-bottom:1px solid var(--line)}.lan-member img{width:34px;height:34px;object-fit:contain;border-radius:50%}.lan-member small{color:var(--sub)}
