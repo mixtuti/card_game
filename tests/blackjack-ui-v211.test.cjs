@@ -25,7 +25,7 @@ q.hands[1].hand=[c(10,"♦"),c(8,"♥"),c(7,"♥")];q.hands[1].status="bust";ass
 assert.ok(bjSkillText("吐宝鼠").includes("札選択・引き直し"));assert.ok(bjSkillText("猫猫泪").includes("自動発動"));
 // 役割別の色付きタグ（CSSクラス）と先頭固定札。固定札は選択済みで確認ボタンだけ押せる。
 assert.ok(bjSkillText("穷大长").includes("bj-tag-attack")&&bjSkillText("穷大长").includes("妨害・全札再配牌"));
-assert.ok(bjSkillText("福仔").includes("bj-tag-rescue")&&bjSkillText("福仔").includes("bj-tag-boost")&&bjSkillText("福仔").includes("比較点補正"));
+assert.ok(bjSkillText("福仔").includes("2枚から厳選")&&bjSkillText("福仔").includes("bj-tag-boost")&&bjSkillText("福仔").includes("比較点補正"));
 assert.ok(bjSkillText("猫猫泪").includes("bj-tag-auto")&&bjSkillText("战虎").includes("bj-tag-risk")&&bjSkillText("大发").includes("先頭札"));
 nodes.get("bjCutins").checked=false;nodes.get("bjEffects").checked=false;bjGame=new BlackjackGame(["大发","天禄","壮壮","辟邪","四不像"],{skills:true,rng:()=>.4});bjWatch=false;bjPaused=false;
 const p3=[[c(10,"♠"),c(3,"♥")],[c(9,"♣"),c(10,"♦")],[c(4,"♦"),c(5,"♦")],[c(2,"♥"),c(3,"♣")],[c(10,"♥"),c(7,"♦")]],seq3=[...p3.map(x=>x[0]),...p3.map(x=>x[1]),c(8,"♠")],ids3=new Set(seq3.map(x=>x.id));bjGame.deck=bjDeck(()=>.5).filter(x=>!ids3.has(x.id)).concat(seq3.slice().reverse());while(bjGame.phase==="bet")bjGame.bet(2);bjUpdate();

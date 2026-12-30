@@ -21,8 +21,8 @@ for(const target of [17,19,20]){
 }
 // 大博打からBJを守る。自己ハンド含む他の札のみ移動、回数を消費し元のナチュラル配当を維持。
 g=fixed(["穷奇","混沌","壮壮","四不像","核桃"],[p0,[c(14,"♠"),c(13,"♦")],p2,p3,d]);const before=hand(g,1);assert.ok(g.activate());assert.equal(hand(g,1),before);assert.ok(bjNatural(g.players[1]));assert.equal(g.players[1].uses,0);assert.equal(g.players[1].hands[0].interference,"妨害防御");assert.ok(g.events.some(e=>e.kind==="rule-bj-shield"));finish(g);assert.equal(g.players[1].delta,3);
-// 広域防御者が複数: 攻撃者1ハンドしか残らず全体交換を中止。全札を保つ。
-g=fixed(["八斤","混沌","狻猊","谢兰兰","核桃"],[p0,p1,p2,p3,d]);const all=g.players.map(p=>JSON.stringify(p.hand));assert.ok(g.activate());assert.deepEqual(g.players.map(p=>JSON.stringify(p.hand)),all);assert.ok(g.players.slice(0,4).every(p=>p.uses===0));finish(g);
+// 広域防御は混沌・狻猊が対象。谢兰兰は通常敗北の損失軽減で、シャッフルを防がない。
+g=fixed(["八斤","混沌","狻猊","谢兰兰","核桃"],[p0,p1,p2,p3,d]);const all=g.players.map(p=>JSON.stringify(p.hand));assert.ok(g.activate());assert.equal(hand(g,1),all[1]);assert.equal(hand(g,2),all[2]);assert.equal(g.players[1].uses,0);assert.equal(g.players[2].uses,0);assert.equal(g.players[3].uses,1);audit(g);finish(g);
 // 伏せ札交換を防ぐが、ガイドや対象判定では伏せ札の内容を参照しない。
 g=fixed(["黄四","福仔","壮壮","四不像","混沌"],[p0,p1,p2,p3,d]);const hidden=g.dealer.hand,raw=JSON.stringify(hidden),own=hand(g,0),stock=g.deck;g.dealer.hand=new Proxy(hidden,{get(t,k){if(k==="0")return t[0];throw Error("hidden")}});g.deck=new Proxy(stock,{get(t,k){if(k==="length")return t.length;throw Error("deck")}});assert.ok(g.canSkill());assert.ok(g.publicAdvice().some(x=>x.kind==="skill"));g.dealer.hand=hidden;g.deck=stock;assert.ok(g.activate(null,"♥6"));assert.equal(hand(g,4),raw);assert.equal(hand(g,0),own);assert.equal(g.dealer.uses,0);finish(g);
 // 個別交換はshieldのみ防御、anchorは通常の札交換を防がない。
@@ -30,7 +30,7 @@ for(const [n,blocked] of [["混沌",true],["狻猊",false]]){
  g=fixed(["兔爷",n,"壮壮","四不像","核桃"],[p0,p1,p2,p3,d]);const old=hand(g,1);assert.ok(g.activate("1:0:♦10","♥6"));assert.equal(hand(g,1)===old,blocked);assert.equal(g.players[1].uses,blocked?0:1);finish(g)
 }
 // 全札再配牌は公開・非公開両方の防御を尊重。保険や手札数を維持。
-g=fixed(["穷大长","狻猊","壮壮","四不像","混沌"],[p0,p1,p2,p3,d]);const b1=hand(g,1),b4=hand(g,4);assert.ok(g.activate());assert.equal(hand(g,1),b1);assert.equal(hand(g,4),b4);assert.equal(g.discard.length,4);audit(g);finish(g);
+g=fixed(["穷大长","狻猊","壮壮","四不像","混沌"],[p0,p1,p2,p3,d]);const b1=hand(g,1),b4=hand(g,4);assert.ok(g.activate("1:0"));assert.equal(hand(g,1),b1);assert.equal(hand(g,4),b4);assert.equal(g.discard.length,0);assert.equal(g.players[1].uses,0);assert.equal(g.dealer.uses,0);audit(g);finish(g);
 // 初手ディーラーBJ: 保険とは別会計、半減/引き分け、低い手は通常負け。
 g=fixed(["荔枝","谛听","壮壮","四不像","核桃"],[p0,p1,p2,p3,[c(14,"♥"),c(13,"♣")]],[],{},0);assert.equal(g.phase,"result");assert.equal(g.players[0].delta,1);assert.equal(g.players[0].insuranceDelta,2);assert.equal(g.players[1].delta,0);assert.equal(g.players[2].delta,-2);assert.equal(g.players[0].uses,0);assert.equal(g.players[1].uses,0);audit(g);
 // 未使用防御の一般勝負救済。

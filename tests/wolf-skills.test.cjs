@@ -5,7 +5,7 @@ const ok=(v,m)=>{if(!v)throw Error(m)},seeded=s=>()=>((s=(Math.imul(s,1664525)+1
 const all=NAMES, defaults=["四不像","福仔","辟邪","核桃","美美","兔爷","天禄","流星","黄四"];
 function fixture(name,phase="discussion",n=5){
  const names=[name,...defaults.filter(x=>x!==name)].slice(0,n),g=new WolfGame(names,{humans:n,rng:seeded(111)});
- g.day=2;g.startDiscussion();g.phase=phase;g.turn=0;g.pos=0;g.players[0].hand=["suspect","defend"];g.players[1].hand=["question","rebut"];g.players[0].suspicion=3;g.players[1].suspicion=2;g.players[1].questions=[2];g.players[0].lastRegularCard="suspect";g.nightTrace=new Map(g.players.map(p=>[p.i,p.i===1]));g.nightTraceTarget=new Map([[1,2]]);
+ g.day=2;g.startDiscussion();g.phase=phase;g.order=g.alive.map(p=>p.i);g.turn=0;g.pos=0;g.players[0].hand=["suspect","defend"];g.players[1].hand=["question","rebut"];g.players[0].suspicion=3;g.players[1].suspicion=2;g.players[1].questions=[2];g.players[1].questionedToday=true;g.players[0].lastRegularCard="suspect";g.nightTrace=new Map(g.players.map(p=>[p.i,p.i===1]));g.nightTraceTarget=new Map([[1,2]]);
  return g
 }
 ok(Object.keys(W_SKILLS).length===42&&all.every(n=>W_SKILLS[n]),"all 42 skills");

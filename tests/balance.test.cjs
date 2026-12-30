@@ -1,12 +1,6 @@
-const fs = require("node:fs"),
-    path = require("node:path"),
-    vm = require("node:vm");
-const ctx = vm.createContext({
-    console
-});
-for (const f of ["config.js", "daifugo/skills.js", "daifugo/engine.js", "seven/skills.js", "seven/engine.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", f), "utf8"), ctx, {
-    filename: f
-});
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const ctx=vm.createContext({console});
+for(const f of ["config.js","daifugo/skills.js","daifugo/engine.js","seven/skills.js","seven/engine.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",f),"utf8"),ctx,{filename:f});
 console.log(vm.runInContext(`(()=>{
  const ok=(x,m)=>{if(!x)throw Error(m)},c=(r,s)=>({r,s,id:s+r}),v=(n,s)=>({n,s,id:s+n});
  const names=["穷奇","天禄","盘湖","谛听"];
@@ -30,7 +24,7 @@ console.log(vm.runInContext(`(()=>{
  ok(rev.revolution&&!rev.field&&rev.turn===0&&rev.events.some(e=>e.kind==="rule-revolution"),"three revolution and comeback clear");
  const locks=new SevenGame(["盘湖","天禄","壮壮","谛听"],{skills:true},()=>0.3);
  locks.turn=0;locks.players[0].suits=new Set(["♥","♣","♦"]);locks.players[0].hand=[v(6,"♠"),v(5,"♠")];locks.play(locks.player.hand[0]);
- ok(locks.locks.size===3&&!locks.locks.has("♠")&&locks.locks.get("♥")===0,"four suit lock");
+ ok(locks.locks.size===2&&!locks.locks.has("♠")&&locks.locks.get("♥")===0,"four suit lock");
  locks.releaseLocks(0);ok(locks.locks.size===0,"locks release");
  const twins=new SevenGame(["核桃","天禄","壮壮","谛听"],{skills:true},()=>0.3);
  twins.turn=0;twins.board.set("♠3",v(3,"♠"));twins.players[0].hand=[v(2,"♠"),v(2,"♥"),v(4,"♣")];twins.play(twins.player.hand[0]);
@@ -42,5 +36,5 @@ console.log(vm.runInContext(`(()=>{
  for(let i=0;i<5;i++)sk.onSettlement({p,won:true,change(x){points+=x}});
  ok(points===14&&p.winStreak===5,"2+4+4+4 streak");
  sk.onSettlement({p,won:false,change(x){points+=x}});ok(p.winStreak===0&&points===14,"streak reset");
- return "試合/局/無制限の残数管理・同手番連続発動防止・核桃の逆転・三枚革命・3列封鎖・流星跳躍・連勝増加 OK"
-})()`, ctx));
+ return "試合/局/無制限の残数管理・同手番連続発動防止・核桃の逆転・三枚革命・2列封鎖・流星跳躍・連勝増加 OK"
+})()`,ctx));

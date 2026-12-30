@@ -14,5 +14,5 @@ vm.runInContext(`
  while(P.exportData().themes.length<9){assert.equal(P.draw(()=>.75).kind,"theme")}
  assert.equal(P.draw(()=>.75).kind,"character");
  while(P.pool().length<42){assert.equal(P.draw(()=>.5).kind,"character")}
- assert.ok(P.draw(()=>.5).error);console.log("絵柄：8種解放・装備・素材存在・旧セーブ・全収集停止 OK");
+ while(P.exportData().costumes.length<Object.keys(P.COSTUMES).length)assert.equal(P.draw(()=>.5).kind,"costume");assert.ok(P.draw(()=>.5).error);console.log("絵柄：8種解放・装備・素材存在・旧セーブ・全収集停止 OK");
 `,ctx);

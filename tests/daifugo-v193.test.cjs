@@ -17,7 +17,7 @@ console.log(vm.runInContext(`(()=>{
  g=make("二两",[[e,c],[f,h,i],...others.slice(1)]);g.play([e]);ok(g.decideStop8()&&g.field===null&&g.turn===0&&g.players[1].uses===Infinity,"decline preserves charge");
  const q=d(12,"♥"),r=d(9,"♠"),s=d(9,"♦"),t=d(9,"♣"),u=d(9,"♥");
  g=make("桃桃",[[q,r,d(3,"♥")],[s,d(6,"♥")],[t],[u,d(7,"♠")]]);ok(!g.activate([q],15)&&g.players[0].uses===2,"bomb invalid");
- ok(g.activate([q],9)&&g.spent.includes(r)&&g.spent.includes(s)&&g.spent.includes(u)&&g.players[2].hand.includes(t)&&g.players[0].uses===1,"bomb protects last");
+ ok(g.activate([q],9)&&g.spent.includes(r)&&g.players[1].hand.includes(s)&&g.players[3].hand.includes(u)&&g.players[2].hand.includes(t)&&g.players[0].uses===1,"bomb protects opponents with two or fewer cards");
  const tri=[d(3,"♥"),d(3,"♠"),d(3,"♦")];g=make("八斤",[[...tri,c],...others],[{r:15,s:"★",id:"JOKER"}]);g.lock="♣";g.demand={seat:0,rank:14};ok(!g.canPlay(tri)&&g.activate(tri)&&!g.field&&!g.lock&&!g.demand&&g.turn===0,"sandstorm bypass and clear");
  const rev=[d(6,"♥"),d(6,"♠"),d(6,"♦")];g=make("巴赫",[[...rev,c],...others]);ok(g.play(rev)&&!g.revolution&&g.players[0].uses===2,"ordinary triple no revolution");g=make("巴赫",[[...rev,c],...others]);ok(g.activate(rev)&&g.revolution&&!g.field,"manual triple revolution");
  const k=d(13,"♥");g=make("天禄",[[k,a,b],...others]);ok(g.play([k])&&g.players[0].uses===2,"ordinary K no skill");g=make("天禄",[[k,a,b],...others]);ok(g.activate([k])&&g.pending.skill&&g.choose([a])&&g.players[0].uses===1,"optional K");

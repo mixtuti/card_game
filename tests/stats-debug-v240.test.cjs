@@ -6,7 +6,7 @@ const files=["config.js","stats-core.js","poker.js","debug-poker-adapter.js","ga
 for(const f of files)vm.runInContext(fs.readFileSync(path.join(__dirname,"../js",f),"utf8"),ctx,{filename:f});
 const result=vm.runInContext(`(()=>{
  // 能力消費直後は復活せず、休息後に1回のみ戻る。
- for(const [name,rest] of Object.entries(POKER_RECHARGE)){const p={name,uses:SKILLS[name].charges};while(p.uses)pokerSpend(p,2);assert.equal(p.pokerRecoverRound,3+rest);assert.equal(pokerRecharge(p,2+rest),false);assert.equal(pokerRecharge(p,3+rest),true);assert.equal(p.uses,1);assert.equal(pokerRecharge(p,4+rest),false)}
+ for(const [name,sk] of Object.entries(SKILLS).filter(([,sk])=>sk.recharge)){const rest=sk.recharge;const p={name,uses:SKILLS[name].charges};while(p.uses)pokerSpend(p,2);assert.equal(p.pokerRecoverRound,3+rest);assert.equal(pokerRecharge(p,2+rest),false);assert.equal(pokerRecharge(p,3+rest),true);assert.equal(p.uses,1);assert.equal(pokerRecharge(p,4+rest),false)}
  for(const name of ["盘湖","永夜","黄五","巴陵君"])assert.equal(SKILLS[name].charges,undefined);
  const ct=new SweetsGame(["吐宝鼠","天禄"],{rounds:2,rng:debugRng(25)});ct.players[0].uses=0;ct.endRound(1);ct.nextRound();assert.equal(ct.players[0].uses,1);GameStats.clear();
  GameStats.setBatch(true);const results=[];for(const game of Object.keys(GameStats.GAMES))for(let j=0;j<32;j++){const cfg={game,seed:71000+j,size:game==="poker"?4:5,roster:j%3===0?["八斤","穷奇","壮壮","黄四"]:[],rounds:game==="poker"?8:3,skills:j%4!==0,bonds:j%2===0,joker:j%2===0};try{results.push(debugMatch(cfg))}catch(e){throw Error(game+" seed "+cfg.seed+" "+e.message)}}
