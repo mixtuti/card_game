@@ -1,0 +1,11 @@
+"use strict";
+// 調整値は既定値と別の名前空間に保存する。本編の定義を上書きせず、再読み込み時に反映。
+(function(root){
+ const key="deer-shop.balance.v1",registry=new Map();let overrides={},storageOK=true;
+ try{const raw=JSON.parse(root.localStorage?.getItem(key)||"{}");if(raw&&typeof raw==="object"&&!Array.isArray(raw))overrides=raw}catch{storageOK=false}
+ function value(id,baseline,min=0,max=20,label=id){registry.set(id,{id,baseline,min,max,label});const v=overrides[id];return Number.isInteger(v)&&v>=min&&v<=max?v:baseline}
+ function validate(obj){if(obj?.version!==1||!obj.values||typeof obj.values!=="object"||Array.isArray(obj.values))throw Error("調整データの形式が違います");const next={};for(const [id,v] of Object.entries(obj.values)){const r=registry.get(id);if(!r||!Number.isInteger(v)||v<r.min||v>r.max)throw Error("無効な調整値："+id);if(v!==r.baseline)next[id]=v}return next}
+ function save(next){overrides=next;try{root.localStorage.setItem(key,JSON.stringify(next));storageOK=true}catch{storageOK=false}return storageOK}
+ function apply(game,records){for(const [name,rec] of Object.entries(records)){const roles=game==="blackjack"?Object.entries(rec):[["",rec]];for(const [role,s] of roles){if(!s||typeof s!=="object")continue;const suffix=role?"・"+(role==="dealer"?"D":"P"):"",base=game+"/"+name+suffix+"/",notes=[];for(const [prop,label,max] of [["charges","使用回数",10],["rest","休息期間",8],["recharge","回復までの休息局",8],["matchLimit","試合中の最大発動回数",10],["extraLimit","追加交換上限",3]]){if(!Number.isInteger(s[prop])||s[prop]<1||s.scope==="repeat")continue;const n=value(base+prop,s[prop],1,max,label);if(n!==s[prop]){notes.push(label+" "+s[prop]+"→"+n);s[prop]=n}}if(game==="sweets"&&["attack","shield"].includes(s.effect)&&Number.isInteger(s.amount)){const n=value(base+"amount",s.amount,1,5,s.effect==="attack"?"妨害ドロー枚数":"ドロー軽減上限");if(n!==s.amount){notes.push("効果枚数 "+s.amount+"→"+n);s.amount=n}}if(notes.length)s.desc+=" 【調整："+notes.join("、")+"】"}}}
+ root.BalanceLab={value,apply,registry,get active(){return Object.keys(overrides).length>0},get storageOK(){return storageOK},current:id=>overrides[id]??registry.get(id)?.baseline,exportData:()=>({version:1,values:Object.fromEntries(Object.entries(overrides).filter(([id,v])=>registry.has(id)&&v!==registry.get(id).baseline))}),setData:obj=>save(validate(obj)),reset:()=>save({})};
+})(globalThis);
